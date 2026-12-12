@@ -2,8 +2,9 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
 import { ESPNApi } from '@/lib/espn-api'
-import { MATCHUP_SCHEDULE } from '@/lib/matchup-schedule'
+import { getMatchupSchedule } from '@/lib/matchup-schedule'
 import { buildPlayoffOddsPayload } from '@/lib/playoff-odds-payload'
+import { CURRENT_SEASON } from '@/lib/season'
 
 const BACKEND_URL = process.env.BACKEND_URL || 'http://localhost:8000'
 
@@ -12,7 +13,7 @@ export async function POST(request: NextRequest) {
     const body = await request.json()
     const {
       leagueId,
-      season = '2026',
+      season = String(CURRENT_SEASON),
       playoffSlots = 6,
       nTrials = 5000,
       seed,
@@ -85,7 +86,7 @@ export async function POST(request: NextRequest) {
       teams: teamsAndFaab.teams,
       rosters,
       fullSchedule,
-      matchupSchedule: MATCHUP_SCHEDULE,
+      matchupSchedule: getMatchupSchedule(Number(season)),
       observedHistory,
       playoffSlots,
       nTrials,

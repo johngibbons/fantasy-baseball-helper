@@ -14,6 +14,7 @@ from typing import Optional
 
 from backend.analysis.lineup_optimizer import optimize_hitter_lineup
 from backend.database import get_connection
+from backend.season import CURRENT_SEASON
 from backend.simulation.scoring_model import compute_rank, win_prob_from_rank
 
 logger = logging.getLogger(__name__)
@@ -167,7 +168,7 @@ def _strip_accents(s: str) -> str:
 
 def resolve_espn_names_to_mlbid(
     espn_players: list[dict],
-    season: int = 2026,
+    season: int = CURRENT_SEASON,
 ) -> dict[str, int]:
     """Map ESPN player names to mlb_id using name-based matching.
 

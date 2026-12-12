@@ -6,6 +6,7 @@ import FormBadge from '@/components/FormBadge'
 import InfoTip from '@/components/InfoTip'
 import { SCORE_COMPONENT_COPY } from '@/lib/waiver-symbol-copy'
 import { SortableTh, compareValues, type SortDir } from './_sortable'
+import { CURRENT_SEASON } from '@/lib/season'
 
 interface Props {
   selectedLeague: string
@@ -146,7 +147,7 @@ export default function ProjectionsTab({ selectedLeague, selectedTeam, credentia
     setRefreshing(true)
     setRefreshStatus(null)
     try {
-      const resp = await fetch('/api/waivers/refresh-projections?season=2026', { method: 'POST' })
+      const resp = await fetch(`/api/waivers/refresh-projections?season=${CURRENT_SEASON}`, { method: 'POST' })
       if (!resp.ok) throw new Error(`Error ${resp.status}`)
       const data = await resp.json()
       const count = data.results?.batting_and_pitching ?? data.results?.batting ?? 0
@@ -199,7 +200,7 @@ export default function ProjectionsTab({ selectedLeague, selectedTeam, credentia
         const rhResp = await fetch('/api/waivers/roster-health', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ leagueId: selectedLeague, teamId: selectedTeam, season: '2026' }),
+          body: JSON.stringify({ leagueId: selectedLeague, teamId: selectedTeam, season: String(CURRENT_SEASON) }),
         })
         if (rhResp.ok) {
           const rhData = await rhResp.json()

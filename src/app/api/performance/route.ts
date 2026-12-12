@@ -4,33 +4,21 @@ import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
 import { ESPNApi } from '@/lib/espn-api'
 import { toLocalDateStr } from '@/lib/matchup-schedule'
+import { getSeasonProgress } from '@/lib/mlb-schedule'
+import { CURRENT_SEASON } from '@/lib/season'
 
 const BACKEND_URL = process.env.BACKEND_URL || 'http://localhost:8000'
-
-// MLB regular season runs from opening day through the last day of regular play.
-// 2026: opening day 2026-03-25; regular season ends 2026-09-27 (≈186 days).
-const SEASON_START = '2026-03-25'
-const SEASON_END = '2026-09-27'
-
-function dayDiff(a: string, b: string): number {
-  const ad = new Date(`${a}T00:00:00`)
-  const bd = new Date(`${b}T00:00:00`)
-  return Math.round((bd.getTime() - ad.getTime()) / (1000 * 60 * 60 * 24))
-}
 
 export async function POST(request: NextRequest) {
   try {
     const body = await request.json().catch(() => ({}))
-    const season = body.season ?? 2026
+    const season = Number(body.season ?? CURRENT_SEASON)
     const leagueId: string | undefined = body.leagueId
     const teamId: string | number | undefined = body.teamId
 
     const todayStr = toLocalDateStr(new Date())
-    const seasonDays = dayDiff(SEASON_START, SEASON_END) // ~186
-    let elapsedDays = dayDiff(SEASON_START, todayStr)
-    if (elapsedDays < 0) elapsedDays = 0
-    if (elapsedDays > seasonDays) elapsedDays = seasonDays
-    const seasonElapsedFraction = seasonDays > 0 ? elapsedDays / seasonDays : 0
+    const { elapsedDays, seasonDays, fraction: seasonElapsedFraction } =
+      await getSeasonProgress(season, todayStr)
 
     // Fetch hitters + pitchers in parallel
     const [hittersResp, pitchersResp] = await Promise.all([

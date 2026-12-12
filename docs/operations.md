@@ -21,8 +21,11 @@ Run as a dedicated cron service in the `brave-vibrancy` project. The Railway CLI
 2. **Connect the source.** Settings → Source → GitHub repo `johngibbons/fantasy-baseball-helper`, branch `main`. Use the same Dockerfile / Nixpacks build as the main service.
 3. **Set the start command.** Settings → Deploy → Custom Start Command:
    ```
-   python -m backend.scripts.daily_breakout_sync --season 2026
+   python -m backend.scripts.daily_breakout_sync
    ```
+   With no `--season`, it syncs the current season (`SEASON`, else
+   `backend/season.py`). A service created before the 2027 rollover may still
+   pass `--season 2026`; drop the flag so it follows the season.
 4. **Set the cron schedule.** Settings → Cron Schedule:
    ```
    0 7 * * *
@@ -36,7 +39,7 @@ Once configured, Railway runs the service on schedule. Logs land in the service'
 
 ```bash
 DATABASE_URL="$RAILWAY_PUBLIC_DB_URL" \
-  .venv/bin/python -m backend.scripts.daily_breakout_sync --season 2026
+  .venv/bin/python -m backend.scripts.daily_breakout_sync
 ```
 
 Use the public proxy URL (`crossover.proxy.rlwy.net:...`), not the internal hostname, when running outside Railway's network.
@@ -86,3 +89,60 @@ Note when reading that file: `state["picks"]` is a Map dumped to an array
 (mlb_id → teamId), so its array positions are insertion order, **not** pick
 numbers. Only `pickLog[].pickIndex` and keeper round costs are authoritative
 for ordering — see `build_draft_board` in `backend/analysis/retro/draft_replay.py`.
+
+## Season Rollover
+
+Once a year, after the fantasy playoffs, the app moves to the next season.
+The current season is set in one place per language:
+
+| Side | Constant | Override |
+|---|---|---|
+| Backend | `backend/season.py` → `CURRENT_SEASON` | `SEASON` |
+| Frontend | `src/lib/season.ts` → `CURRENT_SEASON` | `NEXT_PUBLIC_SEASON` (build time) |
+
+Keep the two equal. The frontend passes its season to most backend calls, but
+the backend's startup recalculation uses its own, so a mismatch shows up as an
+empty draft board or rankings page.
+
+**1. Bump the season.** Change both constants, or set both variables on every
+Railway service (web, backend, `breakout-sync`). If a service sets `SEASON`
+explicitly, the variable wins over the code.
+
+**2. Nothing season-specific carries over on its own.** Each of these is keyed
+by season and starts empty (or with a placeholder) for a new one:
+
+| Data | Where | Until filled in |
+|---|---|---|
+| Draft and keeper state | `draft_state` / `keepers_state` rows; browser `localStorage` keys end in `_<season>` | Empty board and keeper page |
+| Default draft order | `DEFAULT_DRAFT_ORDERS` in `src/app/draft/page.tsx` | Team-ID order; set it in the draft-order editor |
+| My keeper-eligible roster | `DEFAULT_ROSTERS` in `src/app/keepers/page.tsx` | Empty; enter it on the keepers page |
+| League matchup schedule | `MATCHUP_SCHEDULES` in `src/lib/matchup-schedule.ts` | Mon–Sun weeks; start/sit preview reports the period as unknown |
+| Regular-season dates | `KNOWN_REGULAR_SEASONS` in `src/lib/mlb-schedule.ts` | Fetched from MLB's seasons endpoint |
+| Draft seeding (order, keepers, pick trades) | `backend/data/seed_draft_order.py` | `POST /api/draft/reseed` refuses other seasons |
+
+The matchup schedule comes from the ESPN league settings page once the league
+is renewed for the new season.
+
+**3. Load the new season's data.** Run the sync for the new season, which also
+pulls the previous season's stats:
+
+```bash
+DATABASE_URL="$RAILWAY_PUBLIC_DB_URL" \
+  .venv/bin/python -m backend.data.sync
+```
+
+Projections arrive over the winter (Steamer first, then ZiPS, then THE BAT X
+and ATC in February); re-run `--fetch-projections` as each one lands.
+`POST /api/projections/refresh` does the same from the API. Rankings are built
+from ATC only, so the new season's board stays empty until ATC publishes.
+
+Until mid-March of the new season, a fetched projection must look like a full
+season (50+ hitters at 400+ PA, 20+ pitchers at 100+ IP) or it is not stored
+and the fetch falls back to the next source. FanGraphs' rest-of-season types
+can serve the leftovers of the season just finished; see
+`_check_full_season_projection` in `backend/data/projections.py`.
+
+**4. Connect the renewed ESPN league.** League records are per season
+(`espn_<id>_<season>`); the in-season tools need the new season's league once
+ESPN has rolled it over.
+

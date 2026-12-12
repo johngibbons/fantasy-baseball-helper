@@ -2,6 +2,7 @@
 import { useState } from 'react'
 import PlayerPicker, { PlayerResult } from './_components/PlayerPicker'
 import ComparisonTable, { PlayerCompare } from './_components/ComparisonTable'
+import { CURRENT_SEASON } from '@/lib/season'
 
 export default function ComparePage() {
   const [selected, setSelected] = useState<PlayerResult[]>([])
@@ -17,7 +18,7 @@ export default function ComparePage() {
       const resp = await fetch('/api/compare', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ mlb_ids: players.map((p) => p.id), season: 2026 }),
+        body: JSON.stringify({ mlb_ids: players.map((p) => p.id), season: CURRENT_SEASON }),
       })
       if (!resp.ok) {
         const d = await resp.json().catch(() => ({}))

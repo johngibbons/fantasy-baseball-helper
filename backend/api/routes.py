@@ -33,13 +33,14 @@ from backend.analysis.playoff_odds import compute_playoff_odds_from_request
 from backend.data.name_matching import normalize_name
 from backend.api.playoff_odds_models import PlayoffOddsRequest, PlayoffOddsResponse
 from backend.database import get_connection
+from backend.season import CURRENT_SEASON, PREVIOUS_SEASON
 
 router = APIRouter()
 
 
 @router.get("/players")
 def list_players(
-    season: int = Query(2026, description="Target season"),
+    season: int = Query(CURRENT_SEASON, description="Target season"),
     player_type: Optional[str] = Query(None, description="'hitter' or 'pitcher'"),
     position: Optional[str] = Query(None, description="Position filter (e.g., SS, SP)"),
     search: Optional[str] = Query(None, description="Search player name"),
@@ -77,7 +78,7 @@ def list_players(
 
 
 @router.get("/players/{mlb_id}")
-def player_detail(mlb_id: int, season: int = Query(2026)):
+def player_detail(mlb_id: int, season: int = Query(CURRENT_SEASON)):
     """Get full player detail with stat breakdown."""
     player = get_player_detail(mlb_id, season)
     if not player:
@@ -87,7 +88,7 @@ def player_detail(mlb_id: int, season: int = Query(2026)):
 
 @router.get("/rankings")
 def rankings(
-    season: int = Query(2026),
+    season: int = Query(CURRENT_SEASON),
     player_type: Optional[str] = Query(None),
     position: Optional[str] = Query(None),
     sort_by: Optional[str] = Query(None, description="Sort by z-score category (e.g., zscore_sb)"),
@@ -104,7 +105,7 @@ def rankings(
 
 
 @router.get("/rankings/comparison")
-def rankings_comparison(season: int = Query(2026)):
+def rankings_comparison(season: int = Query(CURRENT_SEASON)):
     """Compute THE BAT X rankings ephemerally for side-by-side comparison with ATC."""
     results = calculate_all_zscores(season=season, source="thebatx", save_to_db=False)
     return {
@@ -116,14 +117,14 @@ def rankings_comparison(season: int = Query(2026)):
 
 
 @router.get("/rankings/positions")
-def position_rankings(season: int = Query(2026)):
+def position_rankings(season: int = Query(CURRENT_SEASON)):
     """Get top players at each position."""
     return get_position_summary(season)
 
 
 @router.get("/draft/value")
 def draft_value(
-    season: int = Query(2026),
+    season: int = Query(CURRENT_SEASON),
     limit: int = Query(200),
 ):
     """Players sorted by value vs ADP — find the biggest steals."""
@@ -141,7 +142,7 @@ def draft_value(
 
 
 @router.get("/draft/board")
-def draft_board(season: int = Query(2026)):
+def draft_board(season: int = Query(CURRENT_SEASON)):
     """Full draft board with all players for live draft tracking."""
     conn = get_connection()
     rows = conn.execute(
@@ -175,7 +176,7 @@ def draft_board(season: int = Query(2026)):
 
 
 @router.get("/players/{mlb_id}/statcast")
-def player_statcast(mlb_id: int, season: int = Query(2025)):
+def player_statcast(mlb_id: int, season: int = Query(PREVIOUS_SEASON)):
     """Get Statcast metrics for a player."""
     conn = get_connection()
 
@@ -210,7 +211,7 @@ def player_statcast(mlb_id: int, season: int = Query(2025)):
 
 class RecalculateRequest(BaseModel):
     excluded_ids: list[int]
-    season: int = 2026
+    season: int = CURRENT_SEASON
 
 
 @router.post("/draft/recalculate")
@@ -245,7 +246,7 @@ def _ensure_draft_state_table(conn):
 
 
 @router.get("/draft/state")
-def get_draft_state(season: int = Query(2026)):
+def get_draft_state(season: int = Query(CURRENT_SEASON)):
     """Fetch persisted draft state for a season."""
     conn = get_connection()
     _ensure_draft_state_table(conn)
@@ -295,7 +296,7 @@ def _ensure_keepers_state_table(conn):
 
 
 @router.get("/keepers/state")
-def get_keepers_state(season: int = Query(2026)):
+def get_keepers_state(season: int = Query(CURRENT_SEASON)):
     """Fetch persisted keepers state for a season."""
     conn = get_connection()
     _ensure_keepers_state_table(conn)
@@ -325,9 +326,22 @@ def put_keepers_state(body: KeepersStateBody):
 
 
 @router.post("/draft/reseed")
-def force_reseed_draft(season: int = Query(2026)):
-    """Force reseed the draft state from server-side KEEPERS config."""
-    from backend.data.seed_draft_order import seed_draft_state
+def force_reseed_draft(season: int = Query(CURRENT_SEASON)):
+    """Force reseed the draft state from server-side KEEPERS config.
+
+    The keepers, pick trades and draft order in seed_draft_order belong to one
+    season. Reseeding any other season would overwrite it with that season's
+    draft, so it is refused.
+    """
+    from backend.data.seed_draft_order import SEASON as SEED_SEASON, seed_draft_state
+    if season != SEED_SEASON:
+        raise HTTPException(
+            status_code=400,
+            detail=(
+                f"Draft seeding data is for {SEED_SEASON}; refusing to reseed "
+                f"{season}. Update backend/data/seed_draft_order.py for {season} first."
+            ),
+        )
     state = seed_draft_state(force=True)
     if state:
         return {
@@ -339,7 +353,7 @@ def force_reseed_draft(season: int = Query(2026)):
 
 
 @router.get("/stats/summary")
-def stats_summary(season: int = Query(2026)):
+def stats_summary(season: int = Query(CURRENT_SEASON)):
     """Summary statistics for the dashboard."""
     conn = get_connection()
 
@@ -381,7 +395,7 @@ def stats_summary(season: int = Query(2026)):
 
 
 @router.get("/debug/player/{mlb_id}")
-def debug_player(mlb_id: int, season: int = Query(2026)):
+def debug_player(mlb_id: int, season: int = Query(CURRENT_SEASON)):
     """Diagnose why a player might be missing from rankings."""
     conn = get_connection()
     player = conn.execute(
@@ -437,7 +451,7 @@ def get_snapshots():
 
 
 @router.post("/snapshots")
-def post_snapshot(label: str = Query(...), season: int = Query(2026),
+def post_snapshot(label: str = Query(...), season: int = Query(CURRENT_SEASON),
                   note: str | None = Query(None)):
     """Take a named snapshot of the current board.
 
@@ -459,7 +473,7 @@ def post_snapshot(label: str = Query(...), season: int = Query(2026),
 
 
 @router.post("/projections/refresh")
-def refresh_projections(season: int = Query(2026)):
+def refresh_projections(season: int = Query(CURRENT_SEASON)):
     """Fetch latest projections from FanGraphs API and recalculate rankings.
 
     Replaces the need to manually download and import CSV files.
@@ -543,7 +557,7 @@ class KeeperCandidateIn(BaseModel):
 
 class KeeperResolveRequest(BaseModel):
     players: list[KeeperCandidateIn]
-    season: int = 2026
+    season: int = CURRENT_SEASON
 
 
 @router.post("/keepers/resolve")
@@ -691,7 +705,7 @@ class WaiverRequest(BaseModel):
     # free agents. Empty = waiver-only mode (the default).
     rostered_candidates: list[WaiverRosterPlayer] = []
     remaining_faab: float = 100.0
-    season: int = 2026
+    season: int = CURRENT_SEASON
     open_roster_slots: int = 0
     exclude_stream_slot: bool = True
     include_cross_type: bool = False
@@ -971,7 +985,7 @@ class MatchupRequest(BaseModel):
     remaining_season_games: dict[str, int] = {}
     days_remaining: int = 0
     remaining_dates: list[str] = []
-    season: int = 2026
+    season: int = CURRENT_SEASON
 
 
 @router.post("/matchup/projections")
@@ -1057,7 +1071,7 @@ class TradeRequest(BaseModel):
     my_roster: list[TradeRosterPlayer]
     all_team_rosters: list[TradeTeamRoster]
     my_team_index: int
-    season: int = 2026
+    season: int = CURRENT_SEASON
     max_trade_size: int = 2
     fairness_threshold: float = 0.5
     include_draft_picks: bool = False
@@ -1116,7 +1130,7 @@ def trade_suggestions(req: TradeRequest):
 
 
 @router.post("/waivers/refresh-projections")
-def refresh_ros_projections(season: int = Query(2026)):
+def refresh_ros_projections(season: int = Query(CURRENT_SEASON)):
     """Fetch latest ATC RoS DC projections from FanGraphs and recalculate rankings.
 
     The waiver analysis reads from the rankings table, so we must run the
@@ -1151,7 +1165,7 @@ def refresh_ros_projections(season: int = Query(2026)):
 
 class RosterHealthRequest(BaseModel):
     my_roster: list[dict]  # [{name, player_type}]
-    season: int = 2026
+    season: int = CURRENT_SEASON
 
 
 @router.post("/waivers/roster-health")
@@ -1290,7 +1304,7 @@ def post_roster_health(req: RosterHealthRequest):
 
 class CompareRequest(BaseModel):
     mlb_ids: list[int]
-    season: int = 2026
+    season: int = CURRENT_SEASON
 
 
 @router.post("/compare")
@@ -1463,7 +1477,7 @@ def playoff_odds(req: PlayoffOddsRequest) -> PlayoffOddsResponse:
 
 
 class PerformanceRequest(BaseModel):
-    season: int = 2026
+    season: int = CURRENT_SEASON
     player_type: str  # 'hitter' or 'pitcher'
     season_elapsed_fraction: float
 
@@ -1481,7 +1495,7 @@ def get_performance(req: PerformanceRequest):
 
 
 class PerformanceRefreshRequest(BaseModel):
-    season: int = 2026
+    season: int = CURRENT_SEASON
 
 
 @router.post("/performance/refresh")
@@ -1521,7 +1535,7 @@ class BreakoutRequest(BaseModel):
     all_rosters: list[list[dict]]
     free_agents: list[dict]
     remaining_faab: float = 100.0
-    season: int = 2026
+    season: int = CURRENT_SEASON
     view: str  # "hot" | "stealth"
     window: int = 14
     scope: str = "FA"  # "FA" | "rostered" | "all"

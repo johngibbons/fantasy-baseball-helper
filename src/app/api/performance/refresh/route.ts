@@ -1,13 +1,14 @@
 // src/app/api/performance/refresh/route.ts
 
 import { NextRequest, NextResponse } from 'next/server'
+import { CURRENT_SEASON } from '@/lib/season'
 
 const BACKEND_URL = process.env.BACKEND_URL || 'http://localhost:8000'
 
 export async function POST(request: NextRequest) {
   try {
     const body = await request.json().catch(() => ({}))
-    const season = body.season ?? 2026
+    const season = body.season ?? CURRENT_SEASON
     const playerType = body.player_type ?? 'all'
 
     const resp = await fetch(`${BACKEND_URL}/api/performance/refresh`, {

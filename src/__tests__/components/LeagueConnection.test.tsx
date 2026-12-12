@@ -1,6 +1,7 @@
 import { render, screen, fireEvent, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import LeagueConnection from '../../components/LeagueConnection'
+import { CURRENT_SEASON } from '../../lib/season'
 
 // Mock fetch
 const mockFetch = jest.fn()
@@ -30,7 +31,7 @@ describe('LeagueConnection', () => {
     await user.click(espnButton)
 
     expect(screen.getByPlaceholderText('e.g., 123456')).toBeInTheDocument()
-    expect(screen.getByDisplayValue('2025')).toBeInTheDocument()
+    expect(screen.getByDisplayValue(String(CURRENT_SEASON))).toBeInTheDocument()
     expect(screen.getByPlaceholderText(/ABC123-DEF4/)).toBeInTheDocument()
     expect(screen.getByPlaceholderText('Long string starting with AE...')).toBeInTheDocument()
   })
@@ -43,7 +44,7 @@ describe('LeagueConnection', () => {
     await user.click(yahooButton)
 
     expect(screen.getByPlaceholderText('Your Yahoo OAuth access token')).toBeInTheDocument()
-    expect(screen.getByDisplayValue('2025')).toBeInTheDocument()
+    expect(screen.getByDisplayValue(String(CURRENT_SEASON))).toBeInTheDocument()
   })
 
   it('handles ESPN connection test', async () => {
@@ -75,7 +76,7 @@ describe('LeagueConnection', () => {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         leagueId: '123456',
-        season: '2025',
+        season: String(CURRENT_SEASON),
         swid: 'test_swid',
         espn_s2: 'test_espn_s2'
       })

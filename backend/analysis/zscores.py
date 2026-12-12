@@ -19,6 +19,7 @@ from collections import defaultdict
 from dataclasses import dataclass, field
 import numpy as np
 from backend.database import get_connection
+from backend.season import CURRENT_SEASON
 
 logger = logging.getLogger(__name__)
 
@@ -494,7 +495,7 @@ def _compute_pitcher_replacement_levels(
     return replacement
 
 
-def calculate_hitter_zscores(season: int = 2026, source: str = "atc",
+def calculate_hitter_zscores(season: int = CURRENT_SEASON, source: str = "atc",
                              excluded_ids: set[int] | None = None,
                              config: ValuationConfig | None = None) -> list[dict]:
     """Calculate z-scores for all hitters with projections.
@@ -825,7 +826,7 @@ def _compute_pitcher_pool_zscores(
     return results
 
 
-def calculate_pitcher_zscores(season: int = 2026, source: str = "atc",
+def calculate_pitcher_zscores(season: int = CURRENT_SEASON, source: str = "atc",
                               excluded_ids: set[int] | None = None,
                               config: ValuationConfig | None = None) -> list[dict]:
     """Calculate z-scores for all pitchers, split into SP and RP pools.
@@ -944,7 +945,7 @@ def compute_pitcher_sgp(rows: list[dict],
     return results
 
 
-def calculate_all_zscores(season: int = 2026, source: str = "atc",
+def calculate_all_zscores(season: int = CURRENT_SEASON, source: str = "atc",
                           excluded_ids: set[int] | None = None,
                           save_to_db: bool = True,
                           config: ValuationConfig | None = None):

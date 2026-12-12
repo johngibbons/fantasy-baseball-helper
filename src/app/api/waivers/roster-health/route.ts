@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
 import { ESPNApi, ESPNRosterEntry } from '@/lib/espn-api'
+import { CURRENT_SEASON } from '@/lib/season'
 
 const BACKEND_URL = process.env.BACKEND_URL || 'http://localhost:8000'
 
@@ -11,7 +12,7 @@ function espnPlayerType(defaultPositionId?: number): string {
 export async function POST(request: NextRequest) {
   try {
     const body = await request.json()
-    const { leagueId, teamId, season = '2026' } = body
+    const { leagueId, teamId, season = String(CURRENT_SEASON) } = body
     if (!leagueId || !teamId) {
       return NextResponse.json({ error: 'Missing leagueId/teamId' }, { status: 400 })
     }

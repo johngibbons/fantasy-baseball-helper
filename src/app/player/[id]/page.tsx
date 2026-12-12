@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react'
 import { useParams } from 'next/navigation'
 import Link from 'next/link'
 import { getPlayerDetail, getPlayerStatcast, PlayerDetail, StatcastData } from '@/lib/valuations-api'
+import { CURRENT_SEASON } from '@/lib/season'
 
 const posColor: Record<string, string> = {
   C: 'bg-blue-500', '1B': 'bg-amber-500', '2B': 'bg-orange-500', '3B': 'bg-purple-500',
@@ -176,7 +177,7 @@ export default function PlayerDetailPage() {
           {/* Projections */}
           {player.projection && (
             <div className={`bg-gray-900 rounded-xl border border-gray-800 p-5 ${isTwoWay ? 'lg:col-span-2' : ''}`}>
-              <h2 className="text-sm font-bold text-gray-300 uppercase tracking-wider mb-4">2026 Projections</h2>
+              <h2 className="text-sm font-bold text-gray-300 uppercase tracking-wider mb-4">{CURRENT_SEASON} Projections</h2>
               {isTwoWay ? (
                 <div className="space-y-4">
                   <div>

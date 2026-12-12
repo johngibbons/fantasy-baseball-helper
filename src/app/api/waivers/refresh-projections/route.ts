@@ -1,9 +1,10 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { CURRENT_SEASON } from '@/lib/season'
 
 const BACKEND_URL = process.env.BACKEND_URL || 'http://localhost:8000'
 
 export async function POST(req: NextRequest) {
-  const season = req.nextUrl.searchParams.get('season') || '2026'
+  const season = req.nextUrl.searchParams.get('season') || String(CURRENT_SEASON)
 
   try {
     const res = await fetch(`${BACKEND_URL}/api/waivers/refresh-projections?season=${season}`, {

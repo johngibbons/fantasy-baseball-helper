@@ -137,3 +137,68 @@ export async function getRemainingSeasonGames(
 
   return remaining
 }
+
+export interface RegularSeasonDates {
+  start: string // YYYY-MM-DD, opening day
+  end: string   // YYYY-MM-DD, last day of the regular season
+}
+
+// Seasons whose dates are already known, so they need no network call.
+const KNOWN_REGULAR_SEASONS: Record<number, RegularSeasonDates> = {
+  2026: { start: '2026-03-25', end: '2026-09-27' },
+}
+
+/**
+ * Opening day and the last regular-season day for a season: from the table
+ * above when known, otherwise from MLB's seasons endpoint.
+ */
+export async function getRegularSeasonDates(season: number): Promise<RegularSeasonDates> {
+  const known = KNOWN_REGULAR_SEASONS[season]
+  if (known) return known
+
+  const response = await fetch(`${MLB_API_BASE}/seasons/${season}?sportId=1`)
+  if (!response.ok) {
+    throw new Error(`MLB Seasons API error: ${response.status}`)
+  }
+  const data = await response.json()
+  const entry = (data.seasons || [])[0]
+  const start = entry?.regularSeasonStartDate
+  const end = entry?.regularSeasonEndDate
+  if (typeof start !== 'string' || typeof end !== 'string') {
+    throw new Error(`MLB Seasons API returned no regular-season dates for ${season}`)
+  }
+  return { start, end }
+}
+
+function dayDiff(a: string, b: string): number {
+  const ad = new Date(`${a}T00:00:00`)
+  const bd = new Date(`${b}T00:00:00`)
+  return Math.round((bd.getTime() - ad.getTime()) / (1000 * 60 * 60 * 24))
+}
+
+export interface SeasonProgress {
+  elapsedDays: number
+  seasonDays: number
+  /** elapsedDays / seasonDays: 0 before opening day, 1 after the last day. */
+  fraction: number
+}
+
+/**
+ * How far through a season's regular season `todayStr` (YYYY-MM-DD) is.
+ *
+ * If the season's dates are neither known nor reachable, falls back to a
+ * typical late-March to late-September window (a few days off at most)
+ * rather than failing the caller.
+ */
+export async function getSeasonProgress(season: number, todayStr: string): Promise<SeasonProgress> {
+  let dates: RegularSeasonDates
+  try {
+    dates = await getRegularSeasonDates(season)
+  } catch (e) {
+    console.warn(`Regular-season dates for ${season} unavailable; approximating:`, e)
+    dates = { start: `${season}-03-26`, end: `${season}-09-27` }
+  }
+  const seasonDays = dayDiff(dates.start, dates.end)
+  const elapsedDays = Math.min(Math.max(dayDiff(dates.start, todayStr), 0), seasonDays)
+  return { elapsedDays, seasonDays, fraction: seasonDays > 0 ? elapsedDays / seasonDays : 0 }
+}

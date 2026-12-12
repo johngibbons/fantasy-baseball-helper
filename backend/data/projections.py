@@ -16,6 +16,7 @@ from typing import Optional
 import httpx
 
 from backend.database import get_connection
+from backend.season import CURRENT_SEASON
 
 logger = logging.getLogger(__name__)
 
@@ -336,6 +337,47 @@ def _fetch_fg_json(fg_type: str, stats: str) -> list[dict]:
     return data
 
 
+# Before a season starts, a projection for it must be a full-season one.
+# FanGraphs' URLs carry no season: a rest-of-season type fetched in the
+# offseason can return what is left of the season just finished -- every
+# player with a few PA or none -- and storing that under the new season would
+# value the whole draft board on it. A real preseason projection has well over
+# these counts; leftovers have none.
+_PRESEASON_CUTOFF = (3, 15)          # month, day: after this, in-season rules apply
+_FULL_SEASON_MIN_HITTERS = 50        # hitters projected for 400+ PA
+_FULL_SEASON_MIN_PITCHERS = 20       # pitchers projected for 100+ IP
+
+
+def _is_preseason(season: int, today: Optional[date] = None) -> bool:
+    today = today or date.today()
+    return today < date(season, *_PRESEASON_CUTOFF)
+
+
+def _check_full_season_projection(
+    data: list[dict], stats: str, season: int, today: Optional[date] = None,
+) -> None:
+    """Raise if a preseason fetch does not look like a full-season projection.
+
+    Callers catch the error and fall back to another source; nothing has been
+    deleted by then. In season, rest-of-season volumes are expected and the
+    check does not apply.
+    """
+    if not _is_preseason(season, today):
+        return
+    if stats == "bat":
+        full = sum(1 for r in data if (_safe_int(r.get("PA")) or 0) >= 400)
+        needed, what = _FULL_SEASON_MIN_HITTERS, "hitters with 400+ PA"
+    else:
+        full = sum(1 for r in data if (_safe_float(r.get("IP")) or 0) >= 100)
+        needed, what = _FULL_SEASON_MIN_PITCHERS, "pitchers with 100+ IP"
+    if full < needed:
+        raise ValueError(
+            f"Not a full-season {season} projection: {full} {what} "
+            f"(expected at least {needed}) -- likely last season's "
+            f"rest-of-season leftovers. Not stored."
+        )
+
+
 def _fg_resolve_mlb_id(conn, row: dict, player_type: Optional[str] = None) -> Optional[int]:
     """Resolve a FanGraphs API player to our mlb_id via xMLBAMID or name.
 
@@ -398,6 +440,7 @@ def fetch_fangraphs_batting(
         Number of players imported.
     """
     data = _fetch_fg_json(fg_type, "bat")
+    _check_full_season_projection(data, "bat", season)
     conn = get_connection()
     # Clear stale records so projections previously assigned to the wrong
     # mlb_id (e.g. name-collision on "Edwin Díaz") don't linger.
@@ -490,6 +533,7 @@ def fetch_fangraphs_pitching(
         Number of players imported.
     """
     data = _fetch_fg_json(fg_type, "pit")
+    _check_full_season_projection(data, "pit", season)
     conn = get_connection()
     conn.execute(
         "DELETE FROM projections WHERE source = ? AND season = ? AND player_type = 'pitcher'",
@@ -854,7 +898,7 @@ def _age_tier(age: Optional[int]) -> str:
     return "older"
 
 
-def generate_projections_from_stats(season: int = 2025, active_only: bool = True):
+def generate_projections_from_stats(season: int = CURRENT_SEASON, active_only: bool = True):
     """Generate simple projections based on recent historical stats.
 
     Uses a weighted average of last 3 seasons (if available) with age-adjusted
@@ -1064,7 +1108,7 @@ def generate_projections_from_stats(season: int = 2025, active_only: bool = True
     return hitter_count + pitcher_count
 
 
-def import_adp_from_csv(source: str = "steamer", season: int = 2026):
+def import_adp_from_csv(source: str = "steamer", season: int = CURRENT_SEASON):
     """Import ADP (Average Draft Position) from projection CSV files into rankings.
 
     Reads the ADP column from batting and pitching CSVs, matches players via

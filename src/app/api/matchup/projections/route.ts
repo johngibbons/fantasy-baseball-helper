@@ -7,7 +7,8 @@ import {
   getTeamGamesInRange,
   getRemainingSeasonGames,
 } from '@/lib/mlb-schedule'
-import { MATCHUP_SCHEDULE, getMatchupDateRange, toLocalDateStr } from '@/lib/matchup-schedule'
+import { getMatchupDateRange, toLocalDateStr } from '@/lib/matchup-schedule'
+import { CURRENT_SEASON } from '@/lib/season'
 
 const BACKEND_URL = process.env.BACKEND_URL || 'http://localhost:8000'
 
@@ -49,7 +50,7 @@ function sanitize(val: number | undefined, fallback: number = 0): number {
 export async function POST(request: NextRequest) {
   try {
     const body = await request.json()
-    const { leagueId, teamId, season = '2026' } = body
+    const { leagueId, teamId, season = String(CURRENT_SEASON) } = body
 
     if (!leagueId || !teamId) {
       return NextResponse.json(
@@ -136,7 +137,7 @@ export async function POST(request: NextRequest) {
 
     // Compute matchup date range from ESPN league settings
     const today = new Date()
-    const { startDate, endDate } = getMatchupDateRange(matchupPeriod, today)
+    const { startDate, endDate } = getMatchupDateRange(matchupPeriod, today, Number(season))
     const todayStr = toLocalDateStr(today)
     const rangeStart = todayStr <= endDate ? todayStr : endDate
 
