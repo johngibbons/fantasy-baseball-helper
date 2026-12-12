@@ -55,11 +55,14 @@ const POSITIONS = ['All', 'C', '1B', '2B', '3B', 'SS', 'OF', 'SP', 'RP']
 const DEFAULT_NUM_TEAMS = 10
 
 // ── Default draft order by season (ESPN team IDs, first pick first) ──
-// 2026: reverse of 2025 final standings. A season without an entry starts in
+// The league drafts in reverse order of the previous season's final standings
+// (final rank, playoffs included). A season without an entry starts in
 // team-ID order as a placeholder; set the real order in the draft-order editor
 // rather than inherit last season's.
 const DEFAULT_DRAFT_ORDERS: Record<number, number[]> = {
   2026: [2, 5, 9, 8, 3, 10, 4, 6, 1, 7],
+  // From backend/data/fixtures/retro_2026/final_standings.json. Team 8 picks 8th.
+  2027: [9, 10, 7, 5, 4, 3, 2, 8, 6, 1],
 }
 const DEFAULT_DRAFT_ORDER: number[] =
   DEFAULT_DRAFT_ORDERS[CURRENT_SEASON] ?? Array.from({ length: DEFAULT_NUM_TEAMS }, (_, i) => i + 1)

@@ -114,7 +114,7 @@ by season and starts empty (or with a placeholder) for a new one:
 | Data | Where | Until filled in |
 |---|---|---|
 | Draft and keeper state | `draft_state` / `keepers_state` rows; browser `localStorage` keys end in `_<season>` | Empty board and keeper page |
-| Default draft order | `DEFAULT_DRAFT_ORDERS` in `src/app/draft/page.tsx` | Team-ID order; set it in the draft-order editor |
+| Default draft order | `DEFAULT_DRAFT_ORDERS` in `src/app/draft/page.tsx` — reverse of the previous season's final rank (playoffs included); 2027 is set | Team-ID order; set it in the draft-order editor |
 | My keeper-eligible roster | `DEFAULT_ROSTERS` in `src/app/keepers/page.tsx` | Empty; enter it on the keepers page |
 | League matchup schedule | `MATCHUP_SCHEDULES` in `src/lib/matchup-schedule.ts` | Mon–Sun weeks; start/sit preview reports the period as unknown |
 | Regular-season dates | `KNOWN_REGULAR_SEASONS` in `src/lib/mlb-schedule.ts` | Fetched from MLB's seasons endpoint |
