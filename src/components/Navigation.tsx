@@ -8,6 +8,7 @@ const navItems = [
   { href: '/rankings', label: 'Rankings' },
   { href: '/draft', label: 'Draft Board' },
   { href: '/keepers', label: 'Keepers' },
+  { href: '/keepers/lab', label: 'Keeper Lab' },
   { href: '/waivers', label: 'Waivers' },
   { href: '/trades', label: 'Trades' },
   { href: '/start-sit', label: 'Start/Sit' },
@@ -19,8 +20,19 @@ const navItems = [
   { href: '/settings', label: 'Settings' },
 ]
 
+/** The nav item for a path: the longest href that is the path or a parent of it. */
+export function activeHref(pathname: string): string | null {
+  let best: string | null = null
+  for (const { href } of navItems) {
+    const matches = href === '/' ? pathname === '/' : pathname === href || pathname.startsWith(href + '/')
+    if (matches && (best === null || href.length > best.length)) best = href
+  }
+  return best
+}
+
 export default function Navigation() {
   const pathname = usePathname()
+  const active = activeHref(pathname ?? '')
 
   return (
     <nav className="bg-[#0d1117] border-b border-white/[0.06]">
@@ -31,8 +43,7 @@ export default function Navigation() {
           </Link>
           <div className="flex items-center gap-0.5 overflow-x-auto [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
             {navItems.map((item) => {
-              const isActive =
-                item.href === '/' ? pathname === '/' : pathname.startsWith(item.href)
+              const isActive = item.href === active
               return (
                 <Link
                   key={item.href}

@@ -33,6 +33,7 @@ from backend.keepers.rules import (
     KeeperAssignmentError,
     KeeperStatus,
     MAX_KEEPERS,
+    Pick,
     PickTrade,
     PriorStatus,
     TeamPicks,
@@ -260,6 +261,7 @@ class TeamReport:
     keepers: KeeperSet
     position_value: float
     candidates: list[CandidateRow]
+    owned_picks: list[Pick]
     unmatched: list[str]
     ineligible: list[tuple[str, str]]
 
@@ -374,7 +376,7 @@ class KeeperLab:
             rows.append(row)
         rows.sort(key=lambda r: -(r.standalone.total if r.standalone else -99))
         return TeamReport(team, picks.last_round, [p.round for p in picks.lost], picks.supplemental,
-                          here.keepers, here.value, rows, unmatched, ineligible)
+                          here.keepers, here.value, rows, list(picks.picks), unmatched, ineligible)
 
     def _gain(self, team: int, base: TeamPosition, add=(), remove=()) -> float:
         ids = [i for i in self.roster_ids(team) if i not in remove] + list(add)

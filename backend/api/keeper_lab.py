@@ -151,6 +151,10 @@ def keeper_lab(body: KeeperLabRequest):
             "lost_picks": report.lost_picks,
             "supplemental_picks": report.supplemental,
             "position_value": _r(report.position_value),
+            "picks": [{"original_team": pk.original_team, "round": pk.round,
+                       "pick_number": pk.overall + 1,
+                       "used_by_keeper": (pk.original_team, pk.round) in report.keepers.used_picks}
+                      for pk in report.owned_picks],
             "keepers": _keepers(report.keepers, names),
             "keepers_total": _r(report.keepers.total),
             "candidates": [{

@@ -17,6 +17,7 @@ import {
 } from '@/lib/league-teams'
 import { roundForIndex, posInRound, buildUniformRoundStarts } from '@/lib/schedule-utils'
 import { CURRENT_SEASON, seasonStorageKey } from '@/lib/season'
+import { defaultDraftOrder } from '@/lib/draft-order'
 import {
   analyzeCategoryStandings,
   detectStrategy,
@@ -54,18 +55,8 @@ const POSITIONS = ['All', 'C', '1B', '2B', '3B', 'SS', 'OF', 'SP', 'RP']
 // ── Default teams fallback ──
 const DEFAULT_NUM_TEAMS = 10
 
-// ── Default draft order by season (ESPN team IDs, first pick first) ──
-// The league drafts in reverse order of the previous season's final standings
-// (final rank, playoffs included). A season without an entry starts in
-// team-ID order as a placeholder; set the real order in the draft-order editor
-// rather than inherit last season's.
-const DEFAULT_DRAFT_ORDERS: Record<number, number[]> = {
-  2026: [2, 5, 9, 8, 3, 10, 4, 6, 1, 7],
-  // From backend/data/fixtures/retro_2026/final_standings.json. Team 8 picks 8th.
-  2027: [9, 10, 7, 5, 4, 3, 2, 8, 6, 1],
-}
-const DEFAULT_DRAFT_ORDER: number[] =
-  DEFAULT_DRAFT_ORDERS[CURRENT_SEASON] ?? Array.from({ length: DEFAULT_NUM_TEAMS }, (_, i) => i + 1)
+// ── Default draft order (see src/lib/draft-order.ts) ──
+const DEFAULT_DRAFT_ORDER: number[] = defaultDraftOrder(CURRENT_SEASON, DEFAULT_NUM_TEAMS)
 
 // ── Snake order helper ──
 function getActiveTeamId(pickIndex: number, order: number[]): number {

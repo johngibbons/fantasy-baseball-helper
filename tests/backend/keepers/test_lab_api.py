@@ -50,6 +50,9 @@ def test_the_lab_prices_our_keepers_from_the_2026_record(client):
     assert rows["Jackson Chourio"]["seasons_left"] == 0
     assert (rows["Nick Kurtz"]["season"], rows["Nick Kurtz"]["nominal_cost"]) == (2, 20)
     assert "Nick Kurtz" in {k["name"] for k in ours["keepers"]}
+    assert len(ours["picks"]) == 25 and ours["picks"][0] == {
+        "original_team": 8, "round": 1, "pick_number": 8,
+        "used_by_keeper": any(k["cost"] == 1 for k in ours["keepers"])}
     assert set(data["curves"]) == {"ours", "league"}
 
 
