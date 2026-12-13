@@ -11,11 +11,11 @@ each smoothed with the logarithmic shape the retrospective measured:
 - `ours`: what our pick in each round drafts, from a Monte Carlo draft in which
   rivals take players in ADP order with the measured ADP noise and we take the
   best player left by our board. Our keepers are priced on it. On the 2026
-  board and draft it is within 0.52 SGP RMSE of the best player our board
+  board and draft it is within 0.53 SGP RMSE of the best player our board
   actually had available at each of our 21 picks.
 - `league`: the mean board value of the players ranked 10(R-1)+1 to 10R, the
   average alternative a rival gives up by keeping in round R. Against the 2026
-  draft's actual round means: 0.60 SGP RMSE. (The simulation's own round means
+  draft's actual round means: 0.61 SGP RMSE. (The simulation's own round means
   run 1.4 SGP low, because real rivals draft closer to the board than ADP plus
   noise does.)
 
@@ -60,23 +60,40 @@ class BoardPlayer:
     adp: float | None = None
 
 
+NUM_TEAMS = 10
+
+
+def round_midpoint(round_number: int, num_teams: int = NUM_TEAMS) -> float:
+    """The pick number in the middle of a round (round 1: 5.5), for a pick
+    whose place in its round isn't known yet, such as next season's."""
+    return (round_number - 1) * num_teams + (num_teams + 1) / 2
+
+
 @dataclass
 class PickCurve:
-    """Value of a pick by round, fitted as a + b·ln(round)."""
+    """Value of the n-th pick of the draft (1-based), fitted as a + b·ln(n).
+
+    A round's first pick is worth much more than its last early in the draft,
+    so a pick is valued by its number, not its round.
+    """
     a: float
     b: float
-    observed: dict[int, float]
+    observed: dict[float, float]
 
-    def __call__(self, round_number: int) -> float:
-        return self.a + self.b * math.log(max(1, round_number))
+    def pick(self, pick_number: float) -> float:
+        return self.a + self.b * math.log(max(1.0, pick_number))
+
+    def round(self, round_number: int) -> float:
+        return self.pick(round_midpoint(round_number))
 
     @classmethod
-    def fit(cls, observed: dict[int, float]) -> "PickCurve":
-        rounds = sorted(observed)
-        if len(rounds) < 2:
-            raise ValueError("need at least two rounds to fit a pick curve")
-        x = np.log(np.asarray(rounds, dtype=float))
-        y = np.asarray([observed[r] for r in rounds], dtype=float)
+    def fit(cls, observed: dict[float, float]) -> "PickCurve":
+        """Fit to {pick number: value}."""
+        points = sorted(observed)
+        if len(points) < 2:
+            raise ValueError("need at least two points to fit a pick curve")
+        x = np.log(np.asarray(points, dtype=float))
+        y = np.asarray([observed[n] for n in points], dtype=float)
         b, a = np.polyfit(x, y, 1)
         return cls(float(a), float(b), dict(observed))
 
@@ -105,23 +122,27 @@ def _effective_adp(board: list[BoardPlayer]) -> np.ndarray:
 
 
 def draft_sequence(picks: dict[int, TeamPicks], used: set[tuple[int, int]],
-                   draft_order: list[int]) -> list[tuple[int, int]]:
-    """(team, round) for every pick actually made, in draft order: owned picks
-    not used by keepers, then supplemental rounds in snake order."""
+                   draft_order: list[int]) -> list[tuple[int, int, int]]:
+    """(team, round, pick number) for every pick actually made, in draft order:
+    owned picks not used by keepers, then supplemental rounds in snake order.
+    Pick numbers are 1-based positions in the full 25-round snake;
+    supplemental picks number on from there."""
     sequence = []
     for team, tp in picks.items():
         for pick in tp.picks:
             if (pick.original_team, pick.round) not in used:
                 sequence.append((pick.overall, team, pick.round))
     sequence.sort()
-    result = [(team, rnd) for _, team, rnd in sequence]
+    result = [(team, rnd, overall + 1) for overall, team, rnd in sequence]
     owed = {team: tp.supplemental for team, tp in picks.items()}
+    number = len(draft_order) * 25
     rnd = 26
     while any(owed.values()):
         order = draft_order if rnd % 2 == 1 else list(reversed(draft_order))
         for team in order:
             if owed.get(team, 0) > 0:
-                result.append((team, rnd))
+                number += 1
+                result.append((team, rnd, number))
                 owed[team] -= 1
         rnd += 1
     return result
@@ -129,13 +150,14 @@ def draft_sequence(picks: dict[int, TeamPicks], used: set[tuple[int, int]],
 
 def league_curve(board: list[BoardPlayer], kept_ids: set[int],
                  num_teams: int = 10, num_rounds: int = 25) -> PickCurve:
-    """Mean board value of each round's ten ranks, keepers removed."""
+    """Mean board value of each round's ten ranks, keepers removed, placed at
+    the round's middle pick."""
     values = sorted((p.value for p in board if p.mlb_id not in kept_ids), reverse=True)
     observed = {}
     for rnd in range(1, num_rounds + 1):
         chunk = values[(rnd - 1) * num_teams: rnd * num_teams]
         if chunk:
-            observed[rnd] = float(np.mean(chunk))
+            observed[round_midpoint(rnd, num_teams)] = float(np.mean(chunk))
     return PickCurve.fit(observed)
 
 
@@ -158,19 +180,20 @@ def pick_curves(board: list[BoardPlayer], picks: dict[int, TeamPicks], draft_ord
     rng = np.random.default_rng(seed)
 
     ours: dict[int, list[float]] = {}
+    last_regular = len(draft_order) * 25
     for _ in range(sims):
         noisy = adp + rng.standard_normal(len(pool)) * sigma
         by_adp = np.argsort(noisy, kind="stable")
         taken = np.zeros(len(pool), dtype=bool)
         i_adp = i_val = 0
-        for team, rnd in sequence:
+        for team, _, number in sequence:
             if team == my_team:
                 while i_val < len(pool) and taken[by_value[i_val]]:
                     i_val += 1
                 if i_val == len(pool):
                     break
                 chosen = by_value[i_val]
-                ours.setdefault(rnd, []).append(values[chosen])
+                ours.setdefault(number, []).append(values[chosen])
             else:
                 while i_adp < len(pool) and taken[by_adp[i_adp]]:
                     i_adp += 1
@@ -179,7 +202,7 @@ def pick_curves(board: list[BoardPlayer], picks: dict[int, TeamPicks], draft_ord
                 chosen = by_adp[i_adp]
             taken[chosen] = True
 
-    observed = {r: float(np.mean(v)) for r, v in ours.items() if r <= 25}
+    observed = {n: float(np.mean(v)) for n, v in ours.items() if n <= last_regular}
     return PickCurves(ours=PickCurve.fit(observed), league=league_curve(board, kept_ids))
 
 
@@ -215,7 +238,7 @@ def future_value(value: float, cost: int, seasons_left: int, curve: PickCurve,
 
     def option(v: float, season_cost: int, left: int) -> float:
         """Value of being able to keep, in a season where the player is worth v."""
-        strike = curve(season_cost)
+        strike = curve.round(season_cost)
         if left == 0:
             return max(0.0, v - strike)
         later = expected_option(v, escalate(season_cost), left - 1)
@@ -224,7 +247,7 @@ def future_value(value: float, cost: int, seasons_left: int, curve: PickCurve,
     def expected_option(v_prev: float, season_cost: int, left: int) -> float:
         mean = next_season_mean(v_prev)
         if left == 0:
-            return _normal_call(mean, PERSISTENCE_SD, curve(season_cost))
+            return _normal_call(mean, PERSISTENCE_SD, curve.round(season_cost))
         return float(sum(w * option(mean + PERSISTENCE_SD * x, season_cost, left)
                          for x, w in zip(_GH_NODES, _GH_WEIGHTS)))
 
@@ -235,6 +258,7 @@ def future_value(value: float, cost: int, seasons_left: int, curve: PickCurve,
 class KeeperValue:
     value: float          # board value this season
     cost: int             # round of the pick used
+    pick_number: float    # its number in the draft (a round midpoint if unknown)
     surplus: float        # value minus what that pick would draft
     future: float         # option value of the seasons left
     seasons_left: int
@@ -245,12 +269,19 @@ class KeeperValue:
 
 
 def keeper_value(value: float, cost: int, status: KeeperStatus, curve: PickCurve,
-                 future_weight: float = 1.0) -> KeeperValue:
+                 pick_number: float | None = None, future_weight: float = 1.0) -> KeeperValue:
+    """A keeper's surplus this season and option value after.
+
+    cost: the round of the pick it uses; pick_number: that pick's number in the
+    draft, when known (otherwise the round's middle pick).
+    """
     left = min(status.seasons_left, MAX_KEEPER_SEASONS - 1)
+    number = pick_number if pick_number is not None else round_midpoint(cost)
     return KeeperValue(
         value=value,
         cost=cost,
-        surplus=value - curve(cost),
+        pick_number=number,
+        surplus=value - curve.pick(number),
         future=future_value(value, cost, left, curve, future_weight),
         seasons_left=left,
     )
