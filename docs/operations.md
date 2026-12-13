@@ -114,7 +114,7 @@ by season and starts empty (or with a placeholder) for a new one:
 | Data | Where | Until filled in |
 |---|---|---|
 | Draft and keeper state | `draft_state` / `keepers_state` rows; browser `localStorage` keys end in `_<season>` | Empty board and keeper page |
-| Default draft order | `DEFAULT_DRAFT_ORDERS` in `src/app/draft/page.tsx` — reverse of the previous season's final rank (playoffs included); 2027 is set | Team-ID order; set it in the draft-order editor |
+| Default draft order | `DEFAULT_DRAFT_ORDERS` in `src/lib/draft-order.ts` — reverse of the previous season's final rank (playoffs included); 2027 is set | Team-ID order; set it in the draft-order editor |
 | My keeper-eligible roster | `DEFAULT_ROSTERS` in `src/app/keepers/page.tsx` | Empty; enter it on the keepers page |
 | League matchup schedule | `MATCHUP_SCHEDULES` in `src/lib/matchup-schedule.ts` | Mon–Sun weeks; start/sit preview reports the period as unknown |
 | Regular-season dates | `KNOWN_REGULAR_SEASONS` in `src/lib/mlb-schedule.ts` | Fetched from MLB's seasons endpoint |
@@ -150,3 +150,52 @@ can serve the leftovers of the season just finished; see
 (`espn_<id>_<season>`); the in-season tools need the new season's league once
 ESPN has rolled it over.
 
+
+## Keeper Lab
+
+`/keepers/lab` (Next route `POST /api/keepers/lab`, backend
+`POST /api/keepers/lab` in `backend/api/keeper_lab.py`) prices every rostered
+player's keeper cost, picks each team's best four keepers, lists rivals'
+players worth trading for, and values a proposed trade of players and picks.
+
+**Inputs.**
+
+- **Rosters:** from ESPN for the current season once the league is renewed
+  and rosters are filled, else last season's final rosters. Needs the league's
+  ESPN credentials (Settings).
+- **Keeper status:** each player's prior draft round and seasons kept, from
+  `prior_statuses()` in `backend/keepers/history.py`. Only the 2026 record
+  (`backend/data/fixtures/retro_2026/draft_state_2026.json` plus the keeper
+  year labels in `seed_draft_order.py`) is wired up. Before the 2028 keeper
+  season, add the 2027 draft and keepers the same way.
+- **Draft order and pick trades:** from the current season's draft board if
+  its order covers the league's teams, else `DEFAULT_DRAFT_ORDERS`. **Record
+  offseason pick trades on the draft board** (pick-trade editor) before
+  running the lab: they move picks, set each team's last round (what an
+  undrafted keeper costs) and trigger the 25-pick cap.
+- **Board:** the current season's rankings, on the interim source until ATC
+  publishes (the page flags an interim board). With no rankings yet the
+  backend answers 409.
+
+**Rules applied** (`backend/keepers/rules.py`; see the 2027 plan's Settled
+section):
+
+- Costs escalate five rounds a season, floored at R1; a player can be kept
+  for three seasons.
+- An undrafted player costs the team's last owned round.
+- A team holds at most 25 picks; a team with fewer gets supplemental picks
+  after R25.
+- Two keepers can't share a pick, so the later one moves to the next earlier
+  free pick.
+
+Two cases the league hasn't ruled on are assumed:
+
+- A player drafted in a supplemental round is priced as undrafted.
+- A keeper whose round's pick was traded away moves to an earlier pick.
+
+**Values** are SGP above replacement on the board. A keeper's surplus is its
+value less what its pick would draft. Our picks use a curve from simulated
+drafts (rivals pick by ADP with noise, we pick best on our board). Rivals'
+picks use the board's mean value per round. Future is the option value of
+keeping the player again, from the measured year-to-year persistence of
+player value. The page's "This season only" switch drops it.
