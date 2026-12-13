@@ -134,7 +134,11 @@ DATABASE_URL="$RAILWAY_PUBLIC_DB_URL" \
 Projections arrive over the winter (Steamer first, then ZiPS, then THE BAT X
 and ATC in February); re-run `--fetch-projections` as each one lands.
 `POST /api/projections/refresh` does the same from the API. Rankings are built
-from ATC only, so the new season's board stays empty until ATC publishes.
+from one source, never a blend: ATC, or until ATC publishes the season, the
+first of THE BAT X, Steamer and ZiPS that has it. `GET /api/rankings/source`
+says which; the board moves to ATC on the first recalculation after ATC lands.
+Check an interim board looks like the new season (rookies present, last
+season's departures gone) before trusting it.
 
 Until mid-March of the new season, a fetched projection must look like a full
 season (50+ hitters at 400+ PA, 20+ pitchers at 100+ IP) or it is not stored

@@ -28,6 +28,7 @@ from backend.analysis.zscores import (
     calculate_hitter_zscores,
     calculate_pitcher_zscores,
     calculate_all_zscores,
+    resolve_valuation_source,
 )
 from backend.analysis.playoff_odds import compute_playoff_odds_from_request
 from backend.data.name_matching import normalize_name
@@ -102,6 +103,13 @@ def rankings(
         players.sort(key=lambda p: p.get(sort_by, 0) or 0, reverse=True)
 
     return {"rankings": players, "total": len(players)}
+
+
+@router.get("/rankings/source")
+def rankings_source(season: int = Query(CURRENT_SEASON)):
+    """Which projection source the season's board is valued on (None: no board)."""
+    source = resolve_valuation_source(season)
+    return {"season": season, "source": source, "interim": source not in (None, "atc")}
 
 
 @router.get("/rankings/comparison")
