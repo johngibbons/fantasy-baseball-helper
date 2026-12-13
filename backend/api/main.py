@@ -6,6 +6,7 @@ import os
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from backend.api.routes import router
+from backend.api.keeper_lab import router as keeper_lab_router
 from backend.database import init_db, get_connection
 from backend.data.projections import generate_projections_from_stats, import_adp_from_csv, import_adp_from_api, fetch_all_fangraphs_projections, import_espn_adp
 from backend.data.statcast_adjustments import apply_statcast_adjustments
@@ -34,6 +35,7 @@ app.add_middleware(
 )
 
 app.include_router(router, prefix="/api")
+app.include_router(keeper_lab_router, prefix="/api")
 
 _SEASON = CURRENT_SEASON
 
