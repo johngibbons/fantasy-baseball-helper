@@ -40,6 +40,11 @@ function fmt(v: number | null | undefined, digits = 1): string {
   return v.toFixed(digits)
 }
 
+/** "Sun, Aug 30": a day of the season, in Eastern time like ESPN's schedule. */
+function seasonDay(iso: string): string {
+  return new Date(iso).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'America/New_York' })
+}
+
 function fmtSigned(v: number | null | undefined, digits = 1): string {
   if (v === null || v === undefined) return '—'
   const s = v.toFixed(digits)
@@ -549,8 +554,13 @@ export default function KeeperLabPage() {
                 Board: {data.board_source?.toUpperCase() ?? 'unknown'}
                 {data.interim_board && ' (interim until ATC publishes)'}
               </span>
-              <span className="px-2 py-0.5 rounded border border-white/10 text-gray-400">
-                Rosters: {data.inputs.roster_season} ESPN
+              <span
+                className="px-2 py-0.5 rounded border border-white/10 text-gray-400"
+                title={data.inputs.regular_season_end ? 'Only players on a roster when the regular season ended can be kept: playoff pickups and drops don’t count.' : undefined}
+              >
+                {data.inputs.regular_season_end
+                  ? <>Rosters: end of the {data.inputs.roster_season} regular season{data.inputs.roster_as_of && ` (${seasonDay(data.inputs.roster_as_of)})`}</>
+                  : <>Rosters: {data.inputs.roster_season} ESPN</>}
               </span>
               <span className={`px-2 py-0.5 rounded border ${data.inputs.draft_order_source === 'default' ? 'border-white/10 text-gray-500' : 'border-white/10 text-gray-400'}`}>
                 Draft order: {data.inputs.draft_order_source === 'draft board' ? 'from the draft board' : 'default (reverse standings)'}

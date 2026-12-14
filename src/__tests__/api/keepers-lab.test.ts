@@ -93,6 +93,61 @@ describe('/api/keepers/lab', () => {
     expect(data.inputs).toMatchObject({ roster_season: PREVIOUS_SEASON, draft_order_source: 'default' })
   })
 
+  describe('as the regular season ended', () => {
+    // 21 regular-season matchups (the 15th is two weeks), then two-week playoff
+    // rounds; ESPN lists weeks, not days. The last day is 187, so the regular
+    // season ends on day 159.
+    const periods: Record<string, number[]> = {}
+    for (let m = 1; m <= 14; m++) periods[m] = [m]
+    periods[15] = [15, 16]
+    for (let m = 16; m <= 21; m++) periods[m] = [m + 1]
+    periods[22] = [23, 24]
+    periods[23] = [25, 26]
+    const schedule = (today = 187) => ({
+      scoringPeriodId: today,
+      status: { finalScoringPeriod: 187 },
+      settings: { scheduleSettings: { matchupPeriodCount: 21, matchupPeriods: periods } },
+    })
+
+    beforeEach(() => {
+      mockESPNApi.getSchedule.mockResolvedValue(schedule() as any)
+      mockESPNApi.getSeasonDays.mockResolvedValue(new Map([[158, new Date('2026-08-29T17:35:00Z')]]))
+      mockESPNApi.getRosters.mockImplementation(async (_id, season, _s, day) => (
+        day === 159
+          ? { 8: [entry(1, 'Big Bat', 3), entry(4, 'Late Pickup', 1)], 3: [entry(3, 'Closer Guy', 11)] }
+          : season === String(CURRENT_SEASON)
+            ? { 8: [], 3: [] }
+            : { 8: [entry(1, 'Big Bat', 3), entry(2, 'Playoff Add', 1)], 3: [entry(3, 'Closer Guy', 11)] }
+      ) as any)
+    })
+
+    it('reads last season’s rosters from its last regular-season day, not after the playoffs', async () => {
+      const res = await POST(makeRequest({ leagueId: 'espn_77166_2027', teamId: '8' }))
+      expect(res.status).toBe(200)
+      expect(mockESPNApi.getSchedule).toHaveBeenCalledWith('77166', String(PREVIOUS_SEASON), expect.anything())
+      expect(mockESPNApi.getRosters).toHaveBeenCalledWith('77166', String(PREVIOUS_SEASON), expect.anything(), 159)
+      expect(backendCall().body.teams[0].players).toEqual([
+        { name: 'Big Bat', player_type: 'hitter' }, { name: 'Late Pickup', player_type: 'pitcher' },
+      ])
+      expect((await res.json()).inputs).toMatchObject({
+        roster_season: PREVIOUS_SEASON, regular_season_end: true, roster_as_of: '2026-08-30T17:35:00.000Z',
+      })
+    })
+
+    it('goes without the date if ESPN’s MLB schedule fails', async () => {
+      mockESPNApi.getSeasonDays.mockRejectedValue(new Error('nope'))
+      const res = await POST(makeRequest({ leagueId: 'espn_77166_2027', teamId: '8' }))
+      expect((await res.json()).inputs).toMatchObject({ regular_season_end: true, roster_as_of: null })
+    })
+
+    it('falls back to the rosters as they stand while that season’s regular season is still going', async () => {
+      mockESPNApi.getSchedule.mockResolvedValue(schedule(100) as any)
+      const res = await POST(makeRequest({ leagueId: 'espn_77166_2027', teamId: '8' }))
+      expect(backendCall().body.teams[0].players.map((p: any) => p.name)).toEqual(['Big Bat', 'Playoff Add'])
+      expect((await res.json()).inputs).toMatchObject({ regular_season_end: false, roster_as_of: null })
+    })
+  })
+
   it('takes the order and pick trades from the draft board when it covers the league', async () => {
     draftState = { draftOrder: ORDER_2027, pickTrades: [{ pickIndex: 12, fromTeamId: 8, toTeamId: 3 }] }
     const res = await POST(makeRequest({ leagueId: 'espn_77166_2027', teamId: '8' }))

@@ -1,3 +1,5 @@
+import { parseSeasonDays, type RawSchedule } from './regular-season'
+
 interface ESPNLeagueSettings {
   swid: string
   espn_s2: string
@@ -116,9 +118,19 @@ export class ESPNApi {
     return data.teams || []
   }
 
-  static async getRosters(leagueId: string, season: string, settings: ESPNLeagueSettings): Promise<{ [teamId: number]: ESPNRosterEntry[] }> {
+  /**
+   * Every team's roster: as it stands now, or as of one day of the season
+   * (ESPN's scoring period) when `scoringPeriodId` is given.
+   */
+  static async getRosters(
+    leagueId: string,
+    season: string,
+    settings: ESPNLeagueSettings,
+    scoringPeriodId?: number,
+  ): Promise<{ [teamId: number]: ESPNRosterEntry[] }> {
     // Use multiple views to get comprehensive roster and player data
-    const url = `https://lm-api-reads.fantasy.espn.com/apis/v3/games/flb/seasons/${season}/segments/0/leagues/${leagueId}?view=mRoster&view=kona_player_info`
+    const day = scoringPeriodId != null ? `&scoringPeriodId=${scoringPeriodId}` : ''
+    const url = `https://lm-api-reads.fantasy.espn.com/apis/v3/games/flb/seasons/${season}/segments/0/leagues/${leagueId}?view=mRoster&view=kona_player_info${day}`
     
     console.log('ESPN Roster API URL:', url)
     
@@ -182,6 +194,22 @@ export class ESPNApi {
     })
     
     return rosters
+  }
+
+  /** The league's schedule: its matchups and the season's days. See regular-season.ts. */
+  static async getSchedule(leagueId: string, season: string, settings: ESPNLeagueSettings): Promise<RawSchedule> {
+    const url = `https://lm-api-reads.fantasy.espn.com/apis/v3/games/flb/seasons/${season}/segments/0/leagues/${leagueId}?view=mSettings`
+    const response = await fetch(url, { headers: this.getHeaders(settings) })
+    if (!response.ok) throw new Error(`ESPN API error: ${response.status} - ${response.statusText}`)
+    return response.json()
+  }
+
+  /** The date of each day (scoring period) of a season, from ESPN's MLB schedule. */
+  static async getSeasonDays(season: string, settings: ESPNLeagueSettings): Promise<Map<number, Date>> {
+    const url = `https://lm-api-reads.fantasy.espn.com/apis/v3/games/flb/seasons/${season}?view=proTeamSchedules_wl`
+    const response = await fetch(url, { headers: this.getHeaders(settings) })
+    if (!response.ok) throw new Error(`ESPN API error: ${response.status} - ${response.statusText}`)
+    return parseSeasonDays(await response.json())
   }
 
   /**

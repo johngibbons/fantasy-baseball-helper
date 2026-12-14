@@ -4,6 +4,7 @@ import { ESPNApi, type ESPNRosterEntry } from '@/lib/espn-api'
 import { CURRENT_SEASON, PREVIOUS_SEASON } from '@/lib/season'
 import { defaultDraftOrder, seasonPickTrades, toRoundPickTrades } from '@/lib/draft-order'
 import type { LabInputs, LabPlayer, LabTeamInput } from '@/lib/keeper-lab'
+import { dateOfDay, regularSeasonEnd } from '@/lib/regular-season'
 
 const BACKEND_URL = process.env.BACKEND_URL || 'http://localhost:8000'
 
@@ -18,15 +19,49 @@ function toLabPlayers(entries: ESPNRosterEntry[]): LabPlayer[] {
     .map((e) => ({ name: e.player!.fullName, player_type: playerType(e.player!.defaultPositionId) }))
 }
 
-/** Rosters from the renewed league if ESPN has it, else last season's final ones. */
-async function fetchRosters(externalId: string, settings: { swid: string; espn_s2: string }) {
+type EspnSettings = { swid: string; espn_s2: string }
+
+const filled = (rosters: Record<number, ESPNRosterEntry[]>) =>
+  Object.values(rosters).some((r) => r.some((e) => e.player?.fullName))
+
+/**
+ * Keepers come only from the rosters as last season's regular season ended:
+ * pickups and drops during the playoffs don't count. So read last season's
+ * rosters as of its last regular-season day, with that day's date if ESPN's
+ * MLB schedule gives it.
+ */
+async function fetchRegularSeasonEnd(externalId: string, settings: EspnSettings) {
+  const season = String(PREVIOUS_SEASON)
+  const end = regularSeasonEnd(await ESPNApi.getSchedule(externalId, season, settings))
+  if (!end?.over) return null
+  const rosters = await ESPNApi.getRosters(externalId, season, settings, end.scoringPeriod)
+  if (!filled(rosters)) return null
+  const [teams, days] = await Promise.all([
+    ESPNApi.getTeams(externalId, season, settings),
+    // The date is only shown, so the rosters don't wait on it.
+    ESPNApi.getSeasonDays(season, settings).catch(() => null),
+  ])
+  const asOf = days ? dateOfDay(days, end.scoringPeriod) : null
+  return { season: PREVIOUS_SEASON, rosters, teams, regular_season_end: true, roster_as_of: asOf?.toISOString() ?? null }
+}
+
+/**
+ * The rosters as last season's regular season ended. If ESPN's schedule can't
+ * say when that was, the renewed league's rosters, else last season's final ones.
+ */
+async function fetchRosters(externalId: string, settings: EspnSettings) {
+  try {
+    const atEnd = await fetchRegularSeasonEnd(externalId, settings)
+    if (atEnd) return atEnd
+  } catch {
+    // Fall back to the rosters as they stand.
+  }
   for (const season of [CURRENT_SEASON, PREVIOUS_SEASON]) {
     try {
       const rosters = await ESPNApi.getRosters(externalId, String(season), settings)
-      const filled = Object.values(rosters).some((r) => r.some((e) => e.player?.fullName))
-      if (filled) {
+      if (filled(rosters)) {
         const teams = await ESPNApi.getTeams(externalId, String(season), settings)
-        return { season, rosters, teams }
+        return { season, rosters, teams, regular_season_end: false, roster_as_of: null }
       }
     } catch {
       // Not renewed yet, or unreachable: try the previous season.
@@ -94,7 +129,13 @@ export async function POST(request: NextRequest) {
         players: toLabPlayers(fetched.rosters[t.id] ?? []),
       }))
       const board = await fetchDraftBoard(teams.map((t) => t.team_id))
-      inputs = { teams, roster_season: fetched.season, ...board }
+      inputs = {
+        teams,
+        roster_season: fetched.season,
+        regular_season_end: fetched.regular_season_end,
+        roster_as_of: fetched.roster_as_of,
+        ...board,
+      }
     }
 
     const res = await fetch(`${BACKEND_URL}/api/keepers/lab`, {
