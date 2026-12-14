@@ -1,4 +1,7 @@
-import { DEFAULT_DRAFT_ORDERS, defaultDraftOrder, toRoundPickTrades } from '../../lib/draft-order'
+import {
+  DEFAULT_DRAFT_ORDERS, DEFAULT_PICK_TRADES, defaultDraftOrder, seasonPickTrades, toRoundPickTrades,
+  type RoundPickTrade,
+} from '../../lib/draft-order'
 
 describe('defaultDraftOrder', () => {
   it('uses the reverse-standings order for 2027', () => {
@@ -47,5 +50,57 @@ describe('toRoundPickTrades', () => {
       { pickIndex: 250, fromTeamId: 8, toTeamId: 3 },
       { pickIndex: -1, fromTeamId: 8, toTeamId: 3 },
     ])).toEqual([])
+  })
+})
+
+/** Each team's picks after trades, as "originalTeam-round" keys. */
+function ownership(order: number[], trades: RoundPickTrade[]): Map<number, string[]> {
+  const owner = new Map<string, number>()
+  for (let round = 1; round <= 25; round++) for (const team of order) owner.set(`${team}-${round}`, team)
+  for (const t of trades) {
+    const key = `${t.original_team}-${t.round}`
+    if (!owner.has(key)) throw new Error(`no pick ${key}`)
+    owner.set(key, t.to_team)
+  }
+  const byTeam = new Map<number, string[]>()
+  for (const [key, team] of owner) byTeam.set(team, [...(byTeam.get(team) ?? []), key])
+  return byTeam
+}
+
+describe('DEFAULT_PICK_TRADES', () => {
+  const trades = DEFAULT_PICK_TRADES[2027]
+  const order = DEFAULT_DRAFT_ORDERS[2027]
+
+  it('records the 2027 picks traded in 2026, each a real pick of a league team', () => {
+    expect(trades).toHaveLength(16)
+    for (const t of trades) {
+      expect(order).toContain(t.original_team)
+      expect(order).toContain(t.to_team)
+      expect(t.original_team).not.toBe(t.to_team)
+      expect(t.round).toBeGreaterThanOrEqual(1)
+      expect(t.round).toBeLessThanOrEqual(25)
+    }
+  })
+
+  it('leaves team 8 without R3, R4, R12, R13, R14 and with a second R25', () => {
+    const ours = ownership(order, trades).get(8)!
+    expect(ours).toHaveLength(21)
+    for (const round of [3, 4, 12, 13, 14]) expect(ours).not.toContain(`8-${round}`)
+    expect(ours).toEqual(expect.arrayContaining(['8-25', '7-25']))
+  })
+
+  it('puts Lewis over the 25-pick cap', () => {
+    expect(ownership(order, trades).get(10)).toHaveLength(29)
+  })
+})
+
+describe('seasonPickTrades', () => {
+  it('applies the recorded trades, then the draft board\'s', () => {
+    const board = [{ original_team: 1, round: 5, to_team: 8 }]
+    expect(seasonPickTrades(2027, board)).toEqual([...DEFAULT_PICK_TRADES[2027], ...board])
+  })
+
+  it('is just the board\'s trades for a season without recorded ones', () => {
+    expect(seasonPickTrades(2031)).toEqual([])
   })
 })

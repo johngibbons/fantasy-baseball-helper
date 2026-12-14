@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
 import { ESPNApi, type ESPNRosterEntry } from '@/lib/espn-api'
 import { CURRENT_SEASON, PREVIOUS_SEASON } from '@/lib/season'
-import { defaultDraftOrder, toRoundPickTrades } from '@/lib/draft-order'
+import { defaultDraftOrder, seasonPickTrades, toRoundPickTrades } from '@/lib/draft-order'
 import type { LabInputs, LabPlayer, LabTeamInput } from '@/lib/keeper-lab'
 
 const BACKEND_URL = process.env.BACKEND_URL || 'http://localhost:8000'
@@ -47,7 +47,7 @@ async function fetchDraftBoard(teamIds: number[]) {
       if (coversTeams(order, teamIds)) {
         return {
           draft_order: order,
-          pick_trades: toRoundPickTrades(order, state.pickTrades ?? []),
+          pick_trades: seasonPickTrades(CURRENT_SEASON, toRoundPickTrades(order, state.pickTrades ?? [])),
           draft_order_source: 'draft board' as const,
         }
       }
@@ -58,7 +58,7 @@ async function fetchDraftBoard(teamIds: number[]) {
   const fallback = defaultDraftOrder(CURRENT_SEASON, teamIds.length)
   return {
     draft_order: coversTeams(fallback, teamIds) ? fallback : [...teamIds].sort((a, b) => a - b),
-    pick_trades: [],
+    pick_trades: seasonPickTrades(CURRENT_SEASON),
     draft_order_source: 'default' as const,
   }
 }

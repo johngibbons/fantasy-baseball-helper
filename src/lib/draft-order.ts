@@ -24,6 +24,41 @@ export interface RoundPickTrade {
   to_team: number
 }
 
+// ── Pick trades by season (the league's trade sheet) ──
+// Picks in the coming draft that changed hands before it, as (original
+// owner, round) → new owner, in the order traded; a pick traded twice is
+// listed twice and the later trade wins. The keeper lab applies these, then
+// any recorded on the draft board.
+export const DEFAULT_PICK_TRADES: Record<number, RoundPickTrade[]> = {
+  // The league's "2026 Trades" sheet. A pick named without an owner is the
+  // giving manager's own. Team IDs: 2 Berry, 3 Riker, 6 Wayne, 7 Rotatori,
+  // 8 Gibbons, 9 Mercado, 10 Lewis.
+  2027: [
+    { original_team: 6, round: 3, to_team: 9 },     // Wheeler to Wayne
+    { original_team: 8, round: 3, to_team: 10 },    // Skenes to Gibbons
+    { original_team: 8, round: 13, to_team: 10 },
+    { original_team: 8, round: 12, to_team: 9 },    // Lindor to Gibbons
+    { original_team: 10, round: 24, to_team: 3 },   // Ben Rice and Lewis' R24, R25 to Riker
+    { original_team: 10, round: 25, to_team: 3 },
+    { original_team: 3, round: 4, to_team: 10 },
+    { original_team: 3, round: 17, to_team: 10 },
+    { original_team: 2, round: 9, to_team: 7 },     // Gunnar Henderson to Berry
+    { original_team: 7, round: 25, to_team: 8 },    // CJ Abrams and Rotatori's R25 to Gibbons
+    { original_team: 8, round: 4, to_team: 7 },
+    { original_team: 2, round: 7, to_team: 7 },     // Julio Rodríguez to Berry
+    { original_team: 10, round: 15, to_team: 2 },   // Kyle Tucker and Lewis' R15 to Berry
+    { original_team: 2, round: 2, to_team: 10 },
+    { original_team: 2, round: 20, to_team: 10 },
+    { original_team: 8, round: 14, to_team: 10 },   // Mike Trout to Gibbons
+  ],
+}
+
+/** The season's pick trades for the keeper rules: the recorded ones, then
+ * any from the draft board, so a later trade of the same pick wins. */
+export function seasonPickTrades(season: number, boardTrades: RoundPickTrade[] = []): RoundPickTrade[] {
+  return [...(DEFAULT_PICK_TRADES[season] ?? []), ...boardTrades]
+}
+
 /**
  * Convert the draft board's pick trades (by pick index in the base snake) to
  * round trades, in the order they were made. Supplemental picks (after the

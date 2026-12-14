@@ -115,6 +115,7 @@ by season and starts empty (or with a placeholder) for a new one:
 |---|---|---|
 | Draft and keeper state | `draft_state` / `keepers_state` rows; browser `localStorage` keys end in `_<season>` | Empty board and keeper page |
 | Default draft order | `DEFAULT_DRAFT_ORDERS` in `src/lib/draft-order.ts` — reverse of the previous season's final rank (playoffs included); 2027 is set | Team-ID order; set it in the draft-order editor |
+| Traded picks for the coming draft | `DEFAULT_PICK_TRADES` in `src/lib/draft-order.ts` — from the league's trade sheet; 2027 is set | None; the keeper lab sees only trades entered on the draft board |
 | My keeper-eligible roster | `DEFAULT_ROSTERS` in `src/app/keepers/page.tsx` | Empty; enter it on the keepers page |
 | League matchup schedule | `MATCHUP_SCHEDULES` in `src/lib/matchup-schedule.ts` | Mon–Sun weeks; start/sit preview reports the period as unknown |
 | Regular-season dates | `KNOWN_REGULAR_SEASONS` in `src/lib/mlb-schedule.ts` | Fetched from MLB's seasons endpoint |
@@ -168,11 +169,16 @@ players worth trading for, and values a proposed trade of players and picks.
   (`backend/data/fixtures/retro_2026/draft_state_2026.json` plus the keeper
   year labels in `seed_draft_order.py`) is wired up. Before the 2028 keeper
   season, add the 2027 draft and keepers the same way.
-- **Draft order and pick trades:** from the current season's draft board if
-  its order covers the league's teams, else `DEFAULT_DRAFT_ORDERS`. **Record
-  offseason pick trades on the draft board** (pick-trade editor) before
-  running the lab: they move picks, set each team's last round (what an
-  undrafted keeper costs) and trigger the 25-pick cap.
+- **Draft order:** from the current season's draft board if its order
+  covers the league's teams, else `DEFAULT_DRAFT_ORDERS`.
+- **Pick trades:** `DEFAULT_PICK_TRADES` in `src/lib/draft-order.ts` (the
+  league's trade sheet; 2027 holds the 16 picks traded during 2026), then
+  any recorded on the draft board, so a later trade of the same pick wins.
+  **Add every trade of a coming-season pick there before running the lab**
+  (or on the draft board): picks move, each team's last round (what an
+  undrafted keeper costs) changes, and the 25-pick cap applies. The lab page
+  shows how many traded picks it used. A page already open keeps the inputs
+  of its last run; press Refresh to pick up new trades.
 - **Board:** the current season's rankings, on the interim source until ATC
   publishes (the page flags an interim board). With no rankings yet the
   backend answers 409.

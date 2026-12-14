@@ -6,6 +6,7 @@ import { POST } from '../../app/api/keepers/lab/route'
 import { prisma } from '../../lib/prisma'
 import { ESPNApi } from '../../lib/espn-api'
 import { CURRENT_SEASON, PREVIOUS_SEASON } from '../../lib/season'
+import { DEFAULT_PICK_TRADES } from '../../lib/draft-order'
 
 jest.mock('../../lib/prisma', () => ({
   prisma: { league: { findUnique: jest.fn() } },
@@ -76,8 +77,10 @@ describe('/api/keepers/lab', () => {
     expect(res.status).toBe(200)
     const body = backendCall().body
     expect(body).toMatchObject({
-      season: CURRENT_SEASON, my_team: 8, draft_order: ORDER_2027, pick_trades: [], future_weight: 1, trades: [],
+      season: CURRENT_SEASON, my_team: 8, draft_order: ORDER_2027, future_weight: 1, trades: [],
     })
+    // The recorded 2027 pick trades apply even with no draft board.
+    expect(body.pick_trades).toEqual(DEFAULT_PICK_TRADES[CURRENT_SEASON] ?? [])
     expect(body.teams).toHaveLength(10)
     expect(body.teams.find((t: any) => t.team_id === 9)).toEqual({ team_id: 9, name: 'T9', players: [] })
     expect(body.teams.slice(0, 2)).toEqual([
@@ -94,7 +97,10 @@ describe('/api/keepers/lab', () => {
     draftState = { draftOrder: ORDER_2027, pickTrades: [{ pickIndex: 12, fromTeamId: 8, toTeamId: 3 }] }
     const res = await POST(makeRequest({ leagueId: 'espn_77166_2027', teamId: '8' }))
     expect(res.status).toBe(200)
-    expect(backendCall().body.pick_trades).toEqual([{ original_team: 8, round: 2, to_team: 3 }])
+    // The board's trades apply after the recorded ones, so they win.
+    expect(backendCall().body.pick_trades).toEqual([
+      ...(DEFAULT_PICK_TRADES[CURRENT_SEASON] ?? []), { original_team: 8, round: 2, to_team: 3 },
+    ])
     expect((await res.json()).inputs.draft_order_source).toBe('draft board')
   })
 
