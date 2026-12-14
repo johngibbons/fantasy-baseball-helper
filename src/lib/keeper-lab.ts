@@ -11,6 +11,10 @@ export interface LabInputs {
   draft_order: number[]
   pick_trades: RoundPickTrade[]
   roster_season: number
+  /** The rosters are as the regular season ended, so playoff pickups and drops don't count. */
+  regular_season_end?: boolean
+  /** The day they're as of (ISO), when ESPN gave its date. */
+  roster_as_of?: string | null
   draft_order_source: 'draft board' | 'default'
 }
 
