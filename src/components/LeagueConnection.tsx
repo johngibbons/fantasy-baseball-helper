@@ -1,6 +1,10 @@
 'use client'
 
 import { useState } from 'react'
+import { CURRENT_SEASON } from '@/lib/season'
+
+// Newest first, so a renewed league can be connected for the season being worked on.
+const SEASON_OPTIONS = Array.from({ length: 5 }, (_, i) => String(CURRENT_SEASON - i))
 
 interface LeagueConnectionProps {
   onLeagueConnected: (league: any) => void
@@ -16,11 +20,11 @@ export default function LeagueConnection({ onLeagueConnected }: LeagueConnection
   const [espnLeagueId, setEspnLeagueId] = useState('')
   const [espnSwid, setEspnSwid] = useState('')
   const [espnS2, setEspnS2] = useState('')
-  const [espnSeason, setEspnSeason] = useState('2025')
+  const [espnSeason, setEspnSeason] = useState(String(CURRENT_SEASON))
 
   // Yahoo credentials
   const [yahooAccessToken, setYahooAccessToken] = useState('')
-  const [yahooSeason, setYahooSeason] = useState('2025')
+  const [yahooSeason, setYahooSeason] = useState(String(CURRENT_SEASON))
 
   const handlePlatformSelect = (selectedPlatform: 'ESPN' | 'YAHOO') => {
     setPlatform(selectedPlatform)
@@ -221,10 +225,9 @@ export default function LeagueConnection({ onLeagueConnected }: LeagueConnection
             onChange={(e) => setEspnSeason(e.target.value)}
             className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-red-500"
           >
-            <option value="2025">2025</option>
-            <option value="2024">2024</option>
-            <option value="2023">2023</option>
-            <option value="2022">2022</option>
+            {SEASON_OPTIONS.map((s) => (
+              <option key={s} value={s}>{s}</option>
+            ))}
           </select>
         </div>
 
@@ -314,9 +317,9 @@ export default function LeagueConnection({ onLeagueConnected }: LeagueConnection
             onChange={(e) => setYahooSeason(e.target.value)}
             className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-purple-500"
           >
-            <option value="2025">2025</option>
-            <option value="2024">2024</option>
-            <option value="2023">2023</option>
+            {SEASON_OPTIONS.map((s) => (
+              <option key={s} value={s}>{s}</option>
+            ))}
           </select>
         </div>
 

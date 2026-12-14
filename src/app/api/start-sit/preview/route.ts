@@ -1,14 +1,15 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
 import { ESPNApi } from '@/lib/espn-api'
-import { MATCHUP_SCHEDULE } from '@/lib/matchup-schedule'
+import { getMatchupSchedule } from '@/lib/matchup-schedule'
+import { CURRENT_SEASON } from '@/lib/season'
 
 const BACKEND_URL = process.env.BACKEND_URL || 'http://localhost:8000'
 
 export async function POST(request: NextRequest) {
   try {
     const body = await request.json()
-    const { leagueId, teamId, season = '2026' } = body
+    const { leagueId, teamId, season = String(CURRENT_SEASON) } = body
 
     if (!leagueId || !teamId) {
       return NextResponse.json(
@@ -41,7 +42,7 @@ export async function POST(request: NextRequest) {
     const nextMatchupPeriod = currentMatchupPeriod + 1
 
     // Look up next week's dates
-    const nextSchedule = MATCHUP_SCHEDULE[nextMatchupPeriod]
+    const nextSchedule = getMatchupSchedule(Number(season))[nextMatchupPeriod]
     if (!nextSchedule) {
       return NextResponse.json(
         { error: `No schedule found for matchup period ${nextMatchupPeriod}` },

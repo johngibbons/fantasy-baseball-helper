@@ -16,6 +16,7 @@ import {
   type PickTrade,
 } from '@/lib/league-teams'
 import { roundForIndex, posInRound, buildUniformRoundStarts } from '@/lib/schedule-utils'
+import { CURRENT_SEASON, seasonStorageKey } from '@/lib/season'
 import {
   analyzeCategoryStandings,
   detectStrategy,
@@ -53,8 +54,18 @@ const POSITIONS = ['All', 'C', '1B', '2B', '3B', 'SS', 'OF', 'SP', 'RP']
 // ── Default teams fallback ──
 const DEFAULT_NUM_TEAMS = 10
 
-// ── Default draft order (reverse of 2025 final standings) ──
-const DEFAULT_DRAFT_ORDER = [2, 5, 9, 8, 3, 10, 4, 6, 1, 7]
+// ── Default draft order by season (ESPN team IDs, first pick first) ──
+// The league drafts in reverse order of the previous season's final standings
+// (final rank, playoffs included). A season without an entry starts in
+// team-ID order as a placeholder; set the real order in the draft-order editor
+// rather than inherit last season's.
+const DEFAULT_DRAFT_ORDERS: Record<number, number[]> = {
+  2026: [2, 5, 9, 8, 3, 10, 4, 6, 1, 7],
+  // From backend/data/fixtures/retro_2026/final_standings.json. Team 8 picks 8th.
+  2027: [9, 10, 7, 5, 4, 3, 2, 8, 6, 1],
+}
+const DEFAULT_DRAFT_ORDER: number[] =
+  DEFAULT_DRAFT_ORDERS[CURRENT_SEASON] ?? Array.from({ length: DEFAULT_NUM_TEAMS }, (_, i) => i + 1)
 
 // ── Snake order helper ──
 function getActiveTeamId(pickIndex: number, order: number[]): number {
@@ -78,10 +89,16 @@ function getPicksUntilNextTurn(currentPickIndex: number, schedule: number[], tea
 // ── Types ──
 interface DraftTeam { id: number; name: string }
 
+// localStorage keys carry the season, so a finished draft (or last season's
+// keeper export) is never restored as the current season's board and then
+// saved to the server under the current season.
+const DRAFT_STATE_KEY = seasonStorageKey('draftState')
+const LEAGUE_KEEPERS_KEY = seasonStorageKey('leagueKeepers')
+
 /** Load keeper entries from localStorage */
 function loadKeepersFromStorage(): LeagueKeeperEntry[] {
   try {
-    const raw = localStorage.getItem('leagueKeepers')
+    const raw = localStorage.getItem(LEAGUE_KEEPERS_KEY)
     if (raw) return JSON.parse(raw)
   } catch { /* ignore */ }
   return []
@@ -336,7 +353,7 @@ export default function DraftBoardPage() {
 
     const restoreFromLocalStorage = () => {
       try {
-        const saved = localStorage.getItem('draftState')
+        const saved = localStorage.getItem(DRAFT_STATE_KEY)
         if (saved) {
           const state: DraftState = JSON.parse(saved)
           if (state.picks) {
@@ -360,7 +377,7 @@ export default function DraftBoardPage() {
       } catch {}
     }
 
-    fetch('/api/v2/draft/state?season=2026')
+    fetch(`/api/v2/draft/state?season=${CURRENT_SEASON}`)
       .then((res) => {
         if (!res.ok) throw new Error('Server error')
         return res.json()
@@ -487,7 +504,7 @@ export default function DraftBoardPage() {
         leagueKeepers: leagueKeepersData,
         roundStarts,
       }
-      localStorage.setItem('draftState', JSON.stringify(state))
+      localStorage.setItem(DRAFT_STATE_KEY, JSON.stringify(state))
 
       // Debounced server save (2s)
       if (saveTimerRef.current) clearTimeout(saveTimerRef.current)
@@ -497,7 +514,7 @@ export default function DraftBoardPage() {
         fetch('/api/v2/draft/state', {
           method: 'PUT',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ season: 2026, state }),
+          body: JSON.stringify({ season: CURRENT_SEASON, state }),
         })
           .then((res) => {
             if (!res.ok) throw new Error('Save failed')

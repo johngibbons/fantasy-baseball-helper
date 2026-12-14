@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react'
 import Link from 'next/link'
 import { getStatsSummary, StatsSummary } from '@/lib/valuations-api'
+import { CURRENT_SEASON, PREVIOUS_SEASON } from '@/lib/season'
 
 const posColor: Record<string, string> = {
   C: 'bg-blue-500', '1B': 'bg-amber-500', '2B': 'bg-orange-500', '3B': 'bg-purple-500',
@@ -31,7 +32,7 @@ export default function Dashboard() {
     setRefreshing(true)
     setRefreshMsg(null)
     try {
-      const res = await fetch('/api/refresh-projections?season=2026', { method: 'POST' })
+      const res = await fetch(`/api/refresh-projections?season=${CURRENT_SEASON}`, { method: 'POST' })
       const data = await res.json().catch(() => null)
       if (!res.ok) {
         const detail = data?.detail || `HTTP ${res.status}`
@@ -85,7 +86,7 @@ export default function Dashboard() {
             <h2 className="text-lg font-bold text-amber-400 mb-2">Backend not connected</h2>
             <p className="text-gray-400 mb-4 text-sm">Start the FastAPI backend to see valuations data.</p>
             <div className="bg-gray-950 rounded-lg p-4 font-mono text-sm text-emerald-400 border border-gray-800 space-y-1">
-              <div><span className="text-gray-500">$</span> python3.10 -m backend.data.sync --season 2026 --stats-seasons 2025 2024</div>
+              <div><span className="text-gray-500">$</span> python3.10 -m backend.data.sync --season {CURRENT_SEASON} --stats-seasons {PREVIOUS_SEASON} {PREVIOUS_SEASON - 1}</div>
               <div><span className="text-gray-500">$</span> uvicorn backend.api.main:app --reload</div>
             </div>
           </div>

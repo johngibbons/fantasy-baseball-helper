@@ -17,6 +17,7 @@ import {
   type LeagueKeeperEntry,
 } from '@/lib/league-teams'
 import { getKeeperHistory, type KeeperHistory } from '@/lib/draft-history'
+import { CURRENT_SEASON, seasonStorageKey } from '@/lib/season'
 
 // ── Constants ──
 const NUM_TEAMS = 10
@@ -49,40 +50,48 @@ interface KeeperWithSurplus {
   surplus: number
 }
 
-// ── Default roster (pre-populated from 2025 end-of-season data) ──
-const DEFAULT_ROSTER: RosterEntry[] = [
-  // 2025 keepers (season 2 for 2026)
-  { name: 'Jackson Chourio', draftRound: 12, keeperSeason: 2 },
-  { name: 'Lawrence Butler', draftRound: 25, keeperSeason: 2 },
-  { name: 'Jordan Westburg', draftRound: 24, keeperSeason: 2 },
-  // 2025 draft picks still on roster
-  { name: 'Juan Soto', draftRound: 1, keeperSeason: 1 },
-  { name: 'Jazz Chisholm Jr.', draftRound: 2, keeperSeason: 1 },
-  { name: 'Cole Ragans', draftRound: 3, keeperSeason: 1 },
-  { name: 'Rafael Devers', draftRound: 3, keeperSeason: 1 },
-  { name: 'Corey Seager', draftRound: 3, keeperSeason: 1 },
-  { name: 'Framber Valdez', draftRound: 4, keeperSeason: 1 },
-  { name: 'Ozzie Albies', draftRound: 5, keeperSeason: 1 },
-  { name: 'Adley Rutschman', draftRound: 5, keeperSeason: 1 },
-  { name: 'Max Fried', draftRound: 6, keeperSeason: 1 },
-  { name: 'Roki Sasaki', draftRound: 8, keeperSeason: 1 },
-  { name: 'Joe Ryan', draftRound: 9, keeperSeason: 1 },
-  { name: 'Seiya Suzuki', draftRound: 11, keeperSeason: 1 },
-  { name: 'Ryan Pepiot', draftRound: 15, keeperSeason: 1 },
-  // FA pickups (cost round 25, season 1)
-  { name: 'Nick Kurtz', draftRound: null, keeperSeason: 1 },
-  { name: 'Marcus Semien', draftRound: 6, keeperSeason: 1 },
-  { name: 'Jonathan Aranda', draftRound: null, keeperSeason: 1 },
-  { name: 'Ivan Herrera', draftRound: null, keeperSeason: 1 },
-  { name: 'Joe Boyle', draftRound: null, keeperSeason: 1 },
-  { name: 'Adrian Morejon', draftRound: null, keeperSeason: 1 },
-  { name: 'Randy Rodriguez', draftRound: null, keeperSeason: 1 },
-  { name: 'Ronny Henriquez', draftRound: null, keeperSeason: 1 },
-  { name: 'Emmet Sheehan', draftRound: null, keeperSeason: 1 },
-  { name: 'Michael Wacha', draftRound: null, keeperSeason: 1 },
-  { name: 'Bubba Chandler', draftRound: null, keeperSeason: 1 },
-  { name: 'Kris Bubic', draftRound: null, keeperSeason: 1 },
-]
+// ── Default rosters by season (my team's keeper-eligible players) ──
+// A season without an entry starts empty: enter the roster by hand (or, once
+// built, pull it from ESPN) rather than inherit last season's players and
+// keeper years.
+const DEFAULT_ROSTERS: Record<number, RosterEntry[]> = {
+  // 2026, from 2025 end-of-season data
+  2026: [
+    // 2025 keepers (season 2 for 2026)
+    { name: 'Jackson Chourio', draftRound: 12, keeperSeason: 2 },
+    { name: 'Lawrence Butler', draftRound: 25, keeperSeason: 2 },
+    { name: 'Jordan Westburg', draftRound: 24, keeperSeason: 2 },
+    // 2025 draft picks still on roster
+    { name: 'Juan Soto', draftRound: 1, keeperSeason: 1 },
+    { name: 'Jazz Chisholm Jr.', draftRound: 2, keeperSeason: 1 },
+    { name: 'Cole Ragans', draftRound: 3, keeperSeason: 1 },
+    { name: 'Rafael Devers', draftRound: 3, keeperSeason: 1 },
+    { name: 'Corey Seager', draftRound: 3, keeperSeason: 1 },
+    { name: 'Framber Valdez', draftRound: 4, keeperSeason: 1 },
+    { name: 'Ozzie Albies', draftRound: 5, keeperSeason: 1 },
+    { name: 'Adley Rutschman', draftRound: 5, keeperSeason: 1 },
+    { name: 'Max Fried', draftRound: 6, keeperSeason: 1 },
+    { name: 'Roki Sasaki', draftRound: 8, keeperSeason: 1 },
+    { name: 'Joe Ryan', draftRound: 9, keeperSeason: 1 },
+    { name: 'Seiya Suzuki', draftRound: 11, keeperSeason: 1 },
+    { name: 'Ryan Pepiot', draftRound: 15, keeperSeason: 1 },
+    // FA pickups (cost round 25, season 1)
+    { name: 'Nick Kurtz', draftRound: null, keeperSeason: 1 },
+    { name: 'Marcus Semien', draftRound: 6, keeperSeason: 1 },
+    { name: 'Jonathan Aranda', draftRound: null, keeperSeason: 1 },
+    { name: 'Ivan Herrera', draftRound: null, keeperSeason: 1 },
+    { name: 'Joe Boyle', draftRound: null, keeperSeason: 1 },
+    { name: 'Adrian Morejon', draftRound: null, keeperSeason: 1 },
+    { name: 'Randy Rodriguez', draftRound: null, keeperSeason: 1 },
+    { name: 'Ronny Henriquez', draftRound: null, keeperSeason: 1 },
+    { name: 'Emmet Sheehan', draftRound: null, keeperSeason: 1 },
+    { name: 'Michael Wacha', draftRound: null, keeperSeason: 1 },
+    { name: 'Bubba Chandler', draftRound: null, keeperSeason: 1 },
+    { name: 'Kris Bubic', draftRound: null, keeperSeason: 1 },
+  ],
+}
+
+const DEFAULT_ROSTER: RosterEntry[] = DEFAULT_ROSTERS[CURRENT_SEASON] ?? []
 
 // ── Helper functions ──
 
@@ -239,66 +248,72 @@ function surplusBg(v: number): string {
 }
 
 // ── Per-team localStorage helpers ──
+// Keys carry the season as well as the team, so keeper work saved for one
+// season is never loaded (and then saved to the server) as another's.
+
+function teamKey(name: string, teamId: number | string): string {
+  return `${seasonStorageKey(name)}_${teamId}`
+}
 
 function loadTeamRoster(teamId: number): RosterEntry[] | null {
   try {
-    const raw = localStorage.getItem(`keeperRoster_${teamId}`)
+    const raw = localStorage.getItem(teamKey('keeperRoster', teamId))
     if (raw) return JSON.parse(raw)
   } catch { /* ignore */ }
   return null
 }
 
 function saveTeamRoster(teamId: number, roster: RosterEntry[]) {
-  localStorage.setItem(`keeperRoster_${teamId}`, JSON.stringify(roster))
+  localStorage.setItem(teamKey('keeperRoster', teamId), JSON.stringify(roster))
 }
 
 function loadTeamResolved(teamId: number): { resolved: ResolvedKeeper[]; unmatched: UnmatchedPlayer[] } | null {
   try {
-    const raw = localStorage.getItem(`keeperResolved_${teamId}`)
+    const raw = localStorage.getItem(teamKey('keeperResolved', teamId))
     if (raw) return JSON.parse(raw)
   } catch { /* ignore */ }
   return null
 }
 
 function saveTeamResolved(teamId: number, data: { resolved: ResolvedKeeper[]; unmatched: UnmatchedPlayer[] }) {
-  localStorage.setItem(`keeperResolved_${teamId}`, JSON.stringify(data))
+  localStorage.setItem(teamKey('keeperResolved', teamId), JSON.stringify(data))
 }
 
 function loadTeamSelected(teamId: number): Set<number> {
   try {
-    const raw = localStorage.getItem(`keeperSelected_${teamId}`)
+    const raw = localStorage.getItem(teamKey('keeperSelected', teamId))
     if (raw) return new Set(JSON.parse(raw))
   } catch { /* ignore */ }
   return new Set()
 }
 
 function saveTeamSelected(teamId: number, selected: Set<number>) {
-  localStorage.setItem(`keeperSelected_${teamId}`, JSON.stringify([...selected]))
+  localStorage.setItem(teamKey('keeperSelected', teamId), JSON.stringify([...selected]))
 }
 
 // Other team keepers: simplified entries
 function loadOtherTeamKeepers(teamId: number): OtherTeamKeeperEntry[] {
   try {
-    const raw = localStorage.getItem(`keeperOther_${teamId}`)
+    const raw = localStorage.getItem(teamKey('keeperOther', teamId))
     if (raw) return JSON.parse(raw)
   } catch { /* ignore */ }
   return [{ name: '', roundCost: 10 }, { name: '', roundCost: 10 }, { name: '', roundCost: 10 }, { name: '', roundCost: 10 }]
 }
 
 function saveOtherTeamKeepers(teamId: number, entries: OtherTeamKeeperEntry[]) {
-  localStorage.setItem(`keeperOther_${teamId}`, JSON.stringify(entries))
+  localStorage.setItem(teamKey('keeperOther', teamId), JSON.stringify(entries))
 }
 
 function loadOtherTeamResolved(teamId: number): ResolvedKeeper[] {
   try {
-    const raw = localStorage.getItem(`keeperOtherResolved_${teamId}`)
+    const raw = localStorage.getItem(teamKey('keeperOtherResolved', teamId))
     if (raw) return JSON.parse(raw)
   } catch { /* ignore */ }
   return []
 }
 
 function saveOtherTeamResolved(teamId: number, resolved: ResolvedKeeper[]) {
-  localStorage.setItem(`keeperOtherResolved_${teamId}`, JSON.stringify(resolved))
+  localStorage.setItem(teamKey('keeperOtherResolved', teamId), JSON.stringify(resolved))
 }
 
 /** Hydrate localStorage from server state (runs on mount before team setup) */
@@ -310,31 +325,31 @@ function hydrateFromServerState(state: Record<string, unknown>) {
     const roster = state.roster as Record<string, unknown> | undefined
     if (roster) {
       for (const [id, data] of Object.entries(roster)) {
-        localStorage.setItem(`keeperRoster_${id}`, JSON.stringify(data))
+        localStorage.setItem(teamKey('keeperRoster', id), JSON.stringify(data))
       }
     }
     const resolved = state.resolved as Record<string, unknown> | undefined
     if (resolved) {
       for (const [id, data] of Object.entries(resolved)) {
-        localStorage.setItem(`keeperResolved_${id}`, JSON.stringify(data))
+        localStorage.setItem(teamKey('keeperResolved', id), JSON.stringify(data))
       }
     }
     const selected = state.selected as Record<string, unknown> | undefined
     if (selected) {
       for (const [id, data] of Object.entries(selected)) {
-        localStorage.setItem(`keeperSelected_${id}`, JSON.stringify(data))
+        localStorage.setItem(teamKey('keeperSelected', id), JSON.stringify(data))
       }
     }
     const other = state.other as Record<string, unknown> | undefined
     if (other) {
       for (const [id, data] of Object.entries(other)) {
-        localStorage.setItem(`keeperOther_${id}`, JSON.stringify(data))
+        localStorage.setItem(teamKey('keeperOther', id), JSON.stringify(data))
       }
     }
     const otherResolved = state.otherResolved as Record<string, unknown> | undefined
     if (otherResolved) {
       for (const [id, data] of Object.entries(otherResolved)) {
-        localStorage.setItem(`keeperOtherResolved_${id}`, JSON.stringify(data))
+        localStorage.setItem(teamKey('keeperOtherResolved', id), JSON.stringify(data))
       }
     }
   } catch { /* ignore */ }
@@ -369,27 +384,6 @@ function collectKeepersState(myTeamId: number | null, teamIds: number[]): Record
     other: otherMap,
     otherResolved: otherResolvedMap,
   }
-}
-
-/** Migrate old single-team localStorage keys to per-team keys */
-function migrateOldStorage(myTeamId: number) {
-  try {
-    const oldRoster = localStorage.getItem('keeperRoster')
-    if (oldRoster && !localStorage.getItem(`keeperRoster_${myTeamId}`)) {
-      localStorage.setItem(`keeperRoster_${myTeamId}`, oldRoster)
-      localStorage.removeItem('keeperRoster')
-    }
-    const oldResolved = localStorage.getItem('keeperResolved')
-    if (oldResolved && !localStorage.getItem(`keeperResolved_${myTeamId}`)) {
-      localStorage.setItem(`keeperResolved_${myTeamId}`, oldResolved)
-      localStorage.removeItem('keeperResolved')
-    }
-    const oldSelected = localStorage.getItem('keeperSelected')
-    if (oldSelected && !localStorage.getItem(`keeperSelected_${myTeamId}`)) {
-      localStorage.setItem(`keeperSelected_${myTeamId}`, oldSelected)
-      localStorage.removeItem('keeperSelected')
-    }
-  } catch { /* ignore */ }
 }
 
 // ── Component ──
@@ -444,7 +438,7 @@ export default function KeepersPage() {
 
       // Try server state first to hydrate localStorage
       try {
-        const res = await fetch('/api/v2/keepers/state?season=2026')
+        const res = await fetch(`/api/v2/keepers/state?season=${CURRENT_SEASON}`)
         if (res.ok) {
           const data = await res.json()
           if (data.state) {
@@ -461,7 +455,6 @@ export default function KeepersPage() {
           const id = parseInt(savedMyTeam)
           setMyTeamId(id)
           setSelectedTeamId(id)
-          migrateOldStorage(id)
         } else {
           // Default to first team
           setMyTeamId(teams[0]?.id ?? null)
@@ -561,7 +554,7 @@ export default function KeepersPage() {
       fetch('/api/v2/keepers/state', {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ season: 2026, state }),
+        body: JSON.stringify({ season: CURRENT_SEASON, state }),
       })
         .then((res) => {
           if (!res.ok) throw new Error('Save failed')
@@ -722,8 +715,8 @@ export default function KeepersPage() {
     setResolvedPlayers(null)
     setUnmatchedPlayers([])
     setSelectedKeepers(new Set())
-    localStorage.removeItem(`keeperResolved_${myTeamId}`)
-    localStorage.removeItem(`keeperSelected_${myTeamId}`)
+    localStorage.removeItem(teamKey('keeperResolved', myTeamId))
+    localStorage.removeItem(teamKey('keeperSelected', myTeamId))
   }
 
   // Other team entry editing
@@ -743,8 +736,8 @@ export default function KeepersPage() {
     if (selectedTeamId == null) return
     setOtherEntries([{ name: '', roundCost: 10 }, { name: '', roundCost: 10 }, { name: '', roundCost: 10 }, { name: '', roundCost: 10 }])
     setOtherResolved([])
-    localStorage.removeItem(`keeperOther_${selectedTeamId}`)
-    localStorage.removeItem(`keeperOtherResolved_${selectedTeamId}`)
+    localStorage.removeItem(teamKey('keeperOther', selectedTeamId))
+    localStorage.removeItem(teamKey('keeperOtherResolved', selectedTeamId))
   }
 
   // Build league-wide keepers summary for sidebar
@@ -818,7 +811,7 @@ export default function KeepersPage() {
       }
     }
 
-    localStorage.setItem('leagueKeepers', JSON.stringify(entries))
+    localStorage.setItem(seasonStorageKey('leagueKeepers'), JSON.stringify(entries))
     setExportMessage(`Exported ${entries.length} keepers across ${new Set(entries.map(e => e.teamId)).size} teams`)
     setTimeout(() => setExportMessage(null), 5000)
   }
@@ -871,7 +864,6 @@ export default function KeepersPage() {
                 value={myTeamId ?? ''}
                 onChange={(e) => {
                   const id = e.target.value ? parseInt(e.target.value) : null
-                  if (id != null && myTeamId != null) migrateOldStorage(id)
                   setMyTeamId(id)
                   if (id != null) setSelectedTeamId(id)
                 }}
@@ -989,7 +981,7 @@ export default function KeepersPage() {
                         <th className="text-left text-[11px] font-medium text-gray-500 uppercase tracking-wider py-2 px-2">Player</th>
                         <th className="text-left text-[11px] font-medium text-gray-500 uppercase tracking-wider py-2 px-2 w-40">Acquisition</th>
                         <th className="text-center text-[11px] font-medium text-gray-500 uppercase tracking-wider py-2 px-2 w-24">Season</th>
-                        <th className="text-center text-[11px] font-medium text-gray-500 uppercase tracking-wider py-2 px-2 w-24">2026 Cost</th>
+                        <th className="text-center text-[11px] font-medium text-gray-500 uppercase tracking-wider py-2 px-2 w-24">{CURRENT_SEASON} Cost</th>
                         <th className="w-10"></th>
                       </tr>
                     </thead>
@@ -1075,7 +1067,7 @@ export default function KeepersPage() {
                 </p>
                 <p className="text-xs text-amber-400/70">
                   {unmatchedPlayers.map((p) => p.name).join(', ')}
-                  {' '}&mdash; no 2026 projections available (likely not worth keeping)
+                  {' '}&mdash; no {CURRENT_SEASON} projections available (likely not worth keeping)
                 </p>
               </div>
             )}
@@ -1287,8 +1279,8 @@ export default function KeepersPage() {
                       </h3>
                       {selectedKeeperData.map((k) => {
                         const r = k.resolved
-                        const cost2027 = futureCost(r.draft_round, r.keeper_season, 1)
-                        const cost2028 = futureCost(r.draft_round, r.keeper_season, 2)
+                        const costNextSeason = futureCost(r.draft_round, r.keeper_season, 1)
+                        const costSeasonAfter = futureCost(r.draft_round, r.keeper_season, 2)
                         return (
                           <div key={r.mlb_id} className="mb-3 last:mb-0">
                             <div className="text-xs font-medium text-gray-300 mb-1">{r.matched_name}</div>
@@ -1297,19 +1289,19 @@ export default function KeepersPage() {
                                 Rd {k.roundCost}
                               </span>
                               <span className="text-gray-600">&rarr;</span>
-                              {cost2027 > 0 ? (
+                              {costNextSeason > 0 ? (
                                 <>
                                   <span className="px-1.5 py-0.5 rounded bg-gray-800 font-mono">
-                                    Rd {cost2027}
+                                    Rd {costNextSeason}
                                   </span>
                                   <span className="text-gray-600">&rarr;</span>
                                 </>
                               ) : null}
-                              {cost2028 > 0 ? (
+                              {costSeasonAfter > 0 ? (
                                 <span className="px-1.5 py-0.5 rounded bg-gray-800 font-mono">
-                                  Rd {cost2028}
+                                  Rd {costSeasonAfter}
                                 </span>
-                              ) : cost2027 > 0 ? (
+                              ) : costNextSeason > 0 ? (
                                 <span className="text-gray-600 italic">final</span>
                               ) : (
                                 <span className="text-gray-600 italic">final yr</span>
@@ -1543,6 +1535,12 @@ function KeeperCategoryBalance({ keepers, title }: { keepers: KeeperWithSurplus[
 function KeeperHistoryPanel() {
   const [expanded, setExpanded] = useState(false)
   const histories = useMemo(() => getKeeperHistory(), [])
+  // "Active" means kept in the most recent keeper season on record, so the
+  // badge stays right between seasons, before new keepers are declared.
+  const latestKeeperYear = useMemo(
+    () => Math.max(0, ...histories.flatMap(h => h.entries.map(e => e.year))),
+    [histories],
+  )
   const multiYear = histories.filter(h => h.entries.length >= 2)
   const display = expanded ? multiYear : multiYear.slice(0, 8)
 
@@ -1562,7 +1560,7 @@ function KeeperHistoryPanel() {
       <div className="space-y-2.5">
         {display.map((h) => {
           const lastEntry = h.entries[h.entries.length - 1]
-          const isActive = lastEntry.year >= 2026
+          const isActive = lastEntry.year >= latestKeeperYear
           return (
             <div key={h.playerName}>
               <div className="flex items-center gap-1.5 mb-0.5">
@@ -1582,7 +1580,7 @@ function KeeperHistoryPanel() {
                   <span key={i} className="flex items-center gap-0.5">
                     {i > 0 && <span className="text-gray-700 mx-0.5">&rarr;</span>}
                     <span className={`px-1 py-0.5 rounded font-mono ${
-                      e.year >= 2026
+                      e.year >= latestKeeperYear
                         ? 'bg-emerald-500/15 text-emerald-400'
                         : 'bg-gray-800 text-gray-400'
                     }`}>

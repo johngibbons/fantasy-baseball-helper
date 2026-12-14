@@ -9,6 +9,7 @@ import {
   type LeagueKeeperEntry,
 } from '@/lib/league-teams'
 import { roundForIndex, posInRound, buildUniformRoundStarts } from '@/lib/schedule-utils'
+import { CURRENT_SEASON, seasonStorageKey } from '@/lib/season'
 import {
   analyzeCategoryStandings,
   detectStrategy,
@@ -69,7 +70,7 @@ export default function DraftResultsPage() {
         // Load draft state — server first, localStorage fallback
         let state: DraftState | null = null
         try {
-          const res = await fetch('/api/v2/draft/state?season=2026')
+          const res = await fetch(`/api/v2/draft/state?season=${CURRENT_SEASON}`)
           if (res.ok) {
             const data = await res.json()
             if (data.state) state = data.state as DraftState
@@ -78,7 +79,7 @@ export default function DraftResultsPage() {
 
         if (!state) {
           try {
-            const saved = localStorage.getItem('draftState')
+            const saved = localStorage.getItem(seasonStorageKey('draftState'))
             if (saved) state = JSON.parse(saved) as DraftState
           } catch { /* ignore */ }
         }

@@ -13,6 +13,7 @@
 import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import Dashboard from '../../app/page'
+import { CURRENT_SEASON } from '../../lib/season'
 import { getStatsSummary, StatsSummary } from '../../lib/valuations-api'
 
 jest.mock('../../lib/valuations-api', () => ({
@@ -108,7 +109,7 @@ describe('Dashboard', () => {
         .toBeInTheDocument()
     })
     expect(global.fetch).toHaveBeenCalledWith(
-      '/api/refresh-projections?season=2026',
+      `/api/refresh-projections?season=${CURRENT_SEASON}`,
       expect.objectContaining({ method: 'POST' }),
     )
     // A successful refresh reloads the summary.

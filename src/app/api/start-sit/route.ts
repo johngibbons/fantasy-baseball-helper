@@ -3,6 +3,7 @@ import { prisma } from '@/lib/prisma'
 import { ESPNApi } from '@/lib/espn-api'
 import { getMatchupDateRange, getMatchupEndDateForDate, toLocalDateStr } from '@/lib/matchup-schedule'
 import { getTeamGamesInRange } from '@/lib/mlb-schedule'
+import { CURRENT_SEASON } from '@/lib/season'
 
 const BACKEND_URL = process.env.BACKEND_URL || 'http://localhost:8000'
 
@@ -24,7 +25,7 @@ const ESPN_STAT_MAP: Record<string, string> = {
 export async function POST(request: NextRequest) {
   try {
     const body = await request.json()
-    const { leagueId, teamId, season = '2026' } = body
+    const { leagueId, teamId, season = String(CURRENT_SEASON) } = body
 
     if (!leagueId || !teamId) {
       return NextResponse.json(
@@ -159,7 +160,7 @@ export async function POST(request: NextRequest) {
     const todayStr = toLocalDateStr(today)
 
     // Use hardcoded league schedule (same as matchup page)
-    const { endDate } = getMatchupDateRange(matchupPeriod, today)
+    const { endDate } = getMatchupDateRange(matchupPeriod, today, Number(season))
     const endDateStr = endDate
 
     // Days remaining = dates from today (local) through endDate that have a
@@ -174,7 +175,7 @@ export async function POST(request: NextRequest) {
       daysRemaining = schedule.datesWithGames.length
     } catch (e) {
       console.warn('Failed to fetch MLB schedule for days_remaining; falling back to date math:', e)
-      const { daysRemaining: fallback } = getMatchupDateRange(matchupPeriod, today)
+      const { daysRemaining: fallback } = getMatchupDateRange(matchupPeriod, today, Number(season))
       daysRemaining = fallback
     }
 
@@ -182,7 +183,7 @@ export async function POST(request: NextRequest) {
     const tomorrow = new Date(today.getFullYear(), today.getMonth(), today.getDate() + 1)
     const tomorrowStr = toLocalDateStr(tomorrow)
     // If tomorrow is in a different matchup period, use that period's end date
-    const streamingEndDate = getMatchupEndDateForDate(tomorrowStr) || endDateStr
+    const streamingEndDate = getMatchupEndDateForDate(tomorrowStr, Number(season)) || endDateStr
 
     // Resolve ESPN PP (Probable Pitcher) tags to dates.
     // ESPN's starterStatusByProGame maps game event IDs → "PROBABLE".

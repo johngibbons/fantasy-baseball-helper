@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
 import { ESPNApi, ESPNRosterEntry } from '@/lib/espn-api'
+import { CURRENT_SEASON } from '@/lib/season'
 
 const BACKEND_URL = process.env.BACKEND_URL || 'http://localhost:8000'
 
@@ -54,7 +55,7 @@ export async function POST(request: NextRequest) {
     const {
       leagueId,
       teamId,
-      season = '2026',
+      season = String(CURRENT_SEASON),
       excludeStreamSlot = true,
       includeCrossType = false,
       includeRostered = false,

@@ -1,4 +1,4 @@
-import { getTeamGamesInRange } from '../../lib/mlb-schedule'
+import { getTeamGamesInRange, getRegularSeasonDates, getSeasonProgress } from '../../lib/mlb-schedule'
 
 const mockFetch = jest.fn()
 global.fetch = mockFetch
@@ -123,5 +123,62 @@ describe('getTeamGamesInRange', () => {
     const result = await getTeamGamesInRange('2026-04-25', '2026-04-26')
     expect(result.datesWithGames).toEqual(['2026-04-26'])
     expect(result.teamGames.NYY).toBe(1)
+  })
+})
+
+describe('getRegularSeasonDates', () => {
+  beforeEach(() => mockFetch.mockReset())
+
+  it('answers a known season without a network call', async () => {
+    expect(await getRegularSeasonDates(2026)).toEqual({ start: '2026-03-25', end: '2026-09-27' })
+    expect(mockFetch).not.toHaveBeenCalled()
+  })
+
+  it("reads an unknown season's dates from MLB's seasons endpoint", async () => {
+    mockFetch.mockResolvedValueOnce({
+      ok: true,
+      json: async () => ({
+        seasons: [{ seasonId: '2099', regularSeasonStartDate: '2099-03-30', regularSeasonEndDate: '2099-10-01' }],
+      }),
+    })
+    expect(await getRegularSeasonDates(2099)).toEqual({ start: '2099-03-30', end: '2099-10-01' })
+    expect(mockFetch).toHaveBeenCalledWith('https://statsapi.mlb.com/api/v1/seasons/2099?sportId=1')
+  })
+
+  it('throws when the endpoint has no dates for the season', async () => {
+    mockFetch.mockResolvedValueOnce({ ok: true, json: async () => ({ seasons: [] }) })
+    await expect(getRegularSeasonDates(2099)).rejects.toThrow(/no regular-season dates/)
+  })
+})
+
+describe('getSeasonProgress', () => {
+  beforeEach(() => mockFetch.mockReset())
+
+  it('is 0 before opening day and 1 after the last day', async () => {
+    expect((await getSeasonProgress(2026, '2026-01-15')).fraction).toBe(0)
+    expect((await getSeasonProgress(2026, '2026-12-12')).fraction).toBe(1)
+  })
+
+  it('measures each season against its own dates', async () => {
+    // Under the old fixed 2026 dates, any 2027 date read as a finished season.
+    mockFetch.mockResolvedValueOnce({
+      ok: true,
+      json: async () => ({
+        seasons: [{ regularSeasonStartDate: '2027-03-25', regularSeasonEndDate: '2027-09-26' }],
+      }),
+    })
+    const progress = await getSeasonProgress(2027, '2027-01-10')
+    expect(progress.fraction).toBe(0)
+    expect(progress.seasonDays).toBe(185)
+  })
+
+  it('approximates rather than failing when the dates are unreachable', async () => {
+    const warn = jest.spyOn(console, 'warn').mockImplementation(() => {})
+    mockFetch.mockRejectedValueOnce(new Error('network down'))
+    const progress = await getSeasonProgress(2099, '2099-06-26')
+    expect(progress.seasonDays).toBe(185)
+    expect(progress.elapsedDays).toBe(92)
+    expect(warn).toHaveBeenCalled()
+    warn.mockRestore()
   })
 })

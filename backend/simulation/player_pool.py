@@ -7,6 +7,8 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Dict, List, Optional, Set
 
+from backend.season import CURRENT_SEASON
+
 # Category keys in the same order as the TypeScript ALL_CATS
 HITTING_CAT_KEYS = ["zscore_r", "zscore_tb", "zscore_rbi", "zscore_sb", "zscore_obp"]
 PITCHING_CAT_KEYS = ["zscore_k", "zscore_qs", "zscore_era", "zscore_whip", "zscore_svhd"]
@@ -136,7 +138,7 @@ class KeeperEntry:
     round_cost: int    # 1-based round
 
 
-def load_keepers(db_path: Optional[str] = None, season: int = 2026) -> list[KeeperEntry]:
+def load_keepers(db_path: Optional[str] = None, season: int = CURRENT_SEASON) -> list[KeeperEntry]:
     """Load keepers from draft_state.state_json -> leagueKeepers.
 
     Converts ESPN team IDs to 0-based draft positions using the stored draftOrder.
@@ -253,7 +255,7 @@ def load_players_from_rows(rows: list[dict]) -> list[Player]:
             for i, row in enumerate(ordered, start=1)]
 
 
-def load_players(db_path: Optional[str] = None, season: int = 2026) -> list[Player]:
+def load_players(db_path: Optional[str] = None, season: int = CURRENT_SEASON) -> list[Player]:
     if db_path is None:
         db_path = str(Path(__file__).parent.parent / "fantasy_baseball.db")
 
@@ -279,4 +281,12 @@ def load_players(db_path: Optional[str] = None, season: int = 2026) -> list[Play
     players = [player_from_row(row) for row in cursor.fetchall()]
 
     conn.close()
+    if not players:
+        # Most likely right after the season rolls forward, before the new
+        # season's projections are loaded. An empty pool would otherwise
+        # "simulate" drafts of nobody and report meaningless results.
+        raise ValueError(
+            f"No rankings for season {season} in {db_path}. Load that "
+            f"season's projections first, or pass an earlier season."
+        )
     return players

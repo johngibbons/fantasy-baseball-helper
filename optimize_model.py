@@ -22,6 +22,8 @@ from pathlib import Path
 
 sys.path.insert(0, "backend")
 
+from backend.season import CURRENT_SEASON
+
 import optuna
 from optuna.samplers import TPESampler
 
@@ -117,7 +119,7 @@ def main() -> None:
                         help="Run N validation sims on best params (0 to skip)")
     parser.add_argument("--db", type=str, default=None,
                         help="Path to SQLite database")
-    parser.add_argument("--season", type=int, default=2026)
+    parser.add_argument("--season", type=int, default=CURRENT_SEASON)
     parser.add_argument("--study-name", type=str, default="draft-model-opt",
                         help="Optuna study name (for resuming)")
     parser.add_argument("--storage", type=str, default=None,

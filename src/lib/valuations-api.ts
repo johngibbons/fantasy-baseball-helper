@@ -3,6 +3,8 @@
  * Routes are proxied through Next.js: /api/v2/* -> FastAPI localhost:8000/api/*
  */
 
+import { CURRENT_SEASON, PREVIOUS_SEASON } from '@/lib/season'
+
 const BASE = '/api/v2'
 
 export interface RankedPlayer {
@@ -119,7 +121,7 @@ export async function getPlayers(opts?: {
   offset?: number
 }): Promise<{ players: RankedPlayer[]; total: number }> {
   return fetchApi('/players', {
-    season: String(opts?.season ?? 2026),
+    season: String(opts?.season ?? CURRENT_SEASON),
     player_type: opts?.playerType ?? '',
     position: opts?.position ?? '',
     search: opts?.search ?? '',
@@ -130,7 +132,7 @@ export async function getPlayers(opts?: {
 
 export async function getPlayerDetail(
   mlbId: number,
-  season: number = 2026
+  season: number = CURRENT_SEASON
 ): Promise<PlayerDetail> {
   return fetchApi(`/players/${mlbId}`, { season: String(season) })
 }
@@ -143,7 +145,7 @@ export async function getRankings(opts?: {
   limit?: number
 }): Promise<{ rankings: RankedPlayer[] }> {
   return fetchApi('/rankings', {
-    season: String(opts?.season ?? 2026),
+    season: String(opts?.season ?? CURRENT_SEASON),
     player_type: opts?.playerType ?? '',
     position: opts?.position ?? '',
     sort_by: opts?.sortBy ?? '',
@@ -152,26 +154,26 @@ export async function getRankings(opts?: {
 }
 
 export async function getPositionRankings(
-  season: number = 2026
+  season: number = CURRENT_SEASON
 ): Promise<Record<string, RankedPlayer[]>> {
   return fetchApi('/rankings/positions', { season: String(season) })
 }
 
 export async function getDraftBoard(
-  season: number = 2026
+  season: number = CURRENT_SEASON
 ): Promise<{ players: RankedPlayer[]; total: number }> {
   return fetchApi('/draft/board', { season: String(season) })
 }
 
 export async function getDraftValue(
-  season: number = 2026
+  season: number = CURRENT_SEASON
 ): Promise<{ players: RankedPlayer[]; note?: string }> {
   return fetchApi('/draft/value', { season: String(season) })
 }
 
 export async function recalculateDraftValues(
   excludedIds: number[],
-  season: number = 2026
+  season: number = CURRENT_SEASON
 ): Promise<{ players: RankedPlayer[] }> {
   const url = `${BASE}/draft/recalculate`
   const res = await fetch(url, {
@@ -219,13 +221,13 @@ export interface StatcastData {
 
 export async function getPlayerStatcast(
   mlbId: number,
-  season: number = 2025
+  season: number = PREVIOUS_SEASON
 ): Promise<StatcastData> {
   return fetchApi(`/players/${mlbId}/statcast`, { season: String(season) })
 }
 
 export async function getStatsSummary(
-  season: number = 2026
+  season: number = CURRENT_SEASON
 ): Promise<StatsSummary> {
   return fetchApi('/stats/summary', { season: String(season) })
 }
@@ -240,7 +242,7 @@ export interface BatXComparisonEntry {
 export type BatXComparison = Record<number, BatXComparisonEntry>
 
 export async function getBatXComparison(
-  season: number = 2026
+  season: number = CURRENT_SEASON
 ): Promise<BatXComparison> {
   const data = await fetchApi<{ comparison: BatXComparison }>('/rankings/comparison', {
     season: String(season),
@@ -294,7 +296,7 @@ export interface KeeperResolveResponse {
 
 export async function resolveKeepers(
   players: KeeperCandidate[],
-  season: number = 2026
+  season: number = CURRENT_SEASON
 ): Promise<KeeperResolveResponse> {
   const url = `${BASE}/keepers/resolve`
   const res = await fetch(url, {

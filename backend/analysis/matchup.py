@@ -13,6 +13,7 @@ from dataclasses import dataclass, field
 from typing import Optional
 
 from backend.database import get_connection
+from backend.season import CURRENT_SEASON
 from backend.analysis.waivers import (
     PlayerProjection,
     HITTING_CATS,
@@ -287,7 +288,7 @@ def compute_matchup_projections(
     days_remaining: int,
     remaining_dates: list[str],
     team_schedule_by_date: dict[str, list[str]],
-    season: int = 2026,
+    season: int = CURRENT_SEASON,
     espn_pp_starts_by_name: dict[str, int] | None = None,
 ) -> dict:
     """Compute projected matchup finals by combining actuals with remaining-week projections.

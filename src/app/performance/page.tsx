@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useMemo, useRef } from 'react'
 import Link from 'next/link'
+import { CURRENT_SEASON } from '@/lib/season'
 
 interface League {
   id: string
@@ -444,7 +445,7 @@ export default function PerformancePage() {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          season: 2026,
+          season: CURRENT_SEASON,
           leagueId: selectedLeague || undefined,
           teamId: selectedTeam || undefined,
         }),
@@ -469,7 +470,7 @@ export default function PerformancePage() {
       const resp = await fetch('/api/performance/refresh', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ season: 2026 }),
+        body: JSON.stringify({ season: CURRENT_SEASON }),
       })
       if (!resp.ok) {
         const t = await resp.text()

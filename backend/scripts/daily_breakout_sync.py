@@ -9,6 +9,7 @@ Run this at 03:00 ET daily, before the 04:00 ET ESPN waiver run, to refresh:
 Each step is idempotent. Failures in one step don't block the others.
 
 Usage:
+    python -m backend.scripts.daily_breakout_sync            # current season
     python -m backend.scripts.daily_breakout_sync --season 2026
 """
 
@@ -17,6 +18,8 @@ from __future__ import annotations
 import argparse
 import logging
 import sys
+
+from backend.season import CURRENT_SEASON
 
 logging.basicConfig(
     level=logging.INFO,
@@ -27,7 +30,8 @@ logger = logging.getLogger(__name__)
 
 def main() -> int:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--season", type=int, required=True)
+    parser.add_argument("--season", type=int, default=CURRENT_SEASON,
+                        help=f"Season to sync (default: {CURRENT_SEASON}, from SEASON)")
     parser.add_argument("--skip-rolling", action="store_true")
     parser.add_argument("--skip-statcast", action="store_true")
     parser.add_argument("--skip-status", action="store_true",

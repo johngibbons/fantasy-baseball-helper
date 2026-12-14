@@ -10,6 +10,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent.parent.parent))
 
 from backend.database import get_connection, init_db
+from backend.season import CURRENT_SEASON, PREVIOUS_SEASON
 from backend.data.mlb_api import (
     fetch_all_players,
     get_player_info,
@@ -33,7 +34,7 @@ logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(mess
 logger = logging.getLogger(__name__)
 
 
-async def sync_players(season: int = 2025):
+async def sync_players(season: int = CURRENT_SEASON):
     """Fetch all players from MLB team rosters and store in DB."""
     logger.info(f"Fetching all players for {season}...")
     players = await fetch_all_players(season)
@@ -62,7 +63,7 @@ async def sync_players(season: int = 2025):
     return count
 
 
-async def sync_stats(season: int = 2025, player_type: str = "all"):
+async def sync_stats(season: int = PREVIOUS_SEASON, player_type: str = "all"):
     """Fetch season stats for all players in the database."""
     conn = get_connection()
 
@@ -267,7 +268,7 @@ async def sync_stats(season: int = 2025, player_type: str = "all"):
     conn.close()
 
 
-def import_csv_projections(season: int = 2026):
+def import_csv_projections(season: int = CURRENT_SEASON):
     """Import FanGraphs CSV projections (steamer, thebatx, zips) if files exist."""
     csv_dir = Path(__file__).parent.parent / "projection_data"
     sources = ["steamer", "thebatx", "zips"]
@@ -294,7 +295,7 @@ def import_csv_projections(season: int = 2026):
     return count
 
 
-async def run_full_sync(season: int = 2025, stats_seasons: list[int] = None):
+async def run_full_sync(season: int = CURRENT_SEASON, stats_seasons: list[int] = None):
     """Run the full data pipeline: players → stats → projections → rankings."""
     init_db()
 
@@ -370,7 +371,8 @@ async def run_full_sync(season: int = 2025, stats_seasons: list[int] = None):
 
 def main():
     parser = argparse.ArgumentParser(description="Sync fantasy baseball data")
-    parser.add_argument("--season", type=int, default=2025, help="Target season (default: 2025)")
+    parser.add_argument("--season", type=int, default=CURRENT_SEASON,
+                        help=f"Target season (default: {CURRENT_SEASON})")
     parser.add_argument(
         "--stats-seasons",
         type=int,

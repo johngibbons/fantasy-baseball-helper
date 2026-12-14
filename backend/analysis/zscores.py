@@ -19,6 +19,7 @@ from collections import defaultdict
 from dataclasses import dataclass, field
 import numpy as np
 from backend.database import get_connection
+from backend.season import CURRENT_SEASON
 
 logger = logging.getLogger(__name__)
 
@@ -494,7 +495,7 @@ def _compute_pitcher_replacement_levels(
     return replacement
 
 
-def calculate_hitter_zscores(season: int = 2026, source: str = "atc",
+def calculate_hitter_zscores(season: int = CURRENT_SEASON, source: str = "atc",
                              excluded_ids: set[int] | None = None,
                              config: ValuationConfig | None = None) -> list[dict]:
     """Calculate z-scores for all hitters with projections.
@@ -825,7 +826,7 @@ def _compute_pitcher_pool_zscores(
     return results
 
 
-def calculate_pitcher_zscores(season: int = 2026, source: str = "atc",
+def calculate_pitcher_zscores(season: int = CURRENT_SEASON, source: str = "atc",
                               excluded_ids: set[int] | None = None,
                               config: ValuationConfig | None = None) -> list[dict]:
     """Calculate z-scores for all pitchers, split into SP and RP pools.
@@ -944,17 +945,52 @@ def compute_pitcher_sgp(rows: list[dict],
     return results
 
 
-def calculate_all_zscores(season: int = 2026, source: str = "atc",
+# One projection source values the board, never a blend of several (see
+# calculate_all_zscores). ATC first; before ATC publishes a season (usually
+# February), the best single system that has: THE BAT X and Steamer scored best
+# of the sources the 2026 retrospective could test.
+VALUATION_SOURCE_ORDER = ("atc", "thebatx", "steamer", "zips")
+
+
+def resolve_valuation_source(season: int, conn=None) -> str | None:
+    """The source the board is valued on: the first in VALUATION_SOURCE_ORDER
+    with both hitter and pitcher projections for `season`. None if none has."""
+    own = conn is None
+    if own:
+        conn = get_connection()
+    try:
+        rows = conn.execute(
+            "SELECT source, player_type, COUNT(*) AS n FROM projections "
+            "WHERE season = ? GROUP BY source, player_type",
+            (season,),
+        ).fetchall()
+    finally:
+        if own:
+            conn.close()
+    have: dict[str, set[str]] = {}
+    for row in rows:
+        row = dict(row)
+        if row["n"]:
+            have.setdefault(row["source"], set()).add(row["player_type"])
+    for source in VALUATION_SOURCE_ORDER:
+        if {"hitter", "pitcher"} <= have.get(source, set()):
+            return source
+    return None
+
+
+def calculate_all_zscores(season: int = CURRENT_SEASON, source: str | None = None,
                           excluded_ids: set[int] | None = None,
                           save_to_db: bool = True,
                           config: ValuationConfig | None = None):
     """Calculate z-scores for all players and optionally save to rankings table.
 
     Args:
-        source: Projection source. Defaults to 'atc' — ATC is already a
-                consensus blend, so re-blending with individual systems
-                (Steamer/ZiPS/THE BAT X) double-counts and also mixes fresh
-                RoS data with stale preseason rows for non-refreshed sources.
+        source: Projection source. Defaults to resolve_valuation_source: ATC,
+                or until ATC publishes the season, the next single system in
+                VALUATION_SOURCE_ORDER. ATC is already a consensus blend, so
+                re-blending with individual systems (Steamer/ZiPS/THE BAT X)
+                double-counts and also mixes fresh RoS data with stale
+                preseason rows for non-refreshed sources.
         excluded_ids: If provided, exclude these mlb_ids from the player pool
                       before computing z-scores (for draft recalculation).
         save_to_db: If False, skip writing to the rankings table (ephemeral results).
@@ -963,6 +999,10 @@ def calculate_all_zscores(season: int = 2026, source: str = "atc",
                 (see backend/analysis/retro/).
     """
     config = _resolve_config(config)
+    if source is None:
+        source = resolve_valuation_source(season) or "atc"
+        if source != "atc":
+            logger.info(f"No ATC projections for {season}; valuing the board on {source}")
     hitters = calculate_hitter_zscores(season, source, excluded_ids, config=config)
     pitchers = calculate_pitcher_zscores(season, source, excluded_ids, config=config)
 

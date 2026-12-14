@@ -11,6 +11,7 @@ from backend.data.projections import generate_projections_from_stats, import_adp
 from backend.data.statcast_adjustments import apply_statcast_adjustments
 from backend.analysis.zscores import calculate_all_zscores
 from backend.data.sync import import_csv_projections
+from backend.season import CURRENT_SEASON
 
 
 logger = logging.getLogger(__name__)
@@ -34,7 +35,7 @@ app.add_middleware(
 
 app.include_router(router, prefix="/api")
 
-_SEASON = int(os.environ.get("SEASON", "2026"))
+_SEASON = CURRENT_SEASON
 
 
 @app.on_event("startup")

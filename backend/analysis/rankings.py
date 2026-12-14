@@ -2,10 +2,11 @@
 
 from typing import Optional
 from backend.database import get_connection
+from backend.season import CURRENT_SEASON
 
 
 def get_rankings(
-    season: int = 2026,
+    season: int = CURRENT_SEASON,
     player_type: Optional[str] = None,
     position: Optional[str] = None,
     limit: int = 300,
@@ -63,7 +64,7 @@ def get_rankings(
     return [dict(row) for row in rows]
 
 
-def get_player_detail(mlb_id: int, season: int = 2026) -> Optional[dict]:
+def get_player_detail(mlb_id: int, season: int = CURRENT_SEASON) -> Optional[dict]:
     """Get full detail for a single player including rankings, projections, and historical stats."""
     conn = get_connection()
 
@@ -107,7 +108,7 @@ def get_player_detail(mlb_id: int, season: int = 2026) -> Optional[dict]:
     return result
 
 
-def get_adp_comparison(season: int = 2026, limit: int = 200) -> list[dict]:
+def get_adp_comparison(season: int = CURRENT_SEASON, limit: int = 200) -> list[dict]:
     """Get players sorted by value vs ADP (biggest steals/busts).
 
     Returns players where our ranking differs most from ESPN ADP.
@@ -131,7 +132,7 @@ def get_adp_comparison(season: int = 2026, limit: int = 200) -> list[dict]:
     return [dict(row) for row in rows]
 
 
-def get_position_summary(season: int = 2026) -> dict:
+def get_position_summary(season: int = CURRENT_SEASON) -> dict:
     """Get top players at each position with their z-scores."""
     conn = get_connection()
 

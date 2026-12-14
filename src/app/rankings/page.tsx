@@ -4,6 +4,7 @@ import { useState, useEffect, useMemo } from 'react'
 import Link from 'next/link'
 import { getRankings, RankedPlayer, getBatXComparison, BatXComparison } from '@/lib/valuations-api'
 import { getPositions } from '@/lib/roster-optimizer'
+import { CURRENT_SEASON } from '@/lib/season'
 
 const PAGE_SIZE = 100
 const POSITIONS = ['All', 'C', '1B', '2B', '3B', 'SS', 'OF', 'DH', 'SP', 'RP']
@@ -114,7 +115,7 @@ export default function RankingsPage() {
         <div className="flex items-end justify-between mb-4">
           <div>
             <h1 className="text-xl font-bold text-white">Player Rankings</h1>
-            <p className="text-xs text-gray-500 mt-0.5">{filtered.length} players &middot; 2026 projections</p>
+            <p className="text-xs text-gray-500 mt-0.5">{filtered.length} players &middot; {CURRENT_SEASON} projections</p>
           </div>
         </div>
 

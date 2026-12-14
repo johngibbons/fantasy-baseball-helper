@@ -18,6 +18,8 @@ import time
 
 sys.path.insert(0, "backend")
 
+from backend.season import CURRENT_SEASON
+
 from simulation.config import SimConfig
 from simulation.player_pool import load_players, load_keepers, rescale_h2h_weights
 from simulation.draft_engine import simulate_draft
@@ -78,8 +80,8 @@ def main() -> None:
                         help="Single draft slot to test (1-indexed)")
     parser.add_argument("--db", type=str, default=None,
                         help="Path to SQLite database")
-    parser.add_argument("--season", type=int, default=2026,
-                        help="Season to load rankings for (default 2026)")
+    parser.add_argument("--season", type=int, default=CURRENT_SEASON,
+                        help=f"Season to load rankings for (default {CURRENT_SEASON})")
     parser.add_argument("--compare", action="store_true",
                         help="Run twice: custom params vs defaults, show delta")
 
