@@ -22,6 +22,7 @@ const ROUTES = [
   { path: '/rankings', label: 'Rankings' },
   { path: '/draft', label: 'Draft Board' },
   { path: '/keepers', label: 'Keepers' },
+  { path: '/keepers/lab', label: 'Keeper Lab' },
   { path: '/waivers', label: 'Waivers' },
   { path: '/trades', label: 'Trades' },
   { path: '/start-sit', label: 'Start/Sit' },
