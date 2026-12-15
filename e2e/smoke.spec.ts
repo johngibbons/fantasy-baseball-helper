@@ -40,15 +40,17 @@ const ROUTES = [
  * An uncaught exception means the page genuinely broke.
  */
 /**
- * The application shell's navigation, identified by the Dashboard link it
- * contains. Some pages render their own <nav> for in-page tabs — the waivers
- * page is one — so matching the role alone is ambiguous there.
+ * The application shell's navigation, by its accessible name. Some pages render
+ * their own <nav> for in-page tabs (the waivers page is one), so the role alone
+ * is ambiguous. Below 1366px the shell collapses its links into a menu, so the
+ * nav can't be told apart by a link it contains.
  */
 function appNav(page: Page) {
-  return page
-    .getByRole('navigation')
-    .filter({ has: page.getByRole('link', { name: 'Dashboard', exact: true }) })
+  return page.getByRole('navigation', { name: 'Main' })
 }
+
+/** Wide enough for the shell to show every link in a row. */
+const DESKTOP = { width: 1440, height: 900 }
 
 function trackPageErrors(page: Page): string[] {
   const errors: string[] = []
@@ -74,6 +76,8 @@ test.describe('every route loads', () => {
 })
 
 test.describe('navigation', () => {
+  test.use({ viewport: DESKTOP })
+
   test('moves between routes and marks the current one', async ({ page }) => {
     await page.goto('/')
 
@@ -115,5 +119,17 @@ test.describe('navigation', () => {
       () => document.documentElement.scrollWidth > window.innerWidth + 1,
     )
     expect(overflows, 'page scrolls horizontally on mobile').toBe(false)
+  })
+
+  test('the menu navigates on a mobile viewport', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 })
+    await page.goto('/')
+
+    const menu = appNav(page).getByRole('button', { expanded: false })
+    await menu.click()
+    await appNav(page).getByRole('link', { name: 'Rankings', exact: true }).click()
+    await expect(page).toHaveURL(/\/rankings$/)
+    // Choosing a page closes the menu.
+    await expect(appNav(page).getByRole('link', { name: 'Draft Board', exact: true })).toBeHidden()
   })
 })
