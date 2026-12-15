@@ -55,6 +55,13 @@ export interface ESPNRosterEntry {
   player?: ESPNPlayer
 }
 
+export interface ESPNDraftPick {
+  playerId: number
+  teamId: number
+  roundId: number
+  keeper: boolean
+}
+
 export interface ESPNPlayer {
   id: number
   fullName: string
@@ -145,6 +152,26 @@ export class ESPNApi {
 
     const data = await response.json()
     return withManagers(data.teams || [], data.members || [])
+  }
+
+  /** A season's draft picks: who each team took in which round, keepers included. */
+  static async getDraftPicks(
+    leagueId: string,
+    season: string,
+    settings: ESPNLeagueSettings,
+  ): Promise<ESPNDraftPick[]> {
+    const url = `https://lm-api-reads.fantasy.espn.com/apis/v3/games/flb/seasons/${season}/segments/0/leagues/${leagueId}?view=mDraftDetail`
+    const response = await fetch(url, { headers: this.getHeaders(settings) })
+    if (!response.ok) {
+      throw new Error(`ESPN API error: ${response.status} - ${response.statusText}`)
+    }
+    const data = await response.json()
+    return (data.draftDetail?.picks ?? []).map((p: any) => ({
+      playerId: p.playerId,
+      teamId: p.teamId,
+      roundId: p.roundId,
+      keeper: !!p.keeper,
+    }))
   }
 
   /**
