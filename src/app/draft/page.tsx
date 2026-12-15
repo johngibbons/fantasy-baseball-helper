@@ -1536,9 +1536,9 @@ export default function DraftBoardPage() {
 
   if (loading) {
     return (
-      <main className="min-h-screen bg-gray-950">
-        <div className="max-w-7xl mx-auto px-6 py-20 text-center text-gray-500">
-          <div className="inline-block w-6 h-6 border-2 border-gray-600 border-t-blue-500 rounded-full animate-spin mb-3" />
+      <main className="min-h-screen bg-canvas">
+        <div className="max-w-7xl mx-auto px-6 py-16 text-center text-fg-subtle">
+          <div className="inline-block w-6 h-6 border-2 border-line-strong border-t-blue-500 rounded-full animate-spin mb-3" />
           <div>Loading draft board...</div>
         </div>
       </main>
@@ -1547,9 +1547,9 @@ export default function DraftBoardPage() {
 
   if (error) {
     return (
-      <main className="min-h-screen bg-gray-950">
+      <main className="min-h-screen bg-canvas">
         <div className="max-w-7xl mx-auto px-6 py-8">
-          <div className="bg-red-950 border border-red-800 rounded-xl p-6 text-red-300">{error}</div>
+          <div className="bg-red-950 border border-red-800 rounded-lg p-6 text-red-300">{error}</div>
         </div>
       </main>
     )
@@ -1582,35 +1582,35 @@ export default function DraftBoardPage() {
     : null
 
   return (
-    <main className="min-h-screen bg-gray-950">
+    <main className="min-h-screen bg-canvas">
       <div className="max-w-7xl mx-auto px-3 sm:px-6 py-6">
-        <div className="flex flex-wrap items-end justify-between gap-3 mb-5">
+        <div className="flex flex-wrap items-end justify-between gap-3 mb-6">
           <div>
-            <h1 className="text-2xl font-bold text-white">Draft Board</h1>
-            <p className="text-sm text-gray-500 mt-0.5">
-              <span className="text-emerald-400 font-semibold">{available.length}</span> available
-              <span className="text-gray-600 mx-1.5">/</span>
-              <span className="text-red-400 font-semibold">{draftedIds.size}</span> drafted
-              <span className="text-gray-600 mx-1.5">/</span>
-              <span className="text-blue-400 font-semibold">{myPickIds.size}</span> my picks
+            <h1 className="page-title">Draft Board</h1>
+            <p className="text-sm text-fg-subtle mt-1">
+              <span className="text-fg font-semibold tabular">{available.length.toLocaleString('en-US')}</span> available
+              <span className="text-fg-subtle mx-2">/</span>
+              <span className="text-fg font-semibold tabular">{draftedIds.size}</span> drafted
+              <span className="text-fg-subtle mx-2">/</span>
+              <span className="text-fg font-semibold tabular">{myPickIds.size}</span> my picks
               {keeperMlbIds.size > 0 && (
                 <>
-                  <span className="text-gray-600 mx-1.5">/</span>
-                  <span className="text-amber-400 font-semibold">{keeperMlbIds.size}</span> keepers
+                  <span className="text-fg-subtle mx-2">/</span>
+                  <span className="text-fg font-semibold tabular">{keeperMlbIds.size}</span> keepers
                 </>
               )}
               {recalculating && (
                 <>
-                  <span className="text-gray-600 mx-1.5">/</span>
+                  <span className="text-fg-subtle mx-2">/</span>
                   <span className="inline-block w-2.5 h-2.5 border-[1.5px] border-indigo-800 border-t-indigo-400 rounded-full animate-spin align-middle" />
                   <span className="text-indigo-400 ml-1">updating values</span>
                 </>
               )}
               {saveStatus !== 'idle' && (
                 <>
-                  <span className="text-gray-600 mx-1.5">/</span>
-                  {saveStatus === 'saving' && <span className="text-gray-400">Saving…</span>}
-                  {saveStatus === 'saved' && <span className="text-emerald-400">Saved</span>}
+                  <span className="text-fg-subtle mx-2">/</span>
+                  {saveStatus === 'saving' && <span className="text-fg-muted">Saving…</span>}
+                  {saveStatus === 'saved' && <span className="text-positive">Saved</span>}
                   {saveStatus === 'error' && <span className="text-amber-400">Save failed</span>}
                 </>
               )}
@@ -1619,7 +1619,7 @@ export default function DraftBoardPage() {
           <div className="flex gap-2">
             <button
               onClick={resetDraft}
-              className="min-h-10 px-4 py-2 text-sm sm:text-xs font-semibold bg-red-950 text-red-400 border border-red-800 rounded-lg hover:bg-red-900 transition-colors"
+              className="btn btn-danger"
             >
               Reset Picks
             </button>
@@ -1627,27 +1627,27 @@ export default function DraftBoardPage() {
         </div>
 
         {/* Draft Toolbar */}
-        <div className={`bg-gray-900 rounded-xl border mb-4 p-3 flex flex-wrap items-center gap-2 lg:gap-4 ${isMyTeamOnClock ? 'border-blue-600 shadow-lg shadow-blue-500/10' : 'border-gray-800'}`}>
+        <div className={`bg-surface rounded-lg border mb-4 p-3 flex flex-wrap items-center gap-2 lg:gap-4 ${isMyTeamOnClock ? 'border-accent' : 'border-line'}`}>
           <div className="flex items-center gap-3 text-sm">
-            <span className="text-gray-500">Round</span>
+            <span className="text-fg-subtle">Round</span>
             <span className="font-bold text-white tabular-nums">{currentRound}</span>
-            <span className="text-gray-700">|</span>
-            <span className="text-gray-500">Pick</span>
+            <span className="text-fg-subtle">|</span>
+            <span className="text-fg-subtle">Pick</span>
             <span className="font-bold text-white tabular-nums">{currentPickInRound}</span>
           </div>
           <div className="flex items-center gap-2">
-            <span className="text-gray-500 text-sm">On the clock:</span>
-            <span className={`font-bold text-sm ${isMyTeamOnClock ? 'text-blue-400' : 'text-white'}`}>
+            <span className="text-fg-subtle text-sm">On the clock:</span>
+            <span className={`font-bold text-sm ${isMyTeamOnClock ? 'text-accent-fg' : 'text-white'}`}>
               {activeTeam ? teamDisplayName(activeTeam) : `Team ${activeTeamId}`}
             </span>
           </div>
 
           <div className="flex items-center gap-2 lg:ml-auto">
-            <label className="text-gray-500 text-xs">My team:</label>
+            <label className="text-fg-subtle text-xs">My team:</label>
             <select
               value={myTeamId ?? ''}
               onChange={(e) => setMyTeamId(e.target.value ? parseInt(e.target.value) : null)}
-              className="bg-gray-800 border border-gray-700 rounded-lg px-2 py-1 min-h-10 max-w-[12rem] text-base sm:text-xs text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="bg-raised border border-line-strong rounded-md px-2 py-1 min-h-10 max-w-[12rem] text-base sm:text-xs text-white focus:outline-none focus:ring-2 focus:ring-accent-fg"
             >
               <option value="">Select...</option>
               {leagueTeams.map((t) => (
@@ -1657,11 +1657,11 @@ export default function DraftBoardPage() {
           </div>
 
           <div className="flex items-center gap-2">
-            <label className="text-gray-500 text-xs">Override:</label>
+            <label className="text-fg-subtle text-xs">Override:</label>
             <select
               value={overrideTeam ?? ''}
               onChange={(e) => setOverrideTeam(e.target.value ? parseInt(e.target.value) : null)}
-              className="bg-gray-800 border border-gray-700 rounded-lg px-2 py-1 min-h-10 max-w-[12rem] text-base sm:text-xs text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="bg-raised border border-line-strong rounded-md px-2 py-1 min-h-10 max-w-[12rem] text-base sm:text-xs text-white focus:outline-none focus:ring-2 focus:ring-accent-fg"
             >
               <option value="">Auto</option>
               {leagueTeams.map((t) => (
@@ -1673,35 +1673,35 @@ export default function DraftBoardPage() {
           <button
             onClick={undoLastPick}
             disabled={draftPicks.size === 0}
-            className="min-h-10 px-3 py-1.5 text-sm sm:text-xs font-semibold bg-gray-800 text-gray-400 border border-gray-700 rounded-lg hover:bg-gray-700 hover:text-gray-200 transition-colors disabled:opacity-30 disabled:cursor-not-allowed"
+            className="btn btn-secondary"
           >
             Undo Last
           </button>
 
           <button
             onClick={handleLoadKeepers}
-            className="min-h-10 px-3 py-1.5 text-sm sm:text-xs font-semibold bg-amber-950 text-amber-400 border border-amber-800 rounded-lg hover:bg-amber-900 hover:text-amber-300 transition-colors"
+            className="btn btn-secondary"
           >
             Load Keepers
           </button>
 
           <button
             onClick={() => setShowDraftOrder(!showDraftOrder)}
-            className="min-h-10 px-3 py-1.5 text-sm sm:text-xs font-semibold bg-gray-800 text-gray-400 border border-gray-700 rounded-lg hover:bg-gray-700 hover:text-gray-200 transition-colors"
+            className="btn btn-secondary"
           >
             Draft Order
           </button>
 
           <button
             onClick={() => setShowPickTrader(!showPickTrader)}
-            className={`min-h-10 px-3 py-1.5 text-sm sm:text-xs font-semibold border rounded-lg transition-colors ${
+            className={`min-h-10 px-3 py-2 text-sm sm:text-xs font-semibold border rounded-md transition-colors ${
               pickTrades.length > 0
                 ? 'bg-amber-950 text-amber-400 border-amber-800 hover:bg-amber-900'
-                : 'bg-gray-800 text-gray-400 border-gray-700 hover:bg-gray-700 hover:text-gray-200'
+                : 'bg-raised text-fg-muted border-line-strong hover:bg-hover hover:text-fg'
             }`}
           >
             Pick Trades{pickTrades.length > 0 && (
-              <span className="ml-1 px-1.5 py-0.5 rounded-full text-xs font-bold bg-amber-800 text-amber-200">{pickTrades.length}</span>
+              <span className="ml-1 px-2 py-1 rounded-full text-xs font-bold bg-amber-800 text-amber-200">{pickTrades.length}</span>
             )}
           </button>
         </div>
@@ -1716,32 +1716,32 @@ export default function DraftBoardPage() {
             p => p.peakRange[0] >= 4 && currentRound >= p.peakRange[0] && currentRound <= p.peakRange[0] + 1
           )
           return (
-            <div className="bg-gray-900/60 rounded-xl border border-gray-800 mb-4 p-3 flex flex-wrap items-start gap-4 text-xs">
-              <div className="flex flex-col gap-1.5 min-w-0">
-                <span className="text-gray-500 font-semibold uppercase tracking-wider text-xs">
+            <div className="bg-surface/60 rounded-lg border border-line mb-4 p-3 flex flex-wrap items-start gap-4 text-xs">
+              <div className="flex flex-col gap-2 min-w-0">
+                <span className="text-fg-subtle font-semibold uppercase tracking-wider text-xs">
                   {managerName} &mdash; Draft Tendencies
                 </span>
-                <div className="flex flex-wrap gap-1.5">
+                <div className="flex flex-wrap gap-2">
                   {profile.labels.map((label) => (
-                    <span key={label} className="px-2 py-0.5 rounded-md bg-gray-800 text-gray-300 text-xs">
+                    <span key={label} className="px-2 py-1 rounded-sm bg-raised text-fg-muted text-xs">
                       {label}
                     </span>
                   ))}
                 </div>
-                <div className="flex gap-3 text-gray-500 text-xs mt-0.5">
-                  <span>1st SP: <span className="text-gray-300">~Rd {profile.firstSP}</span></span>
-                  <span>1st RP: <span className="text-gray-300">~Rd {profile.firstRP}</span></span>
-                  <span>1st C: <span className="text-gray-300">~Rd {profile.firstC}</span></span>
+                <div className="flex gap-3 text-fg-subtle text-xs mt-1">
+                  <span>1st SP: <span className="text-fg-muted">~Rd {profile.firstSP}</span></span>
+                  <span>1st RP: <span className="text-fg-muted">~Rd {profile.firstRP}</span></span>
+                  <span>1st C: <span className="text-fg-muted">~Rd {profile.firstC}</span></span>
                 </div>
               </div>
-              <div className="flex flex-col gap-1.5 ml-auto min-w-0">
-                <span className="text-gray-500 font-semibold uppercase tracking-wider text-xs">
+              <div className="flex flex-col gap-2 ml-auto min-w-0">
+                <span className="text-fg-subtle font-semibold uppercase tracking-wider text-xs">
                   Early Rounds (1–8)
                 </span>
                 <div className="flex gap-2">
                   {(['SP', 'RP', 'C', 'IF', 'OF'] as const).map((grp) => (
                     <div key={grp} className="flex flex-col items-center">
-                      <div className="w-8 bg-gray-800 rounded-sm overflow-hidden flex items-end" style={{ height: 28 }}>
+                      <div className="w-8 bg-raised rounded-sm overflow-hidden flex items-end" style={{ height: 28 }}>
                         <div
                           className={`w-full rounded-sm ${
                             grp === 'SP' ? 'bg-blue-500/60' :
@@ -1753,15 +1753,15 @@ export default function DraftBoardPage() {
                           style={{ height: `${Math.max(profile.earlyPct[grp], 4)}%` }}
                         />
                       </div>
-                      <span className="text-xs text-gray-500 mt-0.5">{grp}</span>
-                      <span className="text-xs text-gray-400">{profile.earlyPct[grp]}%</span>
+                      <span className="text-xs text-fg-subtle mt-1">{grp}</span>
+                      <span className="text-xs text-fg-muted">{profile.earlyPct[grp]}%</span>
                     </div>
                   ))}
                 </div>
               </div>
               {posAlerts.length > 0 && (
-                <div className="flex flex-col gap-1 border-l border-gray-800 pl-4">
-                  <span className="text-gray-500 font-semibold uppercase tracking-wider text-xs">
+                <div className="flex flex-col gap-1 border-l border-line pl-4">
+                  <span className="text-fg-subtle font-semibold uppercase tracking-wider text-xs">
                     Position Runs
                   </span>
                   {posAlerts.map((a) => (
@@ -1777,17 +1777,17 @@ export default function DraftBoardPage() {
 
         {/* Draft Complete Banner */}
         {pickSchedule.length > 0 && currentPickIndex >= pickSchedule.length && (
-          <div className="bg-emerald-950/50 border border-emerald-700 rounded-xl mb-4 p-4 flex items-center justify-between">
+          <div className="bg-emerald-950/50 border border-emerald-700 rounded-lg mb-4 p-4 flex items-center justify-between">
             <div className="flex items-center gap-3">
               <span className="text-2xl">&#9989;</span>
               <div>
                 <h3 className="text-emerald-300 font-bold text-sm">Draft Complete!</h3>
-                <p className="text-emerald-400/70 text-xs mt-0.5">All {pickSchedule.length} picks have been made.</p>
+                <p className="text-positive/70 text-xs mt-1">All {pickSchedule.length} picks have been made.</p>
               </div>
             </div>
             <Link
               href="/draft/results"
-              className="px-4 py-2 text-sm font-semibold bg-emerald-600 text-white rounded-lg hover:bg-emerald-500 transition-colors"
+              className="btn btn-primary"
             >
               View Results &rarr;
             </Link>
@@ -1796,7 +1796,7 @@ export default function DraftBoardPage() {
 
         {/* Draft Order Editor */}
         {showDraftOrder && (
-          <div className="bg-gray-900 rounded-xl border border-gray-800 mb-4 p-4">
+          <div className="bg-surface rounded-lg border border-line mb-4 p-4">
             <div className="flex items-center justify-between mb-3">
               <h3 className="text-sm font-bold text-white">Draft Order</h3>
               <button
@@ -1806,7 +1806,7 @@ export default function DraftBoardPage() {
                     setPickTrades([])
                   }
                 }}
-                className="px-2.5 py-1 text-xs font-semibold bg-gray-800 text-gray-400 border border-gray-700 rounded-md hover:bg-gray-700 hover:text-white transition-colors"
+                className="btn btn-secondary btn-sm"
               >
                 Reset Order
               </button>
@@ -1815,10 +1815,10 @@ export default function DraftBoardPage() {
               {draftOrder.map((teamId, idx) => {
                 const team = leagueTeams.find(t => t.id === teamId)
                 return (
-                  <div key={teamId} className="flex items-center gap-1.5 bg-gray-800 rounded-lg px-2.5 py-1.5">
-                    <span className="text-xs text-gray-500 font-bold tabular-nums w-4">{idx + 1}.</span>
+                  <div key={teamId} className="flex items-center gap-2 bg-raised rounded-md px-3 py-2">
+                    <span className="text-xs text-fg-subtle font-bold tabular-nums w-4">{idx + 1}.</span>
                     <span className="text-xs text-white">{team ? teamDisplayName(team) : `Team ${teamId}`}</span>
-                    <div className="flex flex-col gap-0.5 ml-1">
+                    <div className="flex flex-col gap-1 ml-1">
                       <button
                         onClick={() => {
                           if (idx === 0) return
@@ -1831,7 +1831,7 @@ export default function DraftBoardPage() {
                           })
                         }}
                         disabled={idx === 0}
-                        className="text-xs text-gray-500 hover:text-white disabled:opacity-20 leading-none"
+                        className="text-xs text-fg-subtle hover:text-white disabled:opacity-20 leading-none"
                       >
                         &#9650;
                       </button>
@@ -1847,7 +1847,7 @@ export default function DraftBoardPage() {
                           })
                         }}
                         disabled={idx === draftOrder.length - 1}
-                        className="text-xs text-gray-500 hover:text-white disabled:opacity-20 leading-none"
+                        className="text-xs text-fg-subtle hover:text-white disabled:opacity-20 leading-none"
                       >
                         &#9660;
                       </button>
@@ -1861,7 +1861,7 @@ export default function DraftBoardPage() {
 
         {/* Pick Trade Grid */}
         {showPickTrader && pickSchedule.length > 0 && (
-          <div className="bg-gray-900 rounded-xl border border-gray-800 mb-4 p-4">
+          <div className="bg-surface rounded-lg border border-line mb-4 p-4">
             <div className="flex items-center justify-between mb-3">
               <h3 className="text-sm font-bold text-white">Pick Trades</h3>
               {pickTrades.length > 0 && (
@@ -1872,7 +1872,7 @@ export default function DraftBoardPage() {
                       setPickSchedule(generateSnakeSchedule(draftOrder))
                     }
                   }}
-                  className="px-2.5 py-1 text-xs font-semibold bg-red-950 text-red-400 border border-red-800 rounded-lg hover:bg-red-900 transition-colors"
+                  className="btn btn-danger btn-sm"
                 >
                   Reset Trades
                 </button>
@@ -1881,10 +1881,10 @@ export default function DraftBoardPage() {
             <div className="overflow-x-auto">
               <table className="w-full text-xs">
                 <thead>
-                  <tr className="border-b border-gray-800">
-                    <th className="px-1.5 py-1 text-left text-gray-500 font-semibold w-16">Round</th>
+                  <tr className="border-b border-line">
+                    <th className="px-2 py-1 text-left text-fg-subtle font-semibold w-16">Round</th>
                     {Array.from({ length: draftOrder.length }, (_, i) => (
-                      <th key={i} className="px-1 py-1 text-center text-gray-500 font-semibold">{i + 1}</th>
+                      <th key={i} className="px-1 py-1 text-center text-fg-subtle font-semibold">{i + 1}</th>
                     ))}
                   </tr>
                 </thead>
@@ -1916,8 +1916,8 @@ export default function DraftBoardPage() {
                       const rEnd = round + 1 < roundStarts.length ? roundStarts[round + 1] : totalPicks
                       const rSize = rEnd - rStart
                       return (
-                        <tr key={round} className="border-b border-gray-800/50">
-                          <td className="px-1.5 py-1 font-semibold text-gray-400">
+                        <tr key={round} className="border-b border-line/50">
+                          <td className="px-2 py-1 font-semibold text-fg-muted">
                             {isSupplemental ? `S${round - 24}` : round + 1}
                           </td>
                           {Array.from({ length: maxRoundSize }, (_, pos) => {
@@ -1930,7 +1930,7 @@ export default function DraftBoardPage() {
                             const canTrade = !isPast && !isKeeper && pickIdx >= currentPickIndex
 
                             return (
-                              <td key={pos} className="px-0.5 py-0.5 text-center">
+                              <td key={pos} className="px-1 py-1 text-center">
                                 {canTrade ? (
                                   <select
                                     value={teamId}
@@ -1943,10 +1943,10 @@ export default function DraftBoardPage() {
                                       setRoundStarts(newRoundStarts)
                                       setPickTrades(prev => [...prev, trade])
                                     }}
-                                    className={`w-full text-xs font-bold rounded px-0.5 py-0.5 border cursor-pointer focus:outline-none focus:ring-1 focus:ring-blue-500 ${
+                                    className={`w-full text-xs font-bold rounded-sm px-1 py-1 border cursor-pointer focus:outline-none focus:ring-1 focus:ring-accent-fg ${
                                       isTraded
                                         ? 'bg-amber-950 text-amber-300 border-amber-700'
-                                        : 'bg-gray-800 text-gray-300 border-gray-700 hover:border-gray-500'
+                                        : 'bg-raised text-fg-muted border-line-strong hover:border-control'
                                     }`}
                                   >
                                     {leagueTeams.map(t => (
@@ -1954,14 +1954,14 @@ export default function DraftBoardPage() {
                                     ))}
                                   </select>
                                 ) : (
-                                  <span className={`inline-block w-full rounded px-1 py-0.5 text-xs font-bold ${
-                                    isPast ? 'text-gray-600 bg-gray-800/30' :
+                                  <span className={`inline-block w-full rounded-sm px-1 py-1 text-xs font-bold ${
+                                    isPast ? 'text-fg-subtle bg-raised/30' :
                                     isKeeper ? 'text-amber-400 bg-amber-950/40 border border-amber-800/30' :
                                     isTraded ? 'text-amber-300 bg-amber-950' :
-                                    'text-gray-400 bg-gray-800/50'
+                                    'text-fg-muted bg-raised/50'
                                   }`}>
                                     {getTeamAbbrev(teamId)}
-                                    {isKeeper && <span className="text-xs ml-0.5">K</span>}
+                                    {isKeeper && <span className="text-xs ml-1">K</span>}
                                   </span>
                                 )}
                               </td>
@@ -1977,26 +1977,26 @@ export default function DraftBoardPage() {
           </div>
         )}
 
-        <div className="grid grid-cols-1 lg:grid-cols-4 gap-5">
+        <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
           {/* Mobile tab switcher */}
-          <div className="col-span-full lg:hidden sticky top-0 z-20 bg-gray-950 pb-2 -mt-1">
-            <div className="flex rounded-lg bg-gray-900 border border-gray-800 p-0.5">
+          <div className="col-span-full lg:hidden sticky top-0 z-20 bg-canvas pb-2 -mt-1">
+            <div className="flex rounded-md bg-surface border border-line p-1">
               <button
                 onClick={() => setMobileTab('board')}
-                className={`flex-1 min-h-10 py-2 text-sm font-semibold rounded-md transition-colors ${
+                className={`flex-1 min-h-10 py-2 text-sm font-semibold rounded-sm transition-colors ${
                   mobileTab === 'board'
-                    ? 'bg-blue-600 text-white shadow-sm'
-                    : 'text-gray-400 hover:text-gray-200'
+                    ? 'bg-accent-soft text-accent-fg'
+                    : 'text-fg-muted hover:text-fg'
                 }`}
               >
                 Board
               </button>
               <button
                 onClick={() => setMobileTab('info')}
-                className={`flex-1 min-h-10 py-2 text-sm font-semibold rounded-md transition-colors ${
+                className={`flex-1 min-h-10 py-2 text-sm font-semibold rounded-sm transition-colors ${
                   mobileTab === 'info'
-                    ? 'bg-blue-600 text-white shadow-sm'
-                    : 'text-gray-400 hover:text-gray-200'
+                    ? 'bg-accent-soft text-accent-fg'
+                    : 'text-fg-muted hover:text-fg'
                 }`}
               >
                 Info
@@ -2007,16 +2007,16 @@ export default function DraftBoardPage() {
           {/* Main board */}
           <div className={`lg:col-span-3 ${mobileTab === 'board' ? '' : 'hidden'} lg:!block`}>
             {/* Filters */}
-            <div className="bg-gray-900 rounded-xl border border-gray-800 p-3 mb-4 flex flex-wrap gap-3 items-center">
+            <div className="bg-surface rounded-lg border border-line p-3 mb-4 flex flex-wrap gap-3 items-center">
               <div className="flex flex-wrap gap-1">
                 {POSITIONS.map((p) => (
                   <button
                     key={p}
                     onClick={() => setPosFilter(p)}
-                    className={`min-h-9 px-2.5 py-1.5 rounded-lg text-sm sm:text-xs font-semibold transition-all ${
+                    className={`min-h-9 px-3 py-2 rounded-md text-sm sm:text-xs font-semibold transition-all ${
                       posFilter === p
-                        ? 'bg-blue-600 text-white shadow-md shadow-blue-500/20'
-                        : 'bg-gray-800 text-gray-400 hover:bg-gray-700 hover:text-gray-200'
+                        ? 'bg-accent-soft text-accent-fg'
+                        : 'bg-raised text-fg-muted hover:bg-hover hover:text-fg'
                     }`}
                   >
                     {p}
@@ -2028,25 +2028,25 @@ export default function DraftBoardPage() {
                 value={searchText}
                 onChange={(e) => setSearchText(e.target.value)}
                 placeholder="Search players..."
-                className="flex-1 min-w-0 sm:min-w-48 min-h-10 bg-gray-800 border border-gray-700 rounded-lg px-3 py-1.5 text-base sm:text-sm text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                className="flex-1 min-w-0 sm:min-w-48 min-h-10 bg-raised border border-line-strong rounded-md px-3 py-2 text-base sm:text-sm text-white placeholder-fg-subtle focus:outline-none focus:ring-2 focus:ring-accent-fg focus:border-transparent"
               />
-              <label className="flex items-center gap-2 min-h-10 text-sm sm:text-xs text-gray-400 cursor-pointer select-none">
+              <label className="flex items-center gap-2 min-h-10 text-sm sm:text-xs text-fg-muted cursor-pointer select-none">
                 <input
                   type="checkbox"
                   checked={showDrafted}
                   onChange={(e) => setShowDrafted(e.target.checked)}
-                  className="rounded bg-gray-800 border-gray-600 text-blue-600 focus:ring-blue-500 focus:ring-offset-0"
+                  className="rounded-sm bg-raised border-line-strong text-accent-fg focus:ring-accent-fg focus:ring-offset-0"
                 />
                 Show drafted
               </label>
             </div>
 
-            <div className="bg-gray-900 rounded-xl border border-gray-800 overflow-hidden">
+            <div className="bg-surface rounded-lg border border-line overflow-hidden">
               <div className="overflow-x-auto">
                 <table className="w-full">
                   <thead>
-                    <tr className="border-b border-gray-800 bg-gray-900/80">
-                      <th className="px-2 lg:px-3 py-2.5 text-left text-xs font-semibold text-gray-400 uppercase tracking-wider w-16 sm:w-20 lg:w-28">Draft</th>
+                    <tr className="border-b border-line bg-surface/80">
+                      <th className="px-2 lg:px-3 py-3 text-left text-xs font-semibold text-fg-muted uppercase tracking-wider w-16 sm:w-20 lg:w-28">Draft</th>
                       <DraftTh label="#" field="rank" sortKey={sortKey} sortAsc={sortAsc} onSort={handleSort} align="left" className="w-8 sm:w-14" />
                       {hasAdpData && (
                         <DraftTh label="bADP" field="adp" sortKey={sortKey} sortAsc={sortAsc} onSort={handleSort} align="right" className="w-16 hidden sm:table-cell" />
@@ -2065,7 +2065,7 @@ export default function DraftBoardPage() {
                       <DraftTh label="Team" field="team" sortKey={sortKey} sortAsc={sortAsc} onSort={handleSort} align="left" className="hidden lg:table-cell" />
                       <DraftTh label="Value" field="value" sortKey={sortKey} sortAsc={sortAsc} onSort={handleSort} align="right" className="w-14 sm:w-20" title="Raw SGP: sum of z-scores across categories. A general talent measure.">
                         {recalcData && (
-                          <span className="text-xs px-1 py-0.5 rounded bg-indigo-900 text-indigo-300 font-bold normal-case tracking-normal">Dyn</span>
+                          <span className="text-xs px-1 py-1 rounded-sm bg-indigo-900 text-indigo-300 font-bold normal-case tracking-normal">Dyn</span>
                         )}
                       </DraftTh>
                       <DraftTh
@@ -2085,7 +2085,7 @@ export default function DraftBoardPage() {
                       const isDrafted = draftedIds.has(p.mlb_id)
                       const isMyPick = myPickIds.has(p.mlb_id)
                       const draftedByTeam = draftPicks.get(p.mlb_id)
-                      const stripe = idx % 2 === 0 ? 'bg-gray-900' : 'bg-gray-900/50'
+                      const stripe = 'bg-surface'
                       const rowBg = isMyPick
                         ? 'bg-blue-950/50 border-l-2 border-l-blue-500'
                         : isDrafted
@@ -2109,11 +2109,11 @@ export default function DraftBoardPage() {
                           rows.push(
                             <tr key={`tier-${curTier}`} className="bg-indigo-950/30 border-y border-indigo-800/40">
                               <td colSpan={colSpan} className="px-3 py-1 text-center">
-                                <span className="px-2 py-0.5 rounded text-xs font-bold bg-indigo-900/60 text-indigo-300 border border-indigo-700/50">
+                                <span className="px-2 py-1 rounded-sm text-xs font-bold bg-indigo-900/60 text-indigo-300 border border-indigo-700/50">
                                   TIER {curTier}
                                 </span>
                                 {tierUrgency.has(curTier) && (
-                                  <span className="ml-2 px-2 py-0.5 rounded text-xs font-bold bg-red-900/60 text-red-300 border border-red-700/50 animate-pulse">
+                                  <span className="ml-2 px-2 py-1 rounded-sm text-xs font-bold bg-red-900/60 text-red-300 border border-red-700/50 animate-pulse">
                                     END OF TIER
                                   </span>
                                 )}
@@ -2131,9 +2131,9 @@ export default function DraftBoardPage() {
                         if (prevInZone && !curInZone) {
                           const colSpan = 7 + (hasAdpData ? 1 : 0) + (hasNfbcData ? 1 : 0) + (myTeamId != null && hasAdpData ? 1 : 0)
                           rows.push(
-                            <tr key="zone-divider" className="bg-gray-800/30 border-y border-gray-700/40">
+                            <tr key="zone-divider" className="bg-raised/30 border-y border-line-strong">
                               <td colSpan={colSpan} className="px-3 py-1 text-center">
-                                <span className="text-xs font-medium text-gray-500 tracking-wider">
+                                <span className="text-xs font-medium text-fg-subtle tracking-wider">
                                   — below recommendation line —
                                 </span>
                               </td>
@@ -2143,23 +2143,23 @@ export default function DraftBoardPage() {
                       }
 
                       rows.push(
-                        <tr key={p.mlb_id} className={`${rowBg} hover:bg-gray-800/80 transition-colors border-b border-gray-800/50`}>
-                          <td className="px-2 lg:px-3 py-1.5">
+                        <tr key={p.mlb_id} className={`${rowBg} hover:bg-raised/80 transition-colors border-b border-line/50`}>
+                          <td className="px-2 lg:px-3 py-2">
                             {isDrafted ? (
                               <div className="flex items-center gap-1">
-                                <span className={`inline-flex items-center px-2 py-0.5 rounded text-xs font-bold ${
-                                  isMyPick ? 'bg-blue-900 text-blue-300' : 'bg-gray-700 text-gray-400'
+                                <span className={`inline-flex items-center px-2 py-1 rounded-sm text-xs font-bold ${
+                                  isMyPick ? 'bg-blue-900 text-accent-fg' : 'bg-hover text-fg-muted'
                                 }`}>
                                   {getTeamAbbrev(draftedByTeam ?? -1)}
                                 </span>
                                 {keeperMlbIds.has(p.mlb_id) ? (
-                                  <span className="px-1.5 py-0.5 rounded text-xs font-bold bg-amber-900/60 text-amber-400 border border-amber-700/50 leading-none">
+                                  <span className="px-2 py-1 rounded-sm text-xs font-bold bg-amber-900/60 text-amber-400 border border-amber-700/50 leading-none">
                                     KEEPER
                                   </span>
                                 ) : (
                                   <button
                                     onClick={() => undoPick(p.mlb_id)}
-                                    className="size-8 sm:size-auto inline-flex items-center justify-center text-gray-500 hover:text-gray-300 text-xs transition-colors"
+                                    className="size-8 sm:size-auto inline-flex items-center justify-center text-fg-subtle hover:text-fg-muted text-xs transition-colors"
                                     title="Undo pick"
                                     aria-label="Undo pick"
                                   >
@@ -2170,95 +2170,95 @@ export default function DraftBoardPage() {
                             ) : (
                               <button
                                 onClick={() => draftPlayer(p.mlb_id)}
-                                className={`min-h-9 sm:min-h-0 px-2 lg:px-3 py-1 text-xs rounded-md font-bold uppercase tracking-wide transition-all ${
+                                className={`min-h-9 sm:min-h-0 px-2 lg:px-3 py-1 text-xs rounded-sm font-bold uppercase tracking-wide transition-all ${
                                   isMyTeamOnClock
-                                    ? 'bg-blue-600 text-white shadow-md shadow-blue-500/20 hover:bg-blue-500'
-                                    : 'bg-gray-800 text-gray-300 border border-gray-700 hover:bg-gray-700'
+                                    ? 'bg-accent text-white hover:bg-accent-hover'
+                                    : 'bg-raised text-fg-muted border border-line-strong hover:bg-hover'
                                 }`}
                               >
                                 Draft
                               </button>
                             )}
                           </td>
-                          <td className="px-2 lg:px-3 py-1.5 text-gray-500 font-mono text-xs tabular-nums">{p.overall_rank}</td>
+                          <td className="px-2 lg:px-3 py-2 text-fg-subtle font-mono text-xs tabular-nums">{p.overall_rank}</td>
                           {hasAdpData && (
-                            <td className="hidden sm:table-cell px-2 lg:px-3 py-1.5 text-right">
+                            <td className="hidden sm:table-cell px-2 lg:px-3 py-2 text-right">
                               {p.blended_adp != null ? (
                                 <div className="flex items-center justify-end gap-1">
-                                  <span className="text-xs text-gray-500 tabular-nums">{Math.round(p.blended_adp)}</span>
+                                  <span className="text-xs text-fg-subtle tabular-nums">{Math.round(p.blended_adp)}</span>
                                   {(() => {
                                     const diff = p.overall_rank - p.blended_adp!
                                     return Math.abs(diff) > 5 ? (
-                                      <span className={`text-xs font-bold tabular-nums ${diff < 0 ? 'text-emerald-400' : 'text-red-400'}`}>
+                                      <span className={`text-xs font-bold tabular-nums ${diff < 0 ? 'text-positive' : 'text-negative'}`}>
                                         {diff > 0 ? '+' : ''}{Math.round(diff)}
                                       </span>
                                     ) : null
                                   })()}
                                 </div>
                               ) : (
-                                <span className="text-xs text-gray-700">--</span>
+                                <span className="text-xs text-fg-subtle">--</span>
                               )}
                             </td>
                           )}
                           {hasAdpData && (
-                            <td className="hidden sm:table-cell px-2 lg:px-3 py-1.5 text-right">
+                            <td className="hidden sm:table-cell px-2 lg:px-3 py-2 text-right">
                               {p.espn_adp != null ? (
-                                <span className="text-xs text-gray-500 tabular-nums">{Math.round(p.espn_adp)}</span>
+                                <span className="text-xs text-fg-subtle tabular-nums">{Math.round(p.espn_adp)}</span>
                               ) : (
-                                <span className="text-xs text-gray-700">--</span>
+                                <span className="text-xs text-fg-subtle">--</span>
                               )}
                             </td>
                           )}
                           {hasNfbcData && (
-                            <td className="hidden sm:table-cell px-2 lg:px-3 py-1.5 text-right">
+                            <td className="hidden sm:table-cell px-2 lg:px-3 py-2 text-right">
                               {p.fangraphs_adp != null ? (
-                                <span className="text-xs text-gray-500 tabular-nums">{Math.round(p.fangraphs_adp)}</span>
+                                <span className="text-xs text-fg-subtle tabular-nums">{Math.round(p.fangraphs_adp)}</span>
                               ) : (
-                                <span className="text-xs text-gray-700">--</span>
+                                <span className="text-xs text-fg-subtle">--</span>
                               )}
                             </td>
                           )}
                           {myTeamId != null && hasAdpData && (
-                            <td className="hidden sm:table-cell px-2 lg:px-3 py-1.5 text-right">
+                            <td className="hidden sm:table-cell px-2 lg:px-3 py-2 text-right">
                               {!isDrafted && (() => {
                                 const avail = availabilityMap.get(p.mlb_id)
-                                if (avail == null) return <span className="text-xs text-gray-700">--</span>
+                                if (avail == null) return <span className="text-xs text-fg-subtle">--</span>
                                 const pct = Math.round(avail * 100)
-                                const color = pct >= 80 ? 'text-emerald-400' : pct >= 50 ? 'text-yellow-400' : pct >= 20 ? 'text-orange-400' : 'text-red-400'
+                                const color = pct >= 80 ? 'text-positive' : pct >= 50 ? 'text-warning' : pct >= 20 ? 'text-orange-400' : 'text-negative'
                                 return <span className={`text-xs font-bold tabular-nums ${color}`}>{pct}%</span>
                               })()}
                             </td>
                           )}
-                          <td className="px-2 lg:px-3 py-1.5">
-                            <Link href={`/player/${p.mlb_id}`} className="font-medium text-white hover:text-blue-400 transition-colors text-sm">
+                          <td className="px-2 lg:px-3 py-2">
+                            <Link href={`/player/${p.mlb_id}`} className="font-medium text-white hover:text-accent-fg transition-colors text-sm">
                               {p.full_name}
                             </Link>
                             {(() => {
                               const dh = getDraftHistory(p.full_name)
                               if (!dh) return null
                               return (
-                                <div className="text-xs text-gray-500 leading-tight">
+                                <div className="text-xs text-fg-subtle leading-tight">
                                   Rd {dh.round} &rsquo;{String(dh.year).slice(2)}
                                 </div>
                               )
                             })()}
-                            <div className="sm:hidden mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-gray-400">
-                              <span className={`inline-flex items-center justify-center min-w-7 px-1 h-5 rounded font-bold text-white ${posColor[displayPos] || 'bg-gray-600'}`}>{displayPos}</span>
+                            <div className="sm:hidden mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-fg-muted">
+                              <span className={`inline-flex items-center justify-center min-w-7 px-1 h-5 rounded-sm font-bold text-white ${posColor[displayPos] || 'bg-line-strong'}`}>{displayPos}</span>
                               {extraPositions.length > 0 && <span>{extraPositions.join(' ')}</span>}
                               {fillsNeed && (
-                                <span className="px-1 py-0.5 rounded font-bold bg-amber-900/60 text-amber-400 border border-amber-700/50 leading-none">NEED</span>
+                                <span className="px-1 py-1 rounded-sm font-bold bg-amber-900/60 text-amber-400 border border-amber-700/50 leading-none">NEED</span>
                               )}
                               {p.espn_adp != null && <span className="tabular-nums">ADP {Math.round(p.espn_adp)}</span>}
                               {myTeamId != null && hasAdpData && !isDrafted && (() => {
                                 const avail = availabilityMap.get(p.mlb_id)
                                 if (avail == null) return null
                                 const pct = Math.round(avail * 100)
-                                const color = pct >= 80 ? 'text-emerald-400' : pct >= 50 ? 'text-yellow-400' : pct >= 20 ? 'text-orange-400' : 'text-red-400'
+                                const color = pct >= 80 ? 'text-positive' : pct >= 50 ? 'text-warning' : pct >= 20 ? 'text-orange-400' : 'text-negative'
                                 return <span className={`font-bold tabular-nums ${color}`}>{pct}% avl</span>
                               })()}
                             </div>
                           </td>
-                          <td className="hidden sm:table-cell px-2 lg:px-3 py-1.5">
+                          <td className="hidden sm:table-cell px-2 lg:px-3 py-2">
                             <div className="flex items-center gap-1">
                               {(() => {
                                 const ladp = getLeaguePosADP(displayPos)
@@ -2267,7 +2267,7 @@ export default function DraftBoardPage() {
                                   : displayPos
                                 return (
                                   <span
-                                    className={`inline-flex items-center justify-center w-8 h-5 rounded text-xs font-bold text-white ${posColor[displayPos] || 'bg-gray-600'}`}
+                                    className={`inline-flex items-center justify-center w-8 h-5 rounded-sm text-xs font-bold text-white ${posColor[displayPos] || 'bg-line-strong'}`}
                                     title={tip}
                                   >
                                     {displayPos}
@@ -2275,29 +2275,29 @@ export default function DraftBoardPage() {
                                 )
                               })()}
                               {extraPositions.length > 0 && (
-                                <span className="text-xs text-gray-500">
+                                <span className="text-xs text-fg-subtle">
                                   {extraPositions.join(' ')}
                                 </span>
                               )}
                               {fillsNeed && (
-                                <span className="px-1 py-0.5 rounded text-xs font-bold bg-amber-900/60 text-amber-400 border border-amber-700/50 leading-none">
+                                <span className="px-1 py-1 rounded-sm text-xs font-bold bg-amber-900/60 text-amber-400 border border-amber-700/50 leading-none">
                                   NEED
                                 </span>
                               )}
                             </div>
                           </td>
-                          <td className="px-2 lg:px-3 py-1.5 text-gray-400 text-sm hidden lg:table-cell">{p.team}</td>
-                          <td className="px-2 lg:px-3 py-1.5 text-right">
+                          <td className="px-2 lg:px-3 py-2 text-fg-muted text-sm hidden lg:table-cell">{p.team}</td>
+                          <td className="px-2 lg:px-3 py-2 text-right">
                             {(() => {
                               const value = getPlayerValue(p)
                               return (
-                                <span className={`inline-block font-bold tabular-nums text-sm sm:text-xs ${value > 0 ? 'text-emerald-400' : 'text-red-400'}`}>
+                                <span className={`inline-block font-bold tabular-nums text-sm sm:text-xs ${value > 0 ? 'text-positive' : 'text-negative'}`}>
                                   {value > 0 ? '+' : ''}{value.toFixed(1)}
                                 </span>
                               )
                             })()}
                           </td>
-                          <td className="px-2 lg:px-3 py-1.5 text-right">
+                          <td className="px-2 lg:px-3 py-2 text-right">
                             {!isDrafted && (() => {
                               const ds = draftScoreMap.get(p.mlb_id)
                               const vona = vonaMap.get(p.mlb_id)
@@ -2307,15 +2307,15 @@ export default function DraftBoardPage() {
                                 const rankInfo = scoreRankMap.map.get(p.mlb_id)
                                 const inZone = rankInfo?.inZone ?? false
                                 return (
-                                  <div className="flex items-center justify-end gap-1.5">
+                                  <div className="flex items-center justify-end gap-2">
                                     {inZone && rankInfo && (
-                                      <span className="border-l-2 border-emerald-500 pl-1.5 text-xs font-bold text-white tabular-nums">
+                                      <span className="border-l-2 border-emerald-500 pl-2 text-xs font-bold text-white tabular-nums">
                                         #{rankInfo.rank}
                                       </span>
                                     )}
                                     <button
                                       onClick={(e) => { e.stopPropagation(); setScoreDetailPlayer(p.mlb_id) }}
-                                      className={`min-h-9 sm:min-h-0 font-bold tabular-nums text-sm sm:text-xs cursor-pointer hover:underline ${inZone ? 'text-purple-400' : 'text-gray-600'}`}
+                                      className={`min-h-9 sm:min-h-0 font-bold tabular-nums text-sm sm:text-xs cursor-pointer hover:underline ${inZone ? 'text-purple-400' : 'text-fg-subtle'}`}
                                     >
                                       {ds.score.toFixed(1)}
                                     </button>
@@ -2324,12 +2324,10 @@ export default function DraftBoardPage() {
                               }
 
                               // Fallback: VONA display
-                              if (vona == null) return <span className="text-xs text-gray-700">--</span>
-                              const opacity = Math.min(1, 0.3 + (vona / 3) * 0.7)
+                              if (vona == null) return <span className="text-xs text-fg-subtle">--</span>
                               return (
                                 <span
-                                  className="inline-block font-bold tabular-nums text-xs"
-                                  style={{ color: `rgba(52, 211, 153, ${Math.max(0.3, opacity)})` }}
+                                  className={`inline-block tabular-nums text-sm sm:text-xs ${vona >= 1 ? 'font-bold text-positive' : vona > 0 ? 'text-fg-muted' : 'text-fg-subtle'}`}
                                 >
                                   {vona.toFixed(1)}
                                 </span>
@@ -2345,23 +2343,23 @@ export default function DraftBoardPage() {
               </div>
               {/* Pagination */}
               {totalPages > 1 && (
-                <div className="flex items-center justify-between px-3 py-2 border-t border-gray-800 text-sm">
+                <div className="flex items-center justify-between px-3 py-2 border-t border-line text-sm">
                   <button
                     onClick={() => setPage(p => Math.max(0, p - 1))}
                     disabled={page === 0}
-                    className="min-h-10 px-3 py-1 rounded text-sm font-semibold border border-gray-700 text-gray-300 hover:bg-gray-800 disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
+                    className="min-h-10 px-3 py-1 rounded-sm text-sm font-semibold border border-line-strong text-fg-muted hover:bg-raised disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
                   >
                     &larr; Prev
                   </button>
-                  <span className="text-gray-400 text-xs tabular-nums">
+                  <span className="text-fg-muted text-xs tabular-nums">
                     Page {page + 1} of {totalPages}
-                    <span className="text-gray-600 mx-1.5">&middot;</span>
+                    <span className="text-fg-subtle mx-2">&middot;</span>
                     {displayList.length} players
                   </span>
                   <button
                     onClick={() => setPage(p => Math.min(totalPages - 1, p + 1))}
                     disabled={page >= totalPages - 1}
-                    className="min-h-10 px-3 py-1 rounded text-sm font-semibold border border-gray-700 text-gray-300 hover:bg-gray-800 disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
+                    className="min-h-10 px-3 py-1 rounded-sm text-sm font-semibold border border-line-strong text-fg-muted hover:bg-raised disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
                   >
                     Next &rarr;
                   </button>
@@ -2375,8 +2373,8 @@ export default function DraftBoardPage() {
             <div className="lg:sticky lg:top-4 lg:max-h-[calc(100vh-2rem)] overflow-y-auto space-y-4">
 
               {/* Suggestions */}
-              <div className="bg-gray-900 rounded-xl border border-gray-800">
-                <div className="px-4 py-3 border-b border-gray-800">
+              <div className="bg-surface rounded-lg border border-line">
+                <div className="px-4 py-3 border-b border-line">
                   <h2 className="font-bold text-white text-sm">Suggestions</h2>
                 </div>
                 <div className="px-3 py-2 space-y-2">
@@ -2391,18 +2389,18 @@ export default function DraftBoardPage() {
                       <div>
                         <div className="text-xs text-purple-400 font-semibold uppercase tracking-wider mb-1">Recommended pick</div>
                         {/* Primary recommendation */}
-                        <div className="py-2 px-2.5 rounded-lg bg-purple-950/30 border border-purple-800/30 mb-1.5">
-                          <div className="flex items-center gap-2 mb-1.5">
-                            <span className={`inline-flex items-center justify-center w-8 h-5 rounded text-xs font-bold text-white shrink-0 ${posColor[primary.position] || 'bg-gray-600'}`}>
+                        <div className="py-2 px-3 rounded-md bg-purple-950/30 border border-purple-800/30 mb-2">
+                          <div className="flex items-center gap-2 mb-2">
+                            <span className={`inline-flex items-center justify-center w-8 h-5 rounded-sm text-xs font-bold text-white shrink-0 ${posColor[primary.position] || 'bg-line-strong'}`}>
                               {primary.position}
                             </span>
                             <span className="text-sm font-bold text-white truncate">{primary.fullName}</span>
                             <div className="flex items-center gap-1 ml-auto shrink-0">
                               {primary.badge === 'NOW' && (
-                                <span className="px-1 py-0.5 rounded text-xs font-bold bg-red-900/60 text-red-300 border border-red-700/50 leading-none">NOW</span>
+                                <span className="px-1 py-1 rounded-sm text-xs font-bold bg-red-900/60 text-red-300 border border-red-700/50 leading-none">NOW</span>
                               )}
                               {primary.badge === 'WAIT' && (
-                                <span className="px-1 py-0.5 rounded text-xs font-bold bg-gray-800 text-gray-500 border border-gray-700/50 leading-none">WAIT</span>
+                                <span className="px-1 py-1 rounded-sm text-xs font-bold bg-raised text-fg-subtle border border-line-strong/50 leading-none">WAIT</span>
                               )}
                               <button
                                 onClick={(e) => { e.stopPropagation(); setScoreDetailPlayer(primary.mlbId) }}
@@ -2412,39 +2410,39 @@ export default function DraftBoardPage() {
                           </div>
                           {/* Category win probability shifts */}
                           {topGains.length > 0 && (
-                            <div className="flex flex-wrap gap-x-3 gap-y-0.5 mb-1.5">
+                            <div className="flex flex-wrap gap-x-3 gap-y-1 mb-2">
                               {topGains.map(g => (
                                 <span key={g.catKey} className="text-xs tabular-nums">
-                                  <span className="text-gray-500">{g.label}:</span>{' '}
-                                  <span className="text-gray-400">{Math.round(g.winProbBefore * 100)}%</span>
-                                  <span className="text-gray-600 mx-0.5">&rarr;</span>
-                                  <span className="text-emerald-400 font-bold">{Math.round(g.winProbAfter * 100)}%</span>
+                                  <span className="text-fg-subtle">{g.label}:</span>{' '}
+                                  <span className="text-fg-muted">{Math.round(g.winProbBefore * 100)}%</span>
+                                  <span className="text-fg-subtle mx-1">&rarr;</span>
+                                  <span className="text-positive font-bold">{Math.round(g.winProbAfter * 100)}%</span>
                                 </span>
                               ))}
                             </div>
                           )}
                           {/* Score breakdown */}
-                          <div className="flex gap-3 text-xs text-gray-500 mb-1">
+                          <div className="flex gap-3 text-xs text-fg-subtle mb-1">
                             {primary.mcw > 0 && <span>MCW <span className="text-purple-400 font-bold">{primary.mcw.toFixed(2)}</span></span>}
-                            <span>VONA <span className="text-emerald-400 font-bold">{primary.vona.toFixed(1)}</span></span>
-                            {primary.urgency > 0 && <span>URG <span className="text-yellow-400 font-bold">{primary.urgency.toFixed(0)}</span></span>}
+                            <span>VONA <span className="text-positive font-bold">{primary.vona.toFixed(1)}</span></span>
+                            {primary.urgency > 0 && <span>URG <span className="text-warning font-bold">{primary.urgency.toFixed(0)}</span></span>}
                           </div>
                           {/* Explanation */}
-                          <div className="text-xs text-gray-400 leading-snug">{explanation}</div>
+                          <div className="text-xs text-fg-muted leading-snug">{explanation}</div>
                         </div>
                         {/* Runners up */}
                         {runnersUp.map((ru) => (
                           <div
                             key={ru.mlbId}
-                            className="flex items-center gap-2 py-1.5 px-2 rounded-lg bg-gray-800/30 mb-0.5"
+                            className="flex items-center gap-2 py-2 px-2 rounded-md bg-raised/30 mb-1"
                           >
-                            <span className={`inline-flex items-center justify-center w-8 h-5 rounded text-xs font-bold text-white shrink-0 ${posColor[ru.position] || 'bg-gray-600'}`}>
+                            <span className={`inline-flex items-center justify-center w-8 h-5 rounded-sm text-xs font-bold text-white shrink-0 ${posColor[ru.position] || 'bg-line-strong'}`}>
                               {ru.position}
                             </span>
                             <div className="flex-1 min-w-0">
                               <div className="text-xs text-white truncate">{ru.fullName}</div>
                               {ru.categoryGains.filter(g => g.winProbAfter - g.winProbBefore > 0.02).length > 0 && (
-                                <div className="text-xs text-gray-500">
+                                <div className="text-xs text-fg-subtle">
                                   {ru.categoryGains
                                     .filter(g => g.winProbAfter - g.winProbBefore > 0.02)
                                     .sort((a, b) => (b.winProbAfter - b.winProbBefore) - (a.winProbAfter - a.winProbBefore))
@@ -2456,7 +2454,7 @@ export default function DraftBoardPage() {
                             </div>
                             <div className="flex items-center gap-1 shrink-0">
                               {ru.badge === 'NOW' && (
-                                <span className="px-1 py-0.5 rounded text-xs font-bold bg-red-900/60 text-red-300 border border-red-700/50 leading-none">NOW</span>
+                                <span className="px-1 py-1 rounded-sm text-xs font-bold bg-red-900/60 text-red-300 border border-red-700/50 leading-none">NOW</span>
                               )}
                               <button
                                 onClick={(e) => { e.stopPropagation(); setScoreDetailPlayer(ru.mlbId) }}
@@ -2482,24 +2480,24 @@ export default function DraftBoardPage() {
                         {topScores.map(({ player, score, badge }) => (
                           <div
                             key={player.mlb_id}
-                            className="flex items-center gap-2 py-1.5 px-2 rounded-lg bg-purple-950/30 border border-purple-800/30 mb-0.5"
+                            className="flex items-center gap-2 py-2 px-2 rounded-md bg-purple-950/30 border border-purple-800/30 mb-1"
                           >
-                            <span className={`inline-flex items-center justify-center w-8 h-5 rounded text-xs font-bold text-white shrink-0 ${posColor[getPositions(player)[0]] || 'bg-gray-600'}`}>
+                            <span className={`inline-flex items-center justify-center w-8 h-5 rounded-sm text-xs font-bold text-white shrink-0 ${posColor[getPositions(player)[0]] || 'bg-line-strong'}`}>
                               {getPositions(player)[0]}
                             </span>
                             <div className="flex-1 min-w-0">
                               <div className="text-xs text-white truncate">{player.full_name}</div>
-                              <div className="text-xs text-gray-500">
+                              <div className="text-xs text-fg-subtle">
                                 #{player.overall_rank}
                                 {player.espn_adp != null && <> &middot; ADP {Math.round(player.espn_adp)}</>}
                               </div>
                             </div>
                             <div className="flex items-center gap-1 shrink-0">
                               {badge === 'NOW' && (
-                                <span className="px-1 py-0.5 rounded text-xs font-bold bg-red-900/60 text-red-300 border border-red-700/50 leading-none">NOW</span>
+                                <span className="px-1 py-1 rounded-sm text-xs font-bold bg-red-900/60 text-red-300 border border-red-700/50 leading-none">NOW</span>
                               )}
                               {badge === 'WAIT' && (
-                                <span className="px-1 py-0.5 rounded text-xs font-bold bg-gray-800 text-gray-500 border border-gray-700/50 leading-none">WAIT</span>
+                                <span className="px-1 py-1 rounded-sm text-xs font-bold bg-raised text-fg-subtle border border-line-strong/50 leading-none">WAIT</span>
                               )}
                               <button
                                 onClick={(e) => { e.stopPropagation(); setScoreDetailPlayer(player.mlb_id) }}
@@ -2515,18 +2513,18 @@ export default function DraftBoardPage() {
                   {/* On the board — best available at next pick */}
                   {onTheBoard.length > 0 && (
                     <div>
-                      <div className="text-xs text-amber-400 font-semibold uppercase tracking-wider mb-0.5">On the board</div>
-                      <div className="text-xs text-gray-500 mb-1">Top picks projected at your next turn</div>
+                      <div className="text-xs text-amber-400 font-semibold uppercase tracking-wider mb-1">On the board</div>
+                      <div className="text-xs text-fg-subtle mb-1">Top picks projected at your next turn</div>
                       {onTheBoard.map(({ player, score, badge, availability }) => {
                         const pos = getPositions(player)[0]
                         const pct = Math.round(availability * 100)
-                        const availColor = pct >= 80 ? 'text-emerald-400' : pct >= 50 ? 'text-yellow-400' : pct >= 20 ? 'text-orange-400' : 'text-red-400'
+                        const availColor = pct >= 80 ? 'text-positive' : pct >= 50 ? 'text-warning' : pct >= 20 ? 'text-orange-400' : 'text-negative'
                         return (
                           <div
                             key={player.mlb_id}
-                            className="flex items-center gap-2 py-1.5 px-2 rounded-lg bg-gray-800/30 mb-0.5"
+                            className="flex items-center gap-2 py-2 px-2 rounded-md bg-raised/30 mb-1"
                           >
-                            <span className={`inline-flex items-center justify-center w-8 h-5 rounded text-xs font-bold text-white shrink-0 ${posColor[pos] || 'bg-gray-600'}`}>
+                            <span className={`inline-flex items-center justify-center w-8 h-5 rounded-sm text-xs font-bold text-white shrink-0 ${posColor[pos] || 'bg-line-strong'}`}>
                               {pos}
                             </span>
                             <div className="flex-1 min-w-0">
@@ -2535,10 +2533,10 @@ export default function DraftBoardPage() {
                             <span className={`text-xs font-bold tabular-nums shrink-0 ${availColor}`}>{pct}%</span>
                             <div className="flex items-center gap-1 shrink-0">
                               {badge === 'NOW' && (
-                                <span className="px-1 py-0.5 rounded text-xs font-bold bg-red-900/60 text-red-300 border border-red-700/50 leading-none">NOW</span>
+                                <span className="px-1 py-1 rounded-sm text-xs font-bold bg-red-900/60 text-red-300 border border-red-700/50 leading-none">NOW</span>
                               )}
                               {badge === 'WAIT' && (
-                                <span className="px-1 py-0.5 rounded text-xs font-bold bg-gray-800 text-gray-500 border border-gray-700/50 leading-none">WAIT</span>
+                                <span className="px-1 py-1 rounded-sm text-xs font-bold bg-raised text-fg-subtle border border-line-strong/50 leading-none">WAIT</span>
                               )}
                               <button
                                 onClick={(e) => { e.stopPropagation(); setScoreDetailPlayer(player.mlb_id) }}
@@ -2554,24 +2552,24 @@ export default function DraftBoardPage() {
                   {/* Best by need */}
                   {bestByNeed.length > 0 && (
                     <div>
-                      <div className="text-xs text-gray-500 font-semibold uppercase tracking-wider mb-1">Best by need</div>
+                      <div className="text-xs text-fg-subtle font-semibold uppercase tracking-wider mb-1">Best by need</div>
                       {bestByNeed.map(({ slot, player }) => {
                         const isTop = topSuggestion?.player.mlb_id === player.mlb_id
                         return (
                           <div
                             key={`${slot}-${player.mlb_id}`}
-                            className={`flex items-center gap-2 py-1.5 px-2 rounded-lg ${
+                            className={`flex items-center gap-2 py-2 px-2 rounded-md ${
                               isTop ? 'bg-emerald-950/50 border border-emerald-800/50' : ''
                             }`}
                           >
-                            <span className={`inline-flex items-center justify-center w-8 h-5 rounded text-xs font-bold text-white shrink-0 ${posColor[slot] || 'bg-gray-600'}`}>
+                            <span className={`inline-flex items-center justify-center w-8 h-5 rounded-sm text-xs font-bold text-white shrink-0 ${posColor[slot] || 'bg-line-strong'}`}>
                               {slot}
                             </span>
                             <div className="flex-1 min-w-0">
                               <div className="text-xs text-white truncate">{player.full_name}</div>
-                              <div className="text-xs text-gray-500">#{player.overall_rank}</div>
+                              <div className="text-xs text-fg-subtle">#{player.overall_rank}</div>
                             </div>
-                            <span className={`text-xs font-bold tabular-nums shrink-0 ${isTop ? 'text-emerald-300' : 'text-emerald-400'}`}>
+                            <span className={`text-xs font-bold tabular-nums shrink-0 ${isTop ? 'text-emerald-300' : 'text-positive'}`}>
                               +{player.total_zscore.toFixed(1)}
                             </span>
                           </div>
@@ -2583,19 +2581,19 @@ export default function DraftBoardPage() {
                   {/* ADP Steals */}
                   {hasAdpData && adpSteals.length > 0 && (
                     <div>
-                      <div className="text-xs text-gray-500 font-semibold uppercase tracking-wider mb-1 mt-1">ADP steals</div>
+                      <div className="text-xs text-fg-subtle font-semibold uppercase tracking-wider mb-1 mt-1">ADP steals</div>
                       {adpSteals.map((p) => (
-                        <div key={p.mlb_id} className="flex items-center gap-2 py-1.5 px-2">
-                          <span className={`inline-flex items-center justify-center w-8 h-5 rounded text-xs font-bold text-white shrink-0 ${posColor[p.primary_position] || 'bg-gray-600'}`}>
+                        <div key={p.mlb_id} className="flex items-center gap-2 py-2 px-2">
+                          <span className={`inline-flex items-center justify-center w-8 h-5 rounded-sm text-xs font-bold text-white shrink-0 ${posColor[p.primary_position] || 'bg-line-strong'}`}>
                             {p.primary_position}
                           </span>
                           <div className="flex-1 min-w-0">
                             <div className="text-xs text-white truncate">{p.full_name}</div>
-                            <div className="text-xs text-gray-500">
-                              #{p.overall_rank} <span className="text-gray-600">&middot;</span> ADP {Math.round(p.espn_adp!)}
+                            <div className="text-xs text-fg-subtle">
+                              #{p.overall_rank} <span className="text-fg-subtle">&middot;</span> ADP {Math.round(p.espn_adp!)}
                             </div>
                           </div>
-                          <span className="text-xs font-bold text-emerald-400 shrink-0">
+                          <span className="text-xs font-bold text-positive shrink-0">
                             +{Math.abs(Math.round(p.adp_diff!))}
                           </span>
                         </div>
@@ -2605,16 +2603,16 @@ export default function DraftBoardPage() {
 
                   {/* League Position Timing */}
                   <div>
-                    <div className="text-xs text-gray-500 font-semibold uppercase tracking-wider mb-1 mt-1">League Position Timing</div>
-                    <div className="grid grid-cols-2 gap-x-3 gap-y-0.5">
+                    <div className="text-xs text-fg-subtle font-semibold uppercase tracking-wider mb-1 mt-1">League Position Timing</div>
+                    <div className="grid grid-cols-2 gap-x-3 gap-y-1">
                       {LEAGUE_POS_ADP.map((p) => {
                         const inPeak = currentRound >= p.peakRange[0] && currentRound <= p.peakRange[1]
                         return (
-                          <div key={p.position} className="flex items-center justify-between text-xs py-0.5">
-                            <span className={inPeak ? 'text-amber-400 font-semibold' : 'text-gray-500'}>
+                          <div key={p.position} className="flex items-center justify-between text-xs py-1">
+                            <span className={inPeak ? 'text-amber-400 font-semibold' : 'text-fg-subtle'}>
                               {p.position}
                             </span>
-                            <span className={inPeak ? 'text-amber-400/70' : 'text-gray-600'}>
+                            <span className={inPeak ? 'text-amber-400/70' : 'text-fg-subtle'}>
                               Rds {p.peakRange[0]}–{p.peakRange[1]}
                             </span>
                           </div>
@@ -2624,7 +2622,7 @@ export default function DraftBoardPage() {
                   </div>
 
                   {bestByNeed.length === 0 && adpSteals.length === 0 && (
-                    <div className="py-4 text-center text-xs text-gray-600">
+                    <div className="py-4 text-center text-xs text-fg-subtle">
                       Pick players to see suggestions
                     </div>
                   )}
@@ -2632,16 +2630,16 @@ export default function DraftBoardPage() {
               </div>
 
               {/* Section 1: Roster Grid */}
-              <div className="bg-gray-900 rounded-xl border border-gray-800">
-                <div className="px-4 py-3 border-b border-gray-800">
+              <div className="bg-surface rounded-lg border border-line">
+                <div className="px-4 py-3 border-b border-line">
                   <h2 className="font-bold text-white text-sm">Roster</h2>
-                  <div className="text-xs text-gray-500 mt-0.5">
+                  <div className="text-xs text-fg-subtle mt-1">
                     {myTeam.length} / {Object.values(ROSTER_SLOTS).reduce((a, b) => a + b, 0)} slots
-                    <span className="text-gray-600 mx-1">&middot;</span>
-                    Total Z: <span className="text-emerald-400 font-bold">{myTeamZScore > 0 ? '+' : ''}{myTeamZScore.toFixed(1)}</span>
+                    <span className="text-fg-subtle mx-1">&middot;</span>
+                    Total Z: <span className="text-positive font-bold">{myTeamZScore > 0 ? '+' : ''}{myTeamZScore.toFixed(1)}</span>
                   </div>
                 </div>
-                <div className="px-3 py-2 space-y-0.5 max-h-[280px] overflow-y-auto">
+                <div className="px-3 py-2 space-y-1 max-h-[280px] overflow-y-auto">
                   {SLOT_ORDER.map((slot) => {
                     const count = ROSTER_SLOTS[slot]
                     const assigned = slotAssignments[slot] || []
@@ -2651,34 +2649,34 @@ export default function DraftBoardPage() {
                       return (
                         <div
                           key={`${slot}-${i}`}
-                          className={`flex items-center gap-2 py-1.5 px-2 rounded-lg ${
-                            player ? 'bg-gray-800/50' : 'border border-dashed border-gray-700/50'
+                          className={`flex items-center gap-2 py-2 px-2 rounded-md ${
+                            player ? 'bg-raised/50' : 'border border-dashed border-line-strong/50'
                           }`}
                         >
-                          <span className={`inline-flex items-center justify-center w-9 h-5 rounded text-xs font-bold text-white shrink-0 ${posColor[slot] || 'bg-gray-600'}`}>
+                          <span className={`inline-flex items-center justify-center w-9 h-5 rounded-sm text-xs font-bold text-white shrink-0 ${posColor[slot] || 'bg-line-strong'}`}>
                             {label}
                           </span>
                           {player ? (
                             <div className="flex-1 min-w-0 flex items-center justify-between gap-1">
                               <span className="text-xs text-white truncate">{player.full_name}</span>
-                              <span className="text-xs font-bold tabular-nums text-emerald-400 shrink-0">
+                              <span className="text-xs font-bold tabular-nums text-positive shrink-0">
                                 +{player.total_zscore.toFixed(1)}
                               </span>
                             </div>
                           ) : (
-                            <span className="text-xs text-gray-600 italic">empty</span>
+                            <span className="text-xs text-fg-subtle italic">empty</span>
                           )}
                         </div>
                       )
                     })
                   })}
                   {rosterState.unassigned.length > 0 && (
-                    <div className="pt-1 mt-1 border-t border-gray-800">
+                    <div className="pt-1 mt-1 border-t border-line">
                       <div className="text-xs text-yellow-500 font-semibold uppercase tracking-wider mb-1">Extra</div>
                       {rosterState.unassigned.map((p) => (
                         <div key={p.mlb_id} className="flex items-center justify-between py-1 px-2">
-                          <span className="text-xs text-yellow-400 truncate">{p.full_name}</span>
-                          <span className="text-xs tabular-nums text-gray-500">+{p.total_zscore.toFixed(1)}</span>
+                          <span className="text-xs text-warning truncate">{p.full_name}</span>
+                          <span className="text-xs tabular-nums text-fg-subtle">+{p.total_zscore.toFixed(1)}</span>
                         </div>
                       ))}
                     </div>
@@ -2688,17 +2686,17 @@ export default function DraftBoardPage() {
 
               {/* Section 2: Category Balance */}
               {myTeam.length > 0 && (
-                <div className="bg-gray-900 rounded-xl border border-gray-800">
-                  <div className="px-4 py-3 border-b border-gray-800">
+                <div className="bg-surface rounded-lg border border-line">
+                  <div className="px-4 py-3 border-b border-line">
                     <h2 className="font-bold text-white text-sm">Category Balance</h2>
                     {weakestCat && (
-                      <div className="text-xs text-red-400 mt-0.5">
+                      <div className="text-xs text-negative mt-1">
                         Weakest: {weakestCat.label} ({weakestCat.value > 0 ? '+' : ''}{weakestCat.value.toFixed(1)})
                       </div>
                     )}
                   </div>
                   <div className="px-4 py-3 space-y-1">
-                    <div className="text-xs text-gray-500 font-semibold uppercase tracking-wider mb-1">Hitting</div>
+                    <div className="text-xs text-fg-subtle font-semibold uppercase tracking-wider mb-1">Hitting</div>
                     {HITTING_CATS.map((cat) => (
                       <CategoryBar
                         key={cat.key}
@@ -2707,7 +2705,7 @@ export default function DraftBoardPage() {
                         isWeakest={weakestCat?.key === cat.key}
                       />
                     ))}
-                    <div className="text-xs text-gray-500 font-semibold uppercase tracking-wider mt-2 mb-1">Pitching</div>
+                    <div className="text-xs text-fg-subtle font-semibold uppercase tracking-wider mt-2 mb-1">Pitching</div>
                     {PITCHING_CATS.map((cat) => (
                       <CategoryBar
                         key={cat.key}
@@ -2722,44 +2720,44 @@ export default function DraftBoardPage() {
 
               {/* Section 2.5: Strategy Panel (MCW model) */}
               {categoryStandings.length > 0 && myTeam.length >= 3 && (
-                <div className="bg-gray-900 rounded-xl border border-gray-800">
-                  <div className="px-4 py-3 border-b border-gray-800">
+                <div className="bg-surface rounded-lg border border-line">
+                  <div className="px-4 py-3 border-b border-line">
                     <h2 className="font-bold text-white text-sm">H2H Strategy</h2>
-                    <div className="text-xs text-gray-500 mt-0.5">
+                    <div className="text-xs text-fg-subtle mt-1">
                       {expectedWins != null ? (
-                        <>Expected: <span className={`font-bold ${expectedWins >= 5.5 ? 'text-emerald-400' : expectedWins >= 4.5 ? 'text-yellow-400' : 'text-red-400'}`}>{expectedWins.toFixed(1)}</span> wins/week</>
+                        <>Expected: <span className={`font-bold ${expectedWins >= 5.5 ? 'text-positive' : expectedWins >= 4.5 ? 'text-warning' : 'text-negative'}`}>{expectedWins.toFixed(1)}</span> wins/week</>
                       ) : 'Win probability by category'}
                     </div>
                   </div>
-                  <div className="px-3 py-2 space-y-0.5">
+                  <div className="px-3 py-2 space-y-1">
                     {categoryStandings.map((cat) => {
                       const pct = Math.round(cat.winProb * 100)
                       const strategyBadge = {
                         target: { label: 'TARGET', cls: 'bg-emerald-900/60 text-emerald-300 border-emerald-700/50' },
-                        lock: { label: 'LOCK', cls: 'bg-blue-900/60 text-blue-300 border-blue-700/50' },
+                        lock: { label: 'LOCK', cls: 'bg-blue-900/60 text-accent-fg border-blue-700/50' },
                         punt: { label: 'PUNT', cls: 'bg-red-900/60 text-red-300 border-red-700/50' },
                         neutral: null,
                       }[cat.strategy]
                       return (
-                        <div key={cat.catKey} className="flex items-center gap-1.5 py-1">
-                          <span className="w-9 text-xs font-bold text-gray-400 text-right shrink-0">{cat.label}</span>
-                          <div className="flex-1 h-3 bg-gray-800 rounded-full overflow-hidden">
+                        <div key={cat.catKey} className="flex items-center gap-2 py-1">
+                          <span className="w-9 text-xs font-bold text-fg-muted text-right shrink-0">{cat.label}</span>
+                          <div className="flex-1 h-3 bg-raised rounded-full overflow-hidden">
                             <div
                               className={`h-full rounded-full transition-all ${
                                 cat.strategy === 'punt' ? 'bg-red-500/40' :
                                 cat.strategy === 'lock' ? 'bg-blue-500/60' :
                                 cat.strategy === 'target' ? 'bg-emerald-500/60' :
-                                'bg-gray-600/60'
+                                'bg-line-strong/60'
                               }`}
                               style={{ width: `${Math.max(pct, 3)}%` }}
                             />
                           </div>
-                          <span className="w-5 text-xs font-bold tabular-nums text-gray-300 text-right shrink-0">{cat.myRank}</span>
+                          <span className="w-5 text-xs font-bold tabular-nums text-fg-muted text-right shrink-0">{cat.myRank}</span>
                           <span className={`w-8 text-xs font-bold tabular-nums text-right shrink-0 ${
-                            pct >= 60 ? 'text-emerald-400' : pct >= 40 ? 'text-yellow-400' : 'text-red-400'
+                            pct >= 60 ? 'text-positive' : pct >= 40 ? 'text-warning' : 'text-negative'
                           }`}>{pct}%</span>
                           {strategyBadge && (
-                            <span className={`px-1 py-0.5 rounded text-xs font-bold border leading-none shrink-0 ${strategyBadge.cls}`}>
+                            <span className={`px-1 py-1 rounded-sm text-xs font-bold border leading-none shrink-0 ${strategyBadge.cls}`}>
                               {strategyBadge.label}
                             </span>
                           )}
@@ -2772,13 +2770,13 @@ export default function DraftBoardPage() {
                       const targets = categoryStandings.filter(c => c.strategy === 'target')
                       if (punts.length === 0 && targets.length === 0) return null
                       return (
-                        <div className="pt-1.5 mt-1 border-t border-gray-800 text-xs text-gray-500">
+                        <div className="pt-2 mt-1 border-t border-line text-xs text-fg-subtle">
                           {punts.length > 0 && (
-                            <span>Punting <span className="text-red-400 font-semibold">{punts.map(c => c.label).join(', ')}</span></span>
+                            <span>Punting <span className="text-negative font-semibold">{punts.map(c => c.label).join(', ')}</span></span>
                           )}
                           {punts.length > 0 && targets.length > 0 && <span className="mx-1">&middot;</span>}
                           {targets.length > 0 && (
-                            <span>Targeting <span className="text-emerald-400 font-semibold">{targets.map(c => c.label).join(', ')}</span></span>
+                            <span>Targeting <span className="text-positive font-semibold">{targets.map(c => c.label).join(', ')}</span></span>
                           )}
                         </div>
                       )
@@ -2787,27 +2785,27 @@ export default function DraftBoardPage() {
                 </div>
               )}
               {myTeamId && myTeam.length > 0 && myTeam.length < 3 && (
-                <div className="bg-gray-900 rounded-xl border border-gray-800 p-4">
-                  <div className="text-xs text-gray-500 text-center">Draft more players to enable H2H strategy analysis</div>
+                <div className="bg-surface rounded-lg border border-line p-4">
+                  <div className="text-xs text-fg-subtle text-center">Draft more players to enable H2H strategy analysis</div>
                 </div>
               )}
 
               {/* Draft Log */}
               {draftRounds.length > 0 && (
-                <div className="bg-gray-900 rounded-xl border border-gray-800">
-                  <div className="px-4 py-3 border-b border-gray-800">
+                <div className="bg-surface rounded-lg border border-line">
+                  <div className="px-4 py-3 border-b border-line">
                     <h2 className="font-bold text-white text-sm">Draft Log</h2>
-                    <div className="text-xs text-gray-500 mt-0.5">
+                    <div className="text-xs text-fg-subtle mt-1">
                       Pick {currentPickIndex + 1} of {pickSchedule.length}
                     </div>
                   </div>
                   <div className="px-2 py-2 max-h-[400px] overflow-y-auto">
                     {draftRounds.map((round) => (
                       <div key={round.round}>
-                        <div className="sticky top-0 bg-gray-900 z-10 text-xs font-bold text-gray-400 px-2 py-1 border-b border-gray-800">
+                        <div className="sticky top-0 bg-surface z-10 text-xs font-bold text-fg-muted px-2 py-1 border-b border-line">
                           {round.label}
                         </div>
-                        <div className="space-y-0.5 py-0.5">
+                        <div className="space-y-1 py-1">
                           {round.slots.map((slot) => {
                             const isMyTeam = slot.teamId === myTeamId
                             const tradeAnnotation = slot.trade ? ` (via ${getTeamAbbrev(slot.trade.fromTeamId)})` : ''
@@ -2817,15 +2815,15 @@ export default function DraftBoardPage() {
                               return (
                                 <div
                                   key={slot.pickIndex}
-                                  className={`flex items-center gap-1.5 py-1 px-2 rounded text-xs ${
-                                    isMyTeam ? 'bg-blue-950/30 text-blue-300' : 'bg-amber-950/20 text-amber-400'
+                                  className={`flex items-center gap-2 py-1 px-2 rounded-sm text-xs ${
+                                    isMyTeam ? 'bg-blue-950/30 text-accent-fg' : 'bg-amber-950/20 text-amber-400'
                                   }`}
                                 >
-                                  <span className="font-mono text-xs text-gray-500 w-8 shrink-0 tabular-nums">{slot.round}.{String(slot.pickInRound).padStart(2, '0')}</span>
-                                  <span className={`font-bold text-xs w-9 shrink-0 ${isMyTeam ? 'text-blue-400' : 'text-amber-500'}`}>{getTeamAbbrev(slot.teamId)}</span>
+                                  <span className="font-mono text-xs text-fg-subtle w-8 shrink-0 tabular-nums">{slot.round}.{String(slot.pickInRound).padStart(2, '0')}</span>
+                                  <span className={`font-bold text-xs w-9 shrink-0 ${isMyTeam ? 'text-accent-fg' : 'text-amber-500'}`}>{getTeamAbbrev(slot.teamId)}</span>
                                   <span className="truncate flex-1">{slot.keeper?.playerName ?? slot.player?.full_name ?? '?'}</span>
-                                  <span className="text-xs font-bold text-amber-600">KEEPER</span>
-                                  <span className="text-xs font-bold text-gray-500">({pos})</span>
+                                  <span className="text-xs font-bold text-warning">KEEPER</span>
+                                  <span className="text-xs font-bold text-fg-subtle">({pos})</span>
                                 </div>
                               )
                             }
@@ -2836,15 +2834,15 @@ export default function DraftBoardPage() {
                               return (
                                 <div
                                   key={slot.pickIndex}
-                                  className={`flex items-center gap-1.5 py-1 px-2 rounded text-xs ${
-                                    isMyTeam ? 'text-blue-300' : 'text-gray-400'
+                                  className={`flex items-center gap-2 py-1 px-2 rounded-sm text-xs ${
+                                    isMyTeam ? 'text-accent-fg' : 'text-fg-muted'
                                   }`}
                                 >
-                                  <span className="font-mono text-xs text-gray-500 w-8 shrink-0 tabular-nums">{slot.round}.{String(slot.pickInRound).padStart(2, '0')}</span>
-                                  <span className={`font-bold text-xs w-9 shrink-0 ${isMyTeam ? 'text-blue-400' : 'text-gray-500'}`}>{getTeamAbbrev(slot.teamId)}</span>
+                                  <span className="font-mono text-xs text-fg-subtle w-8 shrink-0 tabular-nums">{slot.round}.{String(slot.pickInRound).padStart(2, '0')}</span>
+                                  <span className={`font-bold text-xs w-9 shrink-0 ${isMyTeam ? 'text-accent-fg' : 'text-fg-subtle'}`}>{getTeamAbbrev(slot.teamId)}</span>
                                   <span className="truncate flex-1">{slot.player.full_name}</span>
-                                  <span className="text-xs font-bold text-gray-500">({pos})</span>
-                                  <span className={`text-xs font-bold tabular-nums shrink-0 ${value > 0 ? 'text-emerald-400' : 'text-red-400'}`}>
+                                  <span className="text-xs font-bold text-fg-subtle">({pos})</span>
+                                  <span className={`text-xs font-bold tabular-nums shrink-0 ${value > 0 ? 'text-positive' : 'text-negative'}`}>
                                     {value > 0 ? '+' : ''}{value.toFixed(1)}
                                   </span>
                                 </div>
@@ -2856,16 +2854,16 @@ export default function DraftBoardPage() {
                                 <div
                                   key={slot.pickIndex}
                                   ref={draftLogCurrentPickRef}
-                                  className={`flex items-center gap-1.5 py-1 px-2 rounded text-xs bg-gray-800 ring-1 ring-blue-500 ${
-                                    isMyTeam ? 'text-blue-300' : 'text-gray-300'
+                                  className={`flex items-center gap-2 py-1 px-2 rounded-sm text-xs bg-raised ring-1 ring-accent-fg ${
+                                    isMyTeam ? 'text-accent-fg' : 'text-fg-muted'
                                   }`}
                                 >
-                                  <span className="font-mono text-xs text-gray-500 w-8 shrink-0 tabular-nums">{slot.round}.{String(slot.pickInRound).padStart(2, '0')}</span>
-                                  <span className={`font-bold text-xs w-9 shrink-0 ${isMyTeam ? 'text-blue-400' : 'text-gray-400'}`}>
+                                  <span className="font-mono text-xs text-fg-subtle w-8 shrink-0 tabular-nums">{slot.round}.{String(slot.pickInRound).padStart(2, '0')}</span>
+                                  <span className={`font-bold text-xs w-9 shrink-0 ${isMyTeam ? 'text-accent-fg' : 'text-fg-muted'}`}>
                                     {getTeamAbbrev(slot.teamId)}
-                                    {tradeAnnotation && <span className="text-gray-600 font-normal">{tradeAnnotation}</span>}
+                                    {tradeAnnotation && <span className="text-fg-subtle font-normal">{tradeAnnotation}</span>}
                                   </span>
-                                  <span className="flex-1 italic text-gray-400">On the clock...</span>
+                                  <span className="flex-1 italic text-fg-muted">On the clock...</span>
                                 </div>
                               )
                             }
@@ -2874,15 +2872,15 @@ export default function DraftBoardPage() {
                             return (
                               <div
                                 key={slot.pickIndex}
-                                className={`flex items-center gap-1.5 py-1 px-2 rounded text-xs ${
-                                  isMyTeam ? 'text-blue-800' : 'text-gray-600'
+                                className={`flex items-center gap-2 py-1 px-2 rounded-sm text-xs ${
+                                  isMyTeam ? 'text-accent-fg' : 'text-fg-subtle'
                                 }`}
                               >
                                 <span className="font-mono text-xs w-8 shrink-0 tabular-nums">{slot.round}.{String(slot.pickInRound).padStart(2, '0')}</span>
-                                <span className={`font-bold text-xs w-9 shrink-0 ${isMyTeam ? 'text-blue-700' : ''}`}>
+                                <span className={`font-bold text-xs w-9 shrink-0 ${isMyTeam ? 'text-accent-fg' : ''}`}>
                                   {getTeamAbbrev(slot.teamId)}
                                 </span>
-                                {tradeAnnotation && <span className="text-xs text-gray-700">{tradeAnnotation}</span>}
+                                {tradeAnnotation && <span className="text-xs text-fg-subtle">{tradeAnnotation}</span>}
                               </div>
                             )
                           })}
@@ -2895,25 +2893,25 @@ export default function DraftBoardPage() {
 
               {/* Section 3: Draft Comparison Heatmap */}
               {teamCategories.rows.length > 0 && (
-                <div className="bg-gray-900 rounded-xl border border-gray-800">
-                  <div className="px-4 py-3 border-b border-gray-800 flex items-center justify-between">
+                <div className="bg-surface rounded-lg border border-line">
+                  <div className="px-4 py-3 border-b border-line flex items-center justify-between">
                     <div>
                       <h2 className="font-bold text-white text-sm">Draft Comparison</h2>
-                      <div className="text-xs text-gray-500 mt-0.5">
+                      <div className="text-xs text-fg-subtle mt-1">
                         {teamCategories.rows.length} teams &middot; {showProjected ? 'Projected' : 'Current'} stats
                       </div>
                     </div>
                     {projectedStandingsData.length > 0 && (
-                      <div className="flex rounded-lg border border-gray-700 overflow-hidden">
+                      <div className="flex rounded-md border border-line-strong overflow-hidden">
                         <button
                           onClick={() => setShowProjected(false)}
-                          className={`px-2 py-1 text-xs font-semibold transition-colors ${!showProjected ? 'bg-blue-600 text-white' : 'bg-gray-800 text-gray-400 hover:text-gray-200'}`}
+                          className={`px-2 py-1 text-xs font-semibold transition-colors ${!showProjected ? 'bg-accent-soft text-accent-fg' : 'bg-raised text-fg-muted hover:text-fg'}`}
                         >
                           Current
                         </button>
                         <button
                           onClick={() => setShowProjected(true)}
-                          className={`px-2 py-1 text-xs font-semibold transition-colors ${showProjected ? 'bg-blue-600 text-white' : 'bg-gray-800 text-gray-400 hover:text-gray-200'}`}
+                          className={`px-2 py-1 text-xs font-semibold transition-colors ${showProjected ? 'bg-accent-soft text-accent-fg' : 'bg-raised text-fg-muted hover:text-fg'}`}
                         >
                           Projected
                         </button>
@@ -2923,12 +2921,12 @@ export default function DraftBoardPage() {
                   <div className="overflow-x-auto">
                     <table className="w-full text-xs">
                       <thead>
-                        <tr className="border-b border-gray-800">
-                          <th className="px-2 py-1.5 text-left text-gray-500 font-semibold">Team</th>
+                        <tr className="border-b border-line">
+                          <th className="px-2 py-2 text-left text-fg-subtle font-semibold">Team</th>
                           {ALL_CATS.map((cat) => (
-                            <th key={cat.key} className="px-1 py-1.5 text-center text-gray-500 font-semibold">{cat.label}</th>
+                            <th key={cat.key} className="px-1 py-2 text-center text-fg-subtle font-semibold">{cat.label}</th>
                           ))}
-                          <th className="px-2 py-1.5 text-right text-gray-500 font-semibold" title="Expected weekly wins">E(W)</th>
+                          <th className="px-2 py-2 text-right text-fg-subtle font-semibold" title="Expected weekly wins">E(W)</th>
                         </tr>
                       </thead>
                       <tbody>
@@ -2944,12 +2942,12 @@ export default function DraftBoardPage() {
                                 return (
                                   <tr
                                     key={standing.teamId}
-                                    className={`border-b border-gray-800/50 ${isMyRow ? 'bg-blue-950/30' : ''}`}
+                                    className={`border-b border-line/50 ${isMyRow ? 'bg-blue-950/30' : ''}`}
                                   >
-                                    <td className={`px-2 py-1 font-semibold truncate max-w-[80px] ${isMyRow ? 'text-blue-400 border-l-2 border-l-blue-500' : 'text-gray-300'}`}>
+                                    <td className={`px-2 py-1 font-semibold truncate max-w-[80px] ${isMyRow ? 'text-accent-fg border-l-2 border-l-blue-500' : 'text-fg-muted'}`}>
                                       {standing.teamName.length > 12 ? getTeamAbbrev(standing.teamId) : standing.teamName}
                                       {isMyRow && standing.overallRank > 0 && (
-                                        <span className="ml-1 text-xs text-blue-300">#{standing.overallRank}</span>
+                                        <span className="ml-1 text-xs text-accent-fg">#{standing.overallRank}</span>
                                       )}
                                     </td>
                                     {ALL_CATS.map((cat) => {
@@ -2966,7 +2964,7 @@ export default function DraftBoardPage() {
                                         </td>
                                       )
                                     })}
-                                    <td className="px-2 py-1 text-right font-bold tabular-nums text-gray-200">
+                                    <td className="px-2 py-1 text-right font-bold tabular-nums text-fg">
                                       {standing.projectedWins.toFixed(1)}
                                     </td>
                                   </tr>
@@ -2980,9 +2978,9 @@ export default function DraftBoardPage() {
                             return (
                               <tr
                                 key={row.teamId}
-                                className={`border-b border-gray-800/50 ${isMyRow ? 'bg-blue-950/30' : ''}`}
+                                className={`border-b border-line/50 ${isMyRow ? 'bg-blue-950/30' : ''}`}
                               >
-                                <td className={`px-2 py-1 font-semibold truncate max-w-[80px] ${isMyRow ? 'text-blue-400 border-l-2 border-l-blue-500' : 'text-gray-300'}`}>
+                                <td className={`px-2 py-1 font-semibold truncate max-w-[80px] ${isMyRow ? 'text-accent-fg border-l-2 border-l-blue-500' : 'text-fg-muted'}`}>
                                   {row.teamName.length > 12 ? getTeamAbbrev(row.teamId) : row.teamName}
                                 </td>
                                 {ALL_CATS.map((cat) => {
@@ -2999,7 +2997,7 @@ export default function DraftBoardPage() {
                                     </td>
                                   )
                                 })}
-                                <td className="px-2 py-1 text-right font-bold tabular-nums text-gray-200">
+                                <td className="px-2 py-1 text-right font-bold tabular-nums text-fg">
                                   {row.expectedWins.toFixed(1)}
                                 </td>
                               </tr>
@@ -3014,39 +3012,39 @@ export default function DraftBoardPage() {
 
               {/* Opponent Needs */}
               {opponentNeeds.length > 0 && (
-                <div className="bg-gray-900 rounded-xl border border-gray-800">
-                  <div className="px-4 py-3 border-b border-gray-800">
+                <div className="bg-surface rounded-lg border border-line">
+                  <div className="px-4 py-3 border-b border-line">
                     <h2 className="font-bold text-white text-sm">Opponent Needs</h2>
-                    <div className="text-xs text-gray-500 mt-0.5">Teams picking soonest</div>
+                    <div className="text-xs text-fg-subtle mt-1">Teams picking soonest</div>
                   </div>
                   <div className="px-3 py-2 space-y-2">
                     {opponentNeeds.slice(0, 4).map((opp, i) => (
-                      <div key={opp.teamId} className="py-1.5 px-2 rounded-lg bg-gray-800/30">
-                        <div className="flex items-center gap-1.5 mb-1">
+                      <div key={opp.teamId} className="py-2 px-2 rounded-md bg-raised/30">
+                        <div className="flex items-center gap-2 mb-1">
                           {opp.nextPickIn <= 1 && (
-                            <span className="px-1 py-0.5 rounded text-xs font-bold bg-orange-900/60 text-orange-300 border border-orange-700/50 leading-none">
+                            <span className="px-1 py-1 rounded-sm text-xs font-bold bg-orange-900/60 text-orange-300 border border-orange-700/50 leading-none">
                               NEXT
                             </span>
                           )}
                           <span className="text-xs font-bold text-white">{opp.teamName}</span>
-                          <span className="text-xs text-gray-500 ml-auto">({opp.pickCount}/25 picks)</span>
+                          <span className="text-xs text-fg-subtle ml-auto">({opp.pickCount}/25 picks)</span>
                         </div>
                         {opp.openSlots.length > 0 && (
                           <div className="flex flex-wrap gap-1 mb-1">
-                            <span className="text-xs text-gray-500">Need:</span>
+                            <span className="text-xs text-fg-subtle">Need:</span>
                             {opp.openSlots.map(s => (
-                              <span key={s.slot} className="px-1 py-0.5 rounded text-xs font-bold bg-gray-700/60 text-gray-300">
+                              <span key={s.slot} className="px-1 py-1 rounded-sm text-xs font-bold bg-hover/60 text-fg-muted">
                                 {s.slot}{s.remaining > 1 ? ` x${s.remaining}` : ''}
                               </span>
                             ))}
                           </div>
                         )}
                         {opp.weakCats.length > 0 && (
-                          <div className="text-xs text-gray-500">
+                          <div className="text-xs text-fg-subtle">
                             Weak: {opp.weakCats.map(c => (
                               <span key={c.key} className="mr-2">
-                                <span className="text-gray-400">{c.label}</span>{' '}
-                                <span className={`font-bold ${c.value >= 0 ? 'text-emerald-400' : 'text-red-400'}`}>
+                                <span className="text-fg-muted">{c.label}</span>{' '}
+                                <span className={`font-bold ${c.value >= 0 ? 'text-positive' : 'text-negative'}`}>
                                   {c.value > 0 ? '+' : ''}{c.value.toFixed(1)}
                                 </span>
                               </span>
@@ -3078,8 +3076,8 @@ function DraftTh({ label, field, sortKey, sortAsc, onSort, align = 'left', class
   const active = sortKey === field
   return (
     <th
-      className={`px-2 lg:px-3 py-2.5 ${align === 'right' ? 'text-right' : 'text-left'} text-xs font-semibold uppercase tracking-wider cursor-pointer select-none transition-colors whitespace-nowrap ${
-        active ? 'text-blue-400' : 'text-gray-400 hover:text-gray-200'
+      className={`px-2 lg:px-3 py-3 ${align === 'right' ? 'text-right' : 'text-left'} text-xs font-semibold uppercase tracking-wider cursor-pointer select-none transition-colors whitespace-nowrap ${
+        active ? 'text-accent-fg' : 'text-fg-muted hover:text-fg'
       } ${className}`}
       onClick={() => onSort(field)}
       title={title}

@@ -34,7 +34,7 @@ const badgeColor: Record<string, string> = {
   green: 'bg-emerald-500/20 text-emerald-300',
   yellow: 'bg-amber-500/20 text-amber-300',
   red: 'bg-red-500/20 text-red-300',
-  gray: 'bg-gray-500/20 text-gray-400',
+  gray: 'bg-control/20 text-fg-muted',
 }
 
 const POSITIONS = ['All', 'C', '1B', '2B', '3B', 'SS', 'OF', 'DH', 'SP', 'RP']
@@ -109,7 +109,7 @@ export default function StealthTab({ selectedLeague, selectedTeam, credentialsOk
   }, [selectedLeague, selectedTeam, credentialsOk, scope, posFilter, playerType])
 
   if (!selectedLeague || !selectedTeam) {
-    return <div className="text-gray-400 text-sm">Select a league and team above.</div>
+    return <div className="text-fg-muted text-sm">Select a league and team above.</div>
   }
   if (credentialsOk === false) {
     return <div className="text-amber-400 text-sm">No ESPN credentials saved for this league.</div>
@@ -118,34 +118,34 @@ export default function StealthTab({ selectedLeague, selectedTeam, credentialsOk
   return (
     <div>
       <div className="flex flex-wrap gap-3 items-center mb-4">
-        <label className="text-sm text-gray-400">
+        <label className="text-sm text-fg-muted">
           Scope:
           <select
             value={scope}
             onChange={(e) => setScope(e.target.value as any)}
-            className="ml-2 min-h-10 sm:min-h-0 bg-gray-900 border border-gray-700 rounded px-2 py-1 text-base sm:text-sm"
+            className="ml-2 min-h-10 sm:min-h-0 bg-surface border border-line-strong rounded-sm px-2 py-1 text-base sm:text-sm"
           >
             <option value="FA">Free Agents</option>
             <option value="rostered">Rostered</option>
             <option value="all">All</option>
           </select>
         </label>
-        <label className="text-sm text-gray-400">
+        <label className="text-sm text-fg-muted">
           Position:
           <select
             value={posFilter}
             onChange={(e) => setPosFilter(e.target.value)}
-            className="ml-2 min-h-10 sm:min-h-0 bg-gray-900 border border-gray-700 rounded px-2 py-1 text-base sm:text-sm"
+            className="ml-2 min-h-10 sm:min-h-0 bg-surface border border-line-strong rounded-sm px-2 py-1 text-base sm:text-sm"
           >
             {POSITIONS.map((p) => <option key={p} value={p}>{p}</option>)}
           </select>
         </label>
-        <label className="text-sm text-gray-400">
+        <label className="text-sm text-fg-muted">
           Type:
           <select
             value={playerType}
             onChange={(e) => setPlayerType(e.target.value as any)}
-            className="ml-2 min-h-10 sm:min-h-0 bg-gray-900 border border-gray-700 rounded px-2 py-1 text-base sm:text-sm"
+            className="ml-2 min-h-10 sm:min-h-0 bg-surface border border-line-strong rounded-sm px-2 py-1 text-base sm:text-sm"
           >
             <option value="">All</option>
             <option value="hitter">Hitters</option>
@@ -154,13 +154,13 @@ export default function StealthTab({ selectedLeague, selectedTeam, credentialsOk
         </label>
       </div>
 
-      {loading && <div className="text-gray-400 text-sm">Loading...</div>}
-      {error && <div className="text-red-400 text-sm">{error}</div>}
+      {loading && <div className="text-fg-muted text-sm">Loading...</div>}
+      {error && <div className="text-negative text-sm">{error}</div>}
 
       {results && (
         <div className="overflow-x-auto overflow-y-clip">
           <table className="min-w-full text-sm">
-            <thead className="text-gray-400 border-b border-gray-800">
+            <thead className="text-fg-muted border-b border-line">
               <tr>
                 <SortableTh col="rank" label="#" sortCol={sortCol} sortDir={sortDir} onSort={onSort} className="hidden sm:table-cell p-2" />
                 <SortableTh col="player" label="Player" sortCol={sortCol} sortDir={sortDir} onSort={onSort} className="p-2" />
@@ -172,25 +172,25 @@ export default function StealthTab({ selectedLeague, selectedTeam, credentialsOk
             </thead>
             <tbody>
               {sortedRecs.map((r) => (
-                <tr key={r.rank} className="border-b border-gray-900 hover:bg-gray-900/50">
-                  <td className="hidden sm:table-cell p-2 text-gray-500">{r.rank}</td>
+                <tr key={r.rank} className="border-b border-line hover:bg-surface/50">
+                  <td className="hidden sm:table-cell p-2 text-fg-subtle">{r.rank}</td>
                   <td className="p-2">
                     <div className="font-medium">{r.player.name}</div>
-                    <div className="text-xs text-gray-500">
+                    <div className="text-xs text-fg-subtle">
                       {r.player.team} · {r.player.position} · {r.player.roster_status}
                     </div>
                   </td>
                   <td className="p-2 text-right text-emerald-300">
                     {r.skill_change_zscore.toFixed(2)}
                   </td>
-                  <td className="p-2 text-emerald-400 whitespace-nowrap">{r.headline_delta?.label}</td>
+                  <td className="p-2 text-positive whitespace-nowrap">{r.headline_delta?.label}</td>
                   <td className="p-2">
                     <div className="flex flex-wrap gap-1 min-w-[10rem]">
                       {Object.entries(r.metric_deltas).map(([k, m]) => {
                         const metricKey = k.replace('delta_', '')
                         return (
                           <InfoTip key={k} content={tipForDelta(metricKey, m.badge as DeltaColor)}>
-                            <span className={`whitespace-nowrap px-1.5 py-0.5 rounded text-xs ${badgeColor[m.badge]}`}>
+                            <span className={`whitespace-nowrap px-2 py-1 rounded-sm text-xs ${badgeColor[m.badge]}`}>
                               {metricKey}: {m.value > 0 ? '+' : ''}{m.value}
                             </span>
                           </InfoTip>
@@ -198,11 +198,11 @@ export default function StealthTab({ selectedLeague, selectedTeam, credentialsOk
                       })}
                     </div>
                   </td>
-                  <td className="hidden sm:table-cell p-2 text-xs text-gray-500">{r.baseline_source}</td>
+                  <td className="hidden sm:table-cell p-2 text-xs text-fg-subtle">{r.baseline_source}</td>
                 </tr>
               ))}
               {sortedRecs.length === 0 && (
-                <tr><td colSpan={6} className="p-4 text-center text-gray-500">No qualifying stealth breakouts.</td></tr>
+                <tr><td colSpan={6} className="p-4 text-center text-fg-subtle">No qualifying stealth breakouts.</td></tr>
               )}
             </tbody>
           </table>

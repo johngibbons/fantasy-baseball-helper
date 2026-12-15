@@ -54,11 +54,11 @@ describe('Dashboard', () => {
     )
 
     render(<Dashboard />)
-    expect(screen.getByText('Loading data...')).toBeInTheDocument()
+    expect(screen.getByText('Loading rankings…')).toBeInTheDocument()
 
     resolve(summary)
     await waitFor(() => {
-      expect(screen.queryByText('Loading data...')).not.toBeInTheDocument()
+      expect(screen.queryByText('Loading rankings…')).not.toBeInTheDocument()
     })
   })
 
@@ -68,9 +68,9 @@ describe('Dashboard', () => {
     render(<Dashboard />)
 
     await waitFor(() => {
-      expect(screen.getByText('1356')).toBeInTheDocument()
+      expect(screen.getByText('1,356')).toBeInTheDocument()
     })
-    expect(screen.getByText('Total Ranked')).toBeInTheDocument()
+    expect(screen.getByText('Ranked')).toBeInTheDocument()
     expect(screen.getByText('660')).toBeInTheDocument()
     expect(screen.getByText('696')).toBeInTheDocument()
   })
@@ -81,7 +81,7 @@ describe('Dashboard', () => {
     render(<Dashboard />)
 
     await waitFor(() => {
-      expect(screen.getByText('Backend not connected')).toBeInTheDocument()
+      expect(screen.getByText("The data service isn't running")).toBeInTheDocument()
     })
     // The page shows the commands to run, which is the actionable part.
     expect(screen.getByText(/uvicorn backend.api.main:app/)).toBeInTheDocument()
@@ -145,7 +145,7 @@ describe('Dashboard', () => {
     render(<Dashboard />)
 
     await waitFor(() => {
-      expect(screen.getByText('Backend not connected')).toBeInTheDocument()
+      expect(screen.getByText("The data service isn't running")).toBeInTheDocument()
     })
     expect(
       screen.queryByRole('button', { name: /refresh projections/i }),

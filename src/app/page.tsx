@@ -2,14 +2,10 @@
 
 import { useState, useEffect } from 'react'
 import Link from 'next/link'
+import { ArrowLeftRight, ArrowRight, ChevronRight, ClipboardList, Lock, RefreshCw, UserPlus } from 'lucide-react'
+import { EmptyState, ErrorState, LoadingState, PageHeader, fmtInt } from '@/components/ui'
 import { getStatsSummary, StatsSummary } from '@/lib/valuations-api'
 import { CURRENT_SEASON, PREVIOUS_SEASON } from '@/lib/season'
-
-const posColor: Record<string, string> = {
-  C: 'bg-blue-500', '1B': 'bg-amber-500', '2B': 'bg-orange-500', '3B': 'bg-purple-500',
-  SS: 'bg-red-500', OF: 'bg-emerald-500', LF: 'bg-emerald-500', CF: 'bg-emerald-500',
-  RF: 'bg-emerald-500', DH: 'bg-gray-500', SP: 'bg-sky-500', RP: 'bg-pink-500', P: 'bg-sky-500',
-}
 
 export default function Dashboard() {
   const [summary, setSummary] = useState<StatsSummary | null>(null)
@@ -49,125 +45,122 @@ export default function Dashboard() {
   }
 
   return (
-    <main className="min-h-screen bg-gray-950">
-      <div className="max-w-7xl mx-auto px-6 py-6">
-        <div className="flex items-start justify-between mb-6">
-          <div>
-            <h1 className="text-2xl font-bold text-white">Dashboard</h1>
-            <p className="text-gray-500 text-sm mt-0.5">
-              H2H Categories &middot; R, TB, RBI, SB, OBP | K, QS, ERA, WHIP, SVHD
-            </p>
-          </div>
-          {summary && (
-            <div className="flex items-center gap-3">
-              {refreshMsg && (
-                <span className={`text-xs ${refreshMsg.startsWith('Failed') ? 'text-red-400' : 'text-emerald-400'}`}>
-                  {refreshMsg}
-                </span>
-              )}
-              <button
-                onClick={handleRefreshProjections}
-                disabled={refreshing}
-                className="px-3 py-1.5 bg-gray-800 hover:bg-gray-700 disabled:opacity-50 text-gray-300 text-xs font-medium rounded-md border border-gray-700 transition-colors"
-              >
-                {refreshing ? 'Fetching...' : 'Refresh Projections'}
-              </button>
-            </div>
-          )}
-        </div>
-
-        {loading ? (
-          <div className="text-center py-20 text-gray-500">
-            <div className="inline-block w-6 h-6 border-2 border-gray-600 border-t-blue-500 rounded-full animate-spin mb-3" />
-            <div>Loading data...</div>
-          </div>
-        ) : error ? (
-          <div className="bg-gray-900 border border-gray-800 rounded-xl p-6">
-            <h2 className="text-lg font-bold text-amber-400 mb-2">Backend not connected</h2>
-            <p className="text-gray-400 mb-4 text-sm">Start the FastAPI backend to see valuations data.</p>
-            <div className="bg-gray-950 rounded-lg p-4 font-mono text-sm text-emerald-400 border border-gray-800 space-y-1">
-              <div><span className="text-gray-500">$</span> python3.10 -m backend.data.sync --season {CURRENT_SEASON} --stats-seasons {PREVIOUS_SEASON} {PREVIOUS_SEASON - 1}</div>
-              <div><span className="text-gray-500">$</span> uvicorn backend.api.main:app --reload</div>
-            </div>
-          </div>
-        ) : summary ? (
+    <main className="page max-w-6xl">
+      <PageHeader
+        title="Dashboard"
+        description={`${CURRENT_SEASON} projections for a head-to-head categories league.`}
+        actions={summary && (
           <>
-            {/* Stats cards */}
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
-              <div className="bg-gray-900 rounded-xl border border-gray-800 p-5">
-                <div className="text-xs font-bold text-gray-500 uppercase tracking-wider">Total Ranked</div>
-                <div className="text-3xl font-black text-white mt-1 tabular-nums">{summary.total_players}</div>
-              </div>
-              <div className="bg-gray-900 rounded-xl border border-gray-800 p-5">
-                <div className="text-xs font-bold text-gray-500 uppercase tracking-wider">Hitters</div>
-                <div className="text-3xl font-black text-blue-400 mt-1 tabular-nums">{summary.total_hitters}</div>
-              </div>
-              <div className="bg-gray-900 rounded-xl border border-gray-800 p-5">
-                <div className="text-xs font-bold text-gray-500 uppercase tracking-wider">Pitchers</div>
-                <div className="text-3xl font-black text-emerald-400 mt-1 tabular-nums">{summary.total_pitchers}</div>
-              </div>
-            </div>
-
-            {/* Top 5 */}
-            {summary.top_5.length > 0 && (
-              <div className="bg-gray-900 rounded-xl border border-gray-800 mb-6 overflow-hidden">
-                <div className="px-5 py-3 border-b border-gray-800">
-                  <h2 className="text-sm font-bold text-gray-300 uppercase tracking-wider">Top 5 Overall</h2>
-                </div>
-                <div>
-                  {summary.top_5.map((player, idx) => (
-                    <Link
-                      key={player.mlb_id}
-                      href={`/player/${player.mlb_id}`}
-                      className={`flex items-center justify-between px-5 py-3.5 hover:bg-gray-800/60 transition-colors border-b border-gray-800/50 ${idx % 2 === 0 ? '' : 'bg-gray-800/20'}`}
-                    >
-                      <div className="flex items-center gap-4">
-                        <span className="text-2xl font-black text-gray-600 w-8 tabular-nums text-right">
-                          {player.overall_rank}
-                        </span>
-                        <div>
-                          <div className="font-semibold text-white">{player.full_name}</div>
-                          <div className="text-xs text-gray-500 flex items-center gap-1.5 mt-0.5">
-                            <span className={`inline-flex items-center justify-center w-7 h-4 rounded text-xs font-bold text-white ${posColor[player.primary_position] || 'bg-gray-600'}`}>{player.primary_position}</span>
-                            {player.team}
-                          </div>
-                        </div>
-                      </div>
-                      <div className="text-right">
-                        <div className="text-lg font-black text-emerald-400 tabular-nums">
-                          +{player.total_zscore.toFixed(1)}
-                        </div>
-                        <div className="text-xs text-gray-500 font-semibold uppercase tracking-wider">z-score</div>
-                      </div>
-                    </Link>
-                  ))}
-                </div>
-              </div>
+            {refreshMsg && (
+              <span role="status" className={`text-sm ${refreshMsg.startsWith('Failed') ? 'text-negative' : 'text-positive'}`}>
+                {refreshMsg}
+              </span>
             )}
-
-            {/* Quick links */}
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-              {[
-                { href: '/rankings', title: 'Rankings', desc: 'Full sortable player rankings with z-score breakdowns', color: 'border-blue-800 hover:border-blue-600' },
-                { href: '/draft', title: 'Draft Board', desc: 'Live draft tracker with team builder', color: 'border-emerald-800 hover:border-emerald-600' },
-                { href: '/players', title: 'Player Search', desc: 'Search MLB players and view detailed stats', color: 'border-purple-800 hover:border-purple-600' },
-                { href: '/leagues', title: 'Leagues', desc: 'Connect ESPN/Yahoo leagues and manage rosters', color: 'border-amber-800 hover:border-amber-600' },
-              ].map(link => (
-                <Link
-                  key={link.href}
-                  href={link.href}
-                  className={`bg-gray-900 rounded-xl border ${link.color} p-5 transition-all hover:bg-gray-800/50`}
-                >
-                  <h3 className="font-bold text-white mb-1">{link.title}</h3>
-                  <p className="text-xs text-gray-500 leading-relaxed">{link.desc}</p>
-                </Link>
-              ))}
-            </div>
+            <button onClick={handleRefreshProjections} disabled={refreshing} className="btn btn-secondary">
+              <RefreshCw className={`size-4 ${refreshing ? 'animate-spin' : ''}`} aria-hidden />
+              {refreshing ? 'Fetching…' : 'Refresh projections'}
+            </button>
           </>
-        ) : (
-          <div className="text-center py-20 text-gray-600">No data available</div>
         )}
-      </div>
+      />
+
+      {loading ? (
+        <LoadingState label="Loading rankings…" />
+      ) : error ? (
+        <div className="card">
+          <ErrorState title="The data service isn't running">
+            <p>Start the backend to load player values:</p>
+            <pre className="mt-4 overflow-x-auto rounded-md border border-line bg-canvas p-4 text-left font-mono text-sm text-fg-muted">
+{`python3.10 -m backend.data.sync --season ${CURRENT_SEASON} --stats-seasons ${PREVIOUS_SEASON} ${PREVIOUS_SEASON - 1}
+uvicorn backend.api.main:app --reload`}
+            </pre>
+          </ErrorState>
+        </div>
+      ) : summary ? (
+        <div className="grid grid-cols-1 gap-8 lg:grid-cols-3">
+          {/* Focal point: who's worth the most */}
+          <section className="lg:col-span-2" aria-labelledby="top-players">
+            <div className="mb-3 flex items-baseline justify-between gap-4">
+              <h2 id="top-players" className="section-title">Most valuable players</h2>
+              <Link href="/rankings" className="inline-flex items-center gap-1 text-sm font-medium text-accent-fg hover:underline">
+                All rankings <ArrowRight className="size-4" aria-hidden />
+              </Link>
+            </div>
+            {summary.top_5.length > 0 ? (
+              <ol className="card divide-y divide-line overflow-hidden">
+                {summary.top_5.map((player) => (
+                  <li key={player.mlb_id}>
+                    <Link
+                      href={`/player/${player.mlb_id}`}
+                      className="flex items-center gap-4 px-4 py-4 hover:bg-raised sm:px-6"
+                    >
+                      <span className="w-6 shrink-0 text-right text-sm font-medium text-fg-subtle tabular">
+                        {player.overall_rank}
+                      </span>
+                      <span className="min-w-0 flex-1">
+                        <span className="block truncate text-base font-semibold text-fg">{player.full_name}</span>
+                        <span className="text-sm text-fg-subtle">{player.primary_position} · {player.team}</span>
+                      </span>
+                      <span className="text-right">
+                        <span className="block text-lg font-semibold text-fg tabular">+{player.total_zscore.toFixed(1)}</span>
+                        <span className="text-xs text-fg-subtle">value (z)</span>
+                      </span>
+                    </Link>
+                  </li>
+                ))}
+              </ol>
+            ) : (
+              <div className="card"><EmptyState title="No rankings yet">Refresh projections to compute player values.</EmptyState></div>
+            )}
+          </section>
+
+          <aside className="flex flex-col gap-8">
+            <section aria-labelledby="pool">
+              <h2 id="pool" className="section-title mb-3">Player pool</h2>
+              <dl className="card grid grid-cols-3 divide-x divide-line">
+                {[
+                  ['Ranked', summary.total_players],
+                  ['Hitters', summary.total_hitters],
+                  ['Pitchers', summary.total_pitchers],
+                ].map(([label, n]) => (
+                  <div key={label as string} className="p-4">
+                    <dt className="stat-label">{label}</dt>
+                    <dd className="mt-1 text-lg font-semibold text-fg tabular">{fmtInt(n as number)}</dd>
+                  </div>
+                ))}
+              </dl>
+              <p className="mt-3 text-sm text-fg-subtle">
+                Hitting: R, TB, RBI, SB, OBP. Pitching: K, QS, ERA, WHIP, SVHD.
+              </p>
+            </section>
+
+            <section aria-labelledby="tools">
+              <h2 id="tools" className="section-title mb-3">Tools</h2>
+              <ul className="card divide-y divide-line overflow-hidden">
+                {[
+                  { href: '/draft', title: 'Draft board', desc: 'Track picks and get recommendations', Icon: ClipboardList },
+                  { href: '/keepers', title: 'Keepers', desc: 'Costs and keeper picks for every team', Icon: Lock },
+                  { href: '/waivers', title: 'Waiver wire', desc: 'Pickups ranked by wins added', Icon: UserPlus },
+                  { href: '/trades', title: 'Trades', desc: 'Trades that help both sides', Icon: ArrowLeftRight },
+                ].map(({ href, title, desc, Icon }) => (
+                  <li key={href}>
+                    <Link href={href} className="flex items-center gap-3 px-4 py-3 hover:bg-raised">
+                      <Icon className="size-5 shrink-0 text-fg-subtle" aria-hidden />
+                      <span className="min-w-0 flex-1">
+                        <span className="block text-sm font-semibold text-fg">{title}</span>
+                        <span className="block text-sm text-fg-subtle">{desc}</span>
+                      </span>
+                      <ChevronRight className="size-4 shrink-0 text-fg-subtle" aria-hidden />
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          </aside>
+        </div>
+      ) : (
+        <div className="card"><EmptyState title="No data available" /></div>
+      )}
     </main>
   )
 }

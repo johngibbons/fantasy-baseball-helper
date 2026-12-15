@@ -40,8 +40,8 @@ export const ALL_CATS: CatDef[] = [...HITTING_CATS, ...PITCHING_CATS]
 export const posColor: Record<string, string> = {
   C: 'bg-blue-500', '1B': 'bg-amber-500', '2B': 'bg-orange-500', '3B': 'bg-purple-500',
   SS: 'bg-red-500', OF: 'bg-emerald-500', LF: 'bg-emerald-500', CF: 'bg-emerald-500',
-  RF: 'bg-emerald-500', DH: 'bg-gray-500', SP: 'bg-sky-500', RP: 'bg-pink-500', P: 'bg-teal-500',
-  TWP: 'bg-violet-500', UTIL: 'bg-gray-500',
+  RF: 'bg-emerald-500', DH: 'bg-control', SP: 'bg-sky-500', RP: 'bg-pink-500', P: 'bg-teal-500',
+  TWP: 'bg-violet-500', UTIL: 'bg-control',
 }
 
 // ── Heatmap color helper ──

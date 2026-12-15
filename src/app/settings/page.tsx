@@ -118,20 +118,20 @@ export default function SettingsPage() {
   }
 
   return (
-    <main className="min-h-screen bg-[#0d1117] text-gray-300">
+    <main className="min-h-screen bg-canvas text-fg-muted">
       <div className="max-w-2xl mx-auto px-4 sm:px-6 py-8">
-        <h1 className="text-xl font-bold text-white mb-1">Settings</h1>
-        <p className="text-sm text-gray-500 mb-6">Configure ESPN credentials for your leagues.</p>
+        <h1 className="page-title mb-1">Settings</h1>
+        <p className="text-sm text-fg-subtle mb-6">Configure ESPN credentials for your leagues.</p>
 
-        <div className="bg-[#161b22] border border-white/[0.06] rounded-lg p-6 space-y-5">
+        <div className="bg-surface border border-line rounded-md p-6 space-y-6">
 
           {/* League selector */}
           <div>
-            <label className="block text-xs text-gray-500 mb-1.5">League</label>
+            <label className="block text-xs text-fg-subtle mb-2">League</label>
             <select
               value={selectedLeague}
               onChange={(e) => { setSelectedLeague(e.target.value); setEspnS2(''); setSwid('') }}
-              className="w-full bg-[#0d1117] border border-white/10 rounded px-3 py-2 text-sm text-gray-300"
+              className="w-full bg-canvas border border-line-strong rounded-sm px-3 py-2 text-sm text-fg-muted"
             >
               <option value="">
                 {leaguesLoading ? 'Loading leagues...' : 'Select a league...'}
@@ -146,10 +146,10 @@ export default function SettingsPage() {
 
           {/* Credential status badge */}
           {selectedLeague && !teamsLoading && credentialStatus !== null && (
-            <div className={`text-xs px-3 py-2 rounded border ${
+            <div className={`text-xs px-3 py-2 rounded-sm border ${
               credentialStatus.has_credentials
-                ? 'text-emerald-400 bg-emerald-500/10 border-emerald-500/20'
-                : 'text-yellow-400 bg-yellow-500/10 border-yellow-500/20'
+                ? 'text-positive bg-emerald-500/10 border-emerald-500/20'
+                : 'text-warning bg-yellow-500/10 border-yellow-500/20'
             }`}>
               {credentialStatus.has_credentials
                 ? 'Credentials configured for this league.'
@@ -159,38 +159,38 @@ export default function SettingsPage() {
 
           {/* ESPN S2 Token */}
           <div>
-            <label className="block text-xs text-gray-500 mb-1.5">ESPN S2 Token</label>
+            <label className="block text-xs text-fg-subtle mb-2">ESPN S2 Token</label>
             <input
               type="text"
               value={espnS2}
               onChange={(e) => setEspnS2(e.target.value)}
               placeholder={credentialStatus?.has_credentials ? 'Enter new value to update...' : 'Paste espn_s2 cookie value...'}
-              className="w-full bg-[#0d1117] border border-white/10 rounded px-3 py-2 text-sm text-gray-300 font-mono placeholder:font-sans placeholder:text-gray-600"
+              className="w-full bg-canvas border border-line-strong rounded-sm px-3 py-2 text-sm text-fg-muted font-mono placeholder:font-sans placeholder:text-fg-subtle"
             />
           </div>
 
           {/* SWID */}
           <div>
-            <label className="block text-xs text-gray-500 mb-1.5">SWID</label>
+            <label className="block text-xs text-fg-subtle mb-2">SWID</label>
             <input
               type="text"
               value={swid}
               onChange={(e) => setSwid(e.target.value)}
               placeholder={credentialStatus?.has_credentials ? 'Enter new value to update...' : 'Paste SWID cookie value (e.g. {GUID})...'}
-              className="w-full bg-[#0d1117] border border-white/10 rounded px-3 py-2 text-sm text-gray-300 font-mono placeholder:font-sans placeholder:text-gray-600"
+              className="w-full bg-canvas border border-line-strong rounded-sm px-3 py-2 text-sm text-fg-muted font-mono placeholder:font-sans placeholder:text-fg-subtle"
             />
           </div>
 
           {/* Default Team */}
           <div>
-            <label className="block text-xs text-gray-500 mb-1.5">
-              Default Team <span className="text-gray-600">(optional)</span>
+            <label className="block text-xs text-fg-subtle mb-2">
+              Default Team <span className="text-fg-subtle">(optional)</span>
             </label>
             <select
               value={defaultTeamId}
               onChange={(e) => setDefaultTeamId(e.target.value)}
               disabled={!selectedLeague || teamsLoading}
-              className="w-full bg-[#0d1117] border border-white/10 rounded px-3 py-2 text-sm text-gray-300 disabled:opacity-40 disabled:cursor-not-allowed"
+              className="w-full bg-canvas border border-line-strong rounded-sm px-3 py-2 text-sm text-fg-muted disabled:opacity-40 disabled:cursor-not-allowed"
             >
               <option value="">
                 {teamsLoading ? 'Loading teams...' : 'No default team'}
@@ -204,11 +204,11 @@ export default function SettingsPage() {
           </div>
 
           {/* Help text */}
-          <div className="bg-[#0d1117] border border-white/[0.06] rounded px-4 py-3 text-xs text-gray-500 leading-relaxed">
-            <span className="text-gray-400 font-medium">How to find your ESPN credentials: </span>
+          <div className="bg-canvas border border-line rounded-sm px-4 py-3 text-xs text-fg-subtle leading-relaxed">
+            <span className="text-fg-muted font-medium">How to find your ESPN credentials: </span>
             Log into ESPN Fantasy, open browser DevTools (F12), go to Application &gt; Cookies, find the{' '}
-            <code className="text-gray-300 bg-white/5 px-1 py-0.5 rounded">espn_s2</code> and{' '}
-            <code className="text-gray-300 bg-white/5 px-1 py-0.5 rounded">SWID</code> values and paste them above.
+            <code className="text-fg-muted bg-raised px-1 py-1 rounded-sm">espn_s2</code> and{' '}
+            <code className="text-fg-muted bg-raised px-1 py-1 rounded-sm">SWID</code> values and paste them above.
           </div>
 
           {/* Save button and status */}
@@ -216,12 +216,12 @@ export default function SettingsPage() {
             <button
               onClick={handleSave}
               disabled={saving || !selectedLeague}
-              className="bg-blue-600 hover:bg-blue-500 text-white px-4 py-2 rounded text-sm font-medium disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+              className="btn btn-primary"
             >
               {saving ? 'Saving...' : 'Save'}
             </button>
             {statusMsg && (
-              <span className={`text-sm ${statusMsg.type === 'success' ? 'text-emerald-400' : 'text-red-400'}`}>
+              <span className={`text-sm ${statusMsg.type === 'success' ? 'text-positive' : 'text-negative'}`}>
                 {statusMsg.text}
               </span>
             )}

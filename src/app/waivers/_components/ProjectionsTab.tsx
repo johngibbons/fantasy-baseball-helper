@@ -5,6 +5,7 @@ import Link from 'next/link'
 import FormBadge from '@/components/FormBadge'
 import InfoTip from '@/components/InfoTip'
 import { SCORE_COMPONENT_COPY } from '@/lib/waiver-symbol-copy'
+import { AlertTriangle } from 'lucide-react'
 import { SortableTh, compareValues, type SortDir } from './_sortable'
 import { CURRENT_SEASON } from '@/lib/season'
 
@@ -69,16 +70,16 @@ const POSITIONS = ['All', 'C', '1B', '2B', '3B', 'SS', 'OF', 'DH', 'SP', 'RP']
 const posColors: Record<string, string> = {
   C: 'text-blue-400', '1B': 'text-amber-400', '2B': 'text-orange-400', '3B': 'text-purple-400',
   SS: 'text-red-400', OF: 'text-emerald-400', LF: 'text-emerald-400', CF: 'text-teal-400',
-  RF: 'text-emerald-400', DH: 'text-gray-400', SP: 'text-sky-400', RP: 'text-pink-400',
+  RF: 'text-emerald-400', DH: 'text-fg-muted', SP: 'text-sky-400', RP: 'text-pink-400',
   P: 'text-teal-400',
 }
 
 const slotOrder = ['C', '1B', '2B', '3B', 'SS', 'OF', 'UTIL', 'SP', 'RP', 'P', 'BE', 'IL']
 const slotColors: Record<string, string> = {
   C: 'text-blue-500', '1B': 'text-amber-500', '2B': 'text-orange-500', '3B': 'text-purple-500',
-  SS: 'text-red-500', OF: 'text-emerald-500', UTIL: 'text-gray-400',
+  SS: 'text-red-500', OF: 'text-emerald-500', UTIL: 'text-fg-muted',
   SP: 'text-sky-500', RP: 'text-pink-500', P: 'text-teal-500',
-  BE: 'text-gray-600', IL: 'text-red-600',
+  BE: 'text-fg-subtle', IL: 'text-negative',
 }
 
 /** First listed position, used for color lookup when eligibility is "2B/SS"-style. */
@@ -95,9 +96,9 @@ function isEligibleAt(p: string, pos: string): boolean {
 
 function impactColor(v: number): string {
   if (v > 0.05) return 'text-emerald-300 bg-emerald-500/20'
-  if (v > 0.01) return 'text-emerald-400'
-  if (v > -0.01) return 'text-gray-500'
-  if (v > -0.05) return 'text-red-400'
+  if (v > 0.01) return 'text-positive'
+  if (v > -0.01) return 'text-fg-subtle'
+  if (v > -0.05) return 'text-negative'
   return 'text-red-300 bg-red-500/20'
 }
 
@@ -301,29 +302,29 @@ export default function ProjectionsTab({ selectedLeague, selectedTeam, credentia
   return (
     <div>
       {/* Action bar */}
-      <div className="bg-[#161b22] border border-white/[0.06] rounded-lg p-4 mb-4">
+      <div className="bg-surface border border-line rounded-md p-4 mb-4">
         <div className="flex flex-wrap items-center gap-3">
           <button
             onClick={handleFetchRecommendations}
             disabled={loading || !hasAllSettings || credentialsOk !== true}
-            className="px-4 py-1.5 bg-blue-600 text-white text-sm font-medium rounded hover:bg-blue-500 disabled:opacity-40 disabled:cursor-not-allowed"
+            className="btn btn-primary"
           >
             {loading ? 'Analyzing...' : 'Get Recommendations'}
           </button>
           <button
             onClick={handleRefreshProjections}
             disabled={refreshing}
-            className="px-4 py-1.5 bg-[#0d1117] border border-white/10 text-gray-300 text-sm font-medium rounded hover:border-white/20 hover:text-white disabled:opacity-40 disabled:cursor-not-allowed"
+            className="btn btn-secondary"
           >
             {refreshing ? 'Refreshing...' : 'Refresh RoS Projections'}
           </button>
-          {loading && <span className="text-xs text-gray-500">Fetching rosters & computing expected wins...</span>}
+          {loading && <span className="text-xs text-fg-subtle">Fetching rosters & computing expected wins...</span>}
           {refreshStatus && (
-            <span className={`text-xs ${refreshStatus.startsWith('Failed') ? 'text-red-400' : 'text-emerald-400'}`}>{refreshStatus}</span>
+            <span className={`text-xs ${refreshStatus.startsWith('Failed') ? 'text-negative' : 'text-positive'}`}>{refreshStatus}</span>
           )}
         </div>
         {selectedLeague && credentialsOk === false && (
-          <div className="text-sm text-yellow-400 mt-3">
+          <div className="text-sm text-warning mt-3">
             ESPN credentials not configured.{' '}
             <Link href="/settings" className="underline hover:text-yellow-300">Set them up in Settings</Link>
             {' '}to use waiver recommendations.
@@ -332,7 +333,7 @@ export default function ProjectionsTab({ selectedLeague, selectedTeam, credentia
       </div>
 
       {error && (
-        <div className="bg-red-900/30 border border-red-500/30 rounded-lg p-3 mb-4 text-sm text-red-400">
+        <div className="bg-red-900/30 border border-red-500/30 rounded-md p-3 mb-4 text-sm text-negative">
           {error}
         </div>
       )}
@@ -342,19 +343,19 @@ export default function ProjectionsTab({ selectedLeague, selectedTeam, credentia
         <>
           {/* Summary cards */}
           <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-4">
-            <div className="bg-[#161b22] border border-white/[0.06] rounded-lg p-3">
-              <div className="text-xs text-gray-500">Baseline Expected Wins</div>
+            <div className="bg-surface border border-line rounded-md p-3">
+              <div className="text-xs text-fg-subtle">Baseline Expected Wins</div>
               <div className="text-lg font-bold text-white">
                 {results.baseline_expected_wins.toFixed(2)}
-                <span className="text-xs text-gray-500 font-normal"> / 10</span>
+                <span className="text-xs text-fg-subtle font-normal"> / 10</span>
               </div>
             </div>
-            <div className="bg-[#161b22] border border-white/[0.06] rounded-lg p-3">
-              <div className="text-xs text-gray-500">FAAB Remaining</div>
+            <div className="bg-surface border border-line rounded-md p-3">
+              <div className="text-xs text-fg-subtle">FAAB Remaining</div>
               <div className="text-lg font-bold text-white">${results.remaining_faab}</div>
             </div>
-            <div className="bg-[#161b22] border border-white/[0.06] rounded-lg p-3">
-              <div className="text-xs text-gray-500">
+            <div className="bg-surface border border-line rounded-md p-3">
+              <div className="text-xs text-fg-subtle">
                 {playerPool === 'all' ? 'Players Analyzed' : 'Free Agents Analyzed'}
               </div>
               <div className="text-lg font-bold text-white">
@@ -363,30 +364,30 @@ export default function ProjectionsTab({ selectedLeague, selectedTeam, credentia
                   : results.free_agent_count}
               </div>
               {playerPool === 'all' && (results.rostered_candidate_count ?? 0) > 0 && (
-                <div className="text-xs text-gray-500 mt-0.5">
+                <div className="text-xs text-fg-subtle mt-1">
                   {results.free_agent_count} FA + {results.rostered_candidate_count} rostered
                 </div>
               )}
             </div>
-            <div className="bg-[#161b22] border border-white/[0.06] rounded-lg p-3">
-              <div className="text-xs text-gray-500">Positive Pickups</div>
-              <div className="text-lg font-bold text-emerald-400">
+            <div className="bg-surface border border-line rounded-md p-3">
+              <div className="text-xs text-fg-subtle">Positive Pickups</div>
+              <div className="text-lg font-bold text-positive">
                 {results.recommendations.filter((r) => r.delta_expected_wins > 0).length}
               </div>
             </div>
           </div>
 
           {/* Category baseline */}
-          <div className="bg-[#161b22] border border-white/[0.06] rounded-lg p-3 mb-4">
-            <div className="text-xs text-gray-500 mb-2">Category Win Probabilities (Baseline)</div>
+          <div className="bg-surface border border-line rounded-md p-3 mb-4">
+            <div className="text-xs text-fg-subtle mb-2">Category Win Probabilities (Baseline)</div>
             <div className="flex gap-2 flex-wrap">
               {CATS.map((cat) => {
                 const prob = results.baseline_category_probs[cat] ?? 0
                 const pct = (prob * 100).toFixed(0)
-                const color = prob >= 0.65 ? 'text-emerald-400' : prob >= 0.45 ? 'text-yellow-400' : 'text-red-400'
+                const color = prob >= 0.65 ? 'text-positive' : prob >= 0.45 ? 'text-warning' : 'text-negative'
                 return (
                   <div key={cat} className="text-center min-w-[3rem]">
-                    <div className="text-xs text-gray-500">{cat}</div>
+                    <div className="text-xs text-fg-subtle">{cat}</div>
                     <div className={`text-sm font-mono font-bold ${color}`}>{pct}%</div>
                   </div>
                 )
@@ -395,11 +396,11 @@ export default function ProjectionsTab({ selectedLeague, selectedTeam, credentia
           </div>
 
           {/* My Roster */}
-          <div className="bg-[#161b22] border border-white/[0.06] rounded-lg p-3 mb-4">
+          <div className="bg-surface border border-line rounded-md p-3 mb-4">
             <div className="flex items-center justify-between mb-2">
-              <div className="text-xs text-gray-500">My Roster</div>
+              <div className="text-xs text-fg-subtle">My Roster</div>
               {results.open_roster_slots > 0 && (
-                <div className="text-xs text-emerald-400 font-medium">
+                <div className="text-xs text-positive font-medium">
                   {results.open_roster_slots} open slot{results.open_roster_slots > 1 ? 's' : ''} (IL)
                 </div>
               )}
@@ -414,46 +415,46 @@ export default function ProjectionsTab({ selectedLeague, selectedTeam, credentia
                   )
                   const rv = p.mlb_id != null ? rosterValue[p.mlb_id] : undefined
                   const zColor = rv === undefined
-                    ? 'text-gray-600'
-                    : rv.z > 0.5 ? 'text-emerald-400'
-                    : rv.z < -0.5 ? 'text-red-400'
-                    : 'text-gray-500'
+                    ? 'text-fg-subtle'
+                    : rv.z > 0.5 ? 'text-positive'
+                    : rv.z < -0.5 ? 'text-negative'
+                    : 'text-fg-subtle'
                   return (
-                    <div key={`${slot}-${i}`} className="flex items-center gap-1.5 px-1 py-0.5">
-                      <span className={`shrink-0 text-xs font-mono ${posColors[primaryPos(p.position)] || 'text-gray-500'}`}>
+                    <div key={`${slot}-${i}`} className="flex items-center gap-2 px-1 py-1">
+                      <span className={`shrink-0 text-xs font-mono ${posColors[primaryPos(p.position)] || 'text-fg-subtle'}`}>
                         {p.position}
                       </span>
-                      <div className="flex-1 min-w-0 flex items-center gap-1.5">
+                      <div className="flex-1 min-w-0 flex items-center gap-2">
                         {p.mlb_id ? (
                           <Link
                             href={`/player/${p.mlb_id}`}
                             className={`truncate hover:underline ${
                               slot === 'IL'
-                                ? 'text-gray-600 line-through'
+                                ? 'text-fg-subtle line-through'
                                 : isStreamSlot
-                                  ? 'text-gray-500 hover:text-white'
-                                  : 'text-gray-300 hover:text-white'
+                                  ? 'text-fg-subtle hover:text-white'
+                                  : 'text-fg-muted hover:text-white'
                             }`}
                           >
                             {p.name}
                           </Link>
                         ) : (
-                          <span className={`truncate ${slot === 'IL' ? 'text-gray-600 line-through' : 'text-gray-300'}`}>{p.name}</span>
+                          <span className={`truncate ${slot === 'IL' ? 'text-fg-subtle line-through' : 'text-fg-muted'}`}>{p.name}</span>
                         )}
                         {isStreamSlot && (
-                          <span className="text-xs font-bold text-orange-400 bg-orange-500/10 px-1 rounded shrink-0">STREAM</span>
+                          <span className="text-xs font-bold text-orange-400 bg-orange-500/10 px-1 rounded-sm shrink-0">STREAM</span>
                         )}
                       </div>
-                      <div className="flex items-center gap-0.5 w-14 shrink-0 justify-end">
+                      <div className="flex items-center gap-1 w-14 shrink-0 justify-end">
                         <span className="w-4 flex justify-center shrink-0">
                           {rv ? <FormBadge level={rv.form} /> : null}
                         </span>
-                        <span className={`text-xs font-mono tabular-nums w-9 text-right ${rv ? zColor : 'text-gray-700'}`}>
+                        <span className={`text-xs font-mono tabular-nums w-9 text-right ${rv ? zColor : 'text-fg-subtle'}`}>
                           {rv ? (rv.z > 0 ? `+${rv.z.toFixed(2)}` : rv.z.toFixed(2)) : '—'}
                         </span>
                       </div>
                       {slot === 'IL' && (
-                        <span className="text-xs font-bold text-red-400 bg-red-500/10 px-1 rounded shrink-0">IL</span>
+                        <span className="text-xs font-bold text-negative bg-red-500/10 px-1 rounded-sm shrink-0">IL</span>
                       )}
                     </div>
                   )
@@ -464,9 +465,9 @@ export default function ProjectionsTab({ selectedLeague, selectedTeam, credentia
 
           {/* Recommendation filters */}
           <div className="flex flex-wrap items-center gap-x-4 gap-y-1 mb-2 text-sm sm:text-xs">
-            <div className="flex items-center gap-1.5">
-              <span className="text-gray-500">Pool:</span>
-              <div className="inline-flex rounded border border-white/10 overflow-hidden">
+            <div className="flex items-center gap-2">
+              <span className="text-fg-subtle">Pool:</span>
+              <div className="inline-flex rounded-sm border border-line-strong overflow-hidden">
                 {([
                   { key: 'available', label: 'Available only' },
                   { key: 'all', label: 'All players' },
@@ -475,10 +476,10 @@ export default function ProjectionsTab({ selectedLeague, selectedTeam, credentia
                     key={key}
                     onClick={() => setPlayerPool(key)}
                     disabled={loading}
-                    className={`min-h-10 sm:min-h-0 px-3 sm:px-2 py-0.5 font-medium transition-colors disabled:opacity-50 ${
+                    className={`min-h-10 sm:min-h-0 px-3 sm:px-2 py-1 font-medium transition-colors disabled:opacity-50 ${
                       playerPool === key
-                        ? 'bg-blue-600 text-white'
-                        : 'bg-[#0d1117] text-gray-400 hover:text-gray-200'
+                        ? 'bg-accent-soft text-accent-fg'
+                        : 'bg-canvas text-fg-muted hover:text-fg'
                     }`}
                   >
                     {label}
@@ -486,31 +487,31 @@ export default function ProjectionsTab({ selectedLeague, selectedTeam, credentia
                 ))}
               </div>
               <InfoTip content="Available only: free agents you can claim off waivers. All players: also scores players rostered by other teams, so you can see what acquiring them by trade would do to your expected wins. Trade targets get no FAAB bid and are marked with their current team.">
-                <span className="text-gray-500 cursor-help">ⓘ</span>
+                <span className="text-fg-subtle cursor-help">ⓘ</span>
               </InfoTip>
             </div>
-            <label className="flex items-center gap-1.5 min-h-10 sm:min-h-0 cursor-pointer select-none">
+            <label className="flex items-center gap-2 min-h-10 sm:min-h-0 cursor-pointer select-none">
               <input
                 type="checkbox"
                 checked={excludeStreamSlot}
                 onChange={(e) => setExcludeStreamSlot(e.target.checked)}
                 className="accent-blue-500"
               />
-              <span className="text-gray-400">
+              <span className="text-fg-muted">
                 Exclude stream slot
                 {results.stream_slot_player && (
-                  <span className="text-gray-500"> ({results.stream_slot_player.name})</span>
+                  <span className="text-fg-subtle"> ({results.stream_slot_player.name})</span>
                 )}
               </span>
             </label>
-            <label className="flex items-center gap-1.5 min-h-10 sm:min-h-0 cursor-pointer select-none">
+            <label className="flex items-center gap-2 min-h-10 sm:min-h-0 cursor-pointer select-none">
               <input
                 type="checkbox"
                 checked={includeCrossType}
                 onChange={(e) => setIncludeCrossType(e.target.checked)}
                 className="accent-blue-500"
               />
-              <span className="text-gray-400">Show cross-type swaps</span>
+              <span className="text-fg-muted">Show cross-type swaps</span>
             </label>
           </div>
 
@@ -520,10 +521,10 @@ export default function ProjectionsTab({ selectedLeague, selectedTeam, credentia
               <button
                 key={pos}
                 onClick={() => setPosFilter(pos)}
-                className={`min-h-9 sm:min-h-0 px-2.5 sm:px-2 py-0.5 rounded text-sm sm:text-xs font-medium transition-colors ${
+                className={`min-h-9 sm:min-h-0 px-3 sm:px-2 py-1 rounded-sm text-sm sm:text-xs font-medium transition-colors ${
                   posFilter === pos
-                    ? 'bg-white/10 text-white'
-                    : 'text-gray-500 hover:text-gray-300'
+                    ? 'bg-hover text-white'
+                    : 'text-fg-subtle hover:text-fg-muted'
                 }`}
               >
                 {pos}
@@ -532,10 +533,10 @@ export default function ProjectionsTab({ selectedLeague, selectedTeam, credentia
           </div>
 
           {/* Recommendations table */}
-          <div className="bg-[#161b22] border border-white/[0.06] rounded-lg overflow-x-auto overflow-y-clip">
+          <div className="bg-surface border border-line rounded-md overflow-x-auto overflow-y-clip">
             <table className="w-full text-sm">
               <thead>
-                <tr className="border-b border-white/[0.06] text-xs text-gray-500">
+                <tr className="border-b border-line text-xs text-fg-subtle">
                   <SortableTh col="rank" label="#" sortCol={sortCol} sortDir={sortDir} onSort={onSort} className="hidden sm:table-cell px-3 py-2 w-8" />
                   <SortableTh col="add" label="Add" sortCol={sortCol} sortDir={sortDir} onSort={onSort} className="px-3 py-2" />
                   <SortableTh col="drop" label="Drop" sortCol={sortCol} sortDir={sortDir} onSort={onSort} className="hidden sm:table-cell px-3 py-2" />
@@ -549,81 +550,81 @@ export default function ProjectionsTab({ selectedLeague, selectedTeam, credentia
               <tbody>
                 {sortedRecs.length === 0 ? (
                   <tr>
-                    <td colSpan={5 + CATS.length} className="px-3 py-8 text-center text-gray-500">
+                    <td colSpan={5 + CATS.length} className="px-3 py-8 text-center text-fg-subtle">
                       No recommendations{posFilter !== 'All' ? ` for ${posFilter}` : ''}
                     </td>
                   </tr>
                 ) : sortedRecs.map((rec) => (
-                  <tr key={rec.rank} className="border-b border-white/[0.04] hover:bg-white/[0.02]">
-                    <td className="hidden sm:table-cell px-3 py-2 text-gray-500 font-mono">{rec.rank}</td>
+                  <tr key={rec.rank} className="border-b border-line hover:bg-raised">
+                    <td className="hidden sm:table-cell px-3 py-2 text-fg-subtle font-mono">{rec.rank}</td>
                     <td className="px-3 py-2 min-w-[13rem] sm:min-w-0">
-                      <Link href={`/player/${rec.add_player.id}`} className="text-white font-medium hover:underline hover:text-blue-300">{rec.add_player.name}</Link>
-                      <span className={`ml-1.5 text-xs ${posColors[primaryPos(rec.add_player.position)] || 'text-gray-400'}`}>
+                      <Link href={`/player/${rec.add_player.id}`} className="text-white font-medium hover:underline hover:text-accent-fg">{rec.add_player.name}</Link>
+                      <span className={`ml-2 text-xs ${posColors[primaryPos(rec.add_player.position)] || 'text-fg-muted'}`}>
                         {rec.add_player.position}
                       </span>
-                      <span className="ml-1.5">
+                      <span className="ml-2">
                         <FormBadge level={rec.add_player.form_level ?? null} />
                       </span>
                       {rec.is_trade_target && (
                         <span
-                          className="ml-1.5 text-xs font-bold text-violet-300 bg-violet-500/15 border border-violet-500/30 px-1 py-px rounded align-middle whitespace-nowrap"
+                          className="ml-2 text-xs font-bold text-violet-300 bg-violet-500/15 border border-violet-500/30 px-1 py-px rounded-sm align-middle whitespace-nowrap"
                           title="Rostered by another team — acquire via trade"
                         >
                           {results.owner_by_mlb_id?.[rec.add_player.id] ?? 'ROSTERED'}
                         </span>
                       )}
                       {rec.score_breakdown && (
-                        <div className="text-xs text-gray-400 mt-0.5 font-mono">
+                        <div className="text-xs text-fg-muted mt-1 font-mono">
                           <InfoTip content={SCORE_COMPONENT_COPY.projection}>
-                            <span>📊 {rec.score_breakdown.projection_contribution.toFixed(2)}</span>
+                            <span><span className="text-fg-subtle">Proj</span> {rec.score_breakdown.projection_contribution.toFixed(2)}</span>
                           </InfoTip>{' '}
                           <InfoTip content={SCORE_COMPONENT_COPY.production}>
-                            <span>🔥 {rec.score_breakdown.production_contribution.toFixed(2)}</span>
+                            <span><span className="text-fg-subtle">Prod</span> {rec.score_breakdown.production_contribution.toFixed(2)}</span>
                           </InfoTip>{' '}
                           <InfoTip content={SCORE_COMPONENT_COPY.xwoba}>
-                            <span>🎯 {rec.score_breakdown.xwoba_contribution.toFixed(2)}</span>
+                            <span><span className="text-fg-subtle">xwOBA</span> {rec.score_breakdown.xwoba_contribution.toFixed(2)}</span>
                           </InfoTip>{' '}
                           <InfoTip content={SCORE_COMPONENT_COPY.luck}>
-                            <span className={rec.score_breakdown.luck_contribution < -0.001 ? 'text-red-400' : ''}>
-                              🍀 {rec.score_breakdown.luck_contribution.toFixed(2)}
+                            <span className={rec.score_breakdown.luck_contribution < -0.001 ? 'text-negative' : ''}>
+                              <span className="text-fg-subtle">Luck</span> {rec.score_breakdown.luck_contribution.toFixed(2)}
                             </span>
                           </InfoTip>
                         </div>
                       )}
-                      <div className="sm:hidden mt-0.5 text-xs text-gray-400">
+                      <div className="sm:hidden mt-1 text-xs text-fg-muted">
                         {rec.drop_player?.name ? (
-                          <>Drop <span className="text-gray-300">{rec.drop_player.name}</span> <span className={posColors[primaryPos(rec.drop_player.position)] || 'text-gray-400'}>{rec.drop_player.position}</span></>
+                          <>Drop <span className="text-fg-muted">{rec.drop_player.name}</span> <span className={posColors[primaryPos(rec.drop_player.position)] || 'text-fg-muted'}>{rec.drop_player.position}</span></>
                         ) : (
-                          <span className="text-emerald-600 italic">No drop needed</span>
+                          <span className="text-positive italic">No drop needed</span>
                         )}
                       </div>
                     </td>
                     <td className="hidden sm:table-cell px-3 py-2">
                       {rec.drop_player?.name ? (
                         <>
-                          <Link href={`/player/${rec.drop_player.id}`} className="text-gray-400 hover:underline hover:text-white">{rec.drop_player.name}</Link>
-                          <span className={`ml-1.5 text-xs ${posColors[primaryPos(rec.drop_player.position)] || 'text-gray-400'}`}>
+                          <Link href={`/player/${rec.drop_player.id}`} className="text-fg-muted hover:underline hover:text-white">{rec.drop_player.name}</Link>
+                          <span className={`ml-2 text-xs ${posColors[primaryPos(rec.drop_player.position)] || 'text-fg-muted'}`}>
                             {rec.drop_player.position}
                           </span>
                           {rosterValue[rec.drop_player.id] !== undefined && rosterValue[rec.drop_player.id].z > 0 && (
                             <InfoTip
-                              className="ml-1.5 align-middle"
-                              content={`⚠️ Overperforming projection — roster value z = +${rosterValue[rec.drop_player.id].z.toFixed(2)}. This player is currently producing ABOVE their rest-of-season projection, so dropping them may be premature.`}
+                              className="ml-2 align-middle"
+                              content={`Overperforming projection — roster value z = +${rosterValue[rec.drop_player.id].z.toFixed(2)}. This player is currently producing ABOVE their rest-of-season projection, so dropping them may be premature.`}
                             >
-                              <span className="text-xs text-amber-400 cursor-help">⚠️</span>
+                              <AlertTriangle className="inline size-4 text-warning cursor-help" aria-label="Overperforming projection" />
                             </InfoTip>
                           )}
                         </>
                       ) : (
-                        <span className="text-emerald-600 text-xs italic">No drop needed</span>
+                        <span className="text-positive text-xs italic">No drop needed</span>
                       )}
                     </td>
                     <td className={`px-3 py-2 text-right font-mono font-bold ${
-                      rec.delta_expected_wins > 0 ? 'text-emerald-400' : rec.delta_expected_wins < 0 ? 'text-red-400' : 'text-gray-500'
+                      rec.delta_expected_wins > 0 ? 'text-positive' : rec.delta_expected_wins < 0 ? 'text-negative' : 'text-fg-subtle'
                     }`}>
                       {fmtDelta(rec.delta_expected_wins)}
                     </td>
-                    <td className="px-3 py-2 text-right font-mono text-yellow-400">
+                    <td className="px-3 py-2 text-right font-mono text-warning">
                       {rec.is_trade_target ? (
                         <span className="text-violet-400 text-xs not-italic">trade</span>
                       ) : rec.suggested_faab_bid > 0 ? (
@@ -643,7 +644,7 @@ export default function ProjectionsTab({ selectedLeague, selectedTeam, credentia
                             <div>
                               <div>{fmtStatDelta(cat, stat)}</div>
                               {hasImpact && (
-                                <div className="text-xs text-gray-500">{fmtCatImpact(impact)}</div>
+                                <div className="text-xs text-fg-subtle">{fmtCatImpact(impact)}</div>
                               )}
                             </div>
                           ) : (
@@ -661,7 +662,7 @@ export default function ProjectionsTab({ selectedLeague, selectedTeam, credentia
       )}
 
       {!results && !loading && !error && (
-        <div className="bg-[#161b22] border border-white/[0.06] rounded-lg p-8 text-center text-gray-500">
+        <div className="bg-surface border border-line rounded-md p-8 text-center text-fg-subtle">
           <p className="mb-2">Select your league and team above to get started. Recommendations load automatically.</p>
           <p className="text-xs">Uses ATC RoS DC projections to find free agents that improve your expected wins.</p>
         </div>

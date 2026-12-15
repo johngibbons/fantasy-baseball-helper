@@ -37,7 +37,7 @@ const badgeColor: Record<string, string> = {
   green: 'bg-emerald-500/20 text-emerald-300',
   yellow: 'bg-amber-500/20 text-amber-300',
   red: 'bg-red-500/20 text-red-300',
-  gray: 'bg-gray-500/20 text-gray-400',
+  gray: 'bg-control/20 text-fg-muted',
 }
 
 const POSITIONS = ['All', 'C', '1B', '2B', '3B', 'SS', 'OF', 'DH', 'SP', 'RP']
@@ -114,7 +114,7 @@ export default function HotTab({ selectedLeague, selectedTeam, credentialsOk }: 
   }, [selectedLeague, selectedTeam, credentialsOk, windowDays, scope, posFilter])
 
   if (!selectedLeague || !selectedTeam) {
-    return <div className="text-gray-400 text-sm">Select a league and team above.</div>
+    return <div className="text-fg-muted text-sm">Select a league and team above.</div>
   }
   if (credentialsOk === false) {
     return <div className="text-amber-400 text-sm">No ESPN credentials saved for this league.</div>
@@ -123,52 +123,52 @@ export default function HotTab({ selectedLeague, selectedTeam, credentialsOk }: 
   return (
     <div>
       <div className="flex flex-wrap gap-3 items-center mb-4">
-        <label className="text-sm text-gray-400">
+        <label className="text-sm text-fg-muted">
           Window:
           <select
             value={windowDays}
             onChange={(e) => setWindowDays(parseInt(e.target.value, 10))}
-            className="ml-2 min-h-10 sm:min-h-0 bg-gray-900 border border-gray-700 rounded px-2 py-1 text-base sm:text-sm"
+            className="ml-2 min-h-10 sm:min-h-0 bg-surface border border-line-strong rounded-sm px-2 py-1 text-base sm:text-sm"
           >
             <option value={7}>7 days</option>
             <option value={14}>14 days</option>
             <option value={30}>30 days</option>
           </select>
         </label>
-        <label className="text-sm text-gray-400">
+        <label className="text-sm text-fg-muted">
           Scope:
           <select
             value={scope}
             onChange={(e) => setScope(e.target.value as any)}
-            className="ml-2 min-h-10 sm:min-h-0 bg-gray-900 border border-gray-700 rounded px-2 py-1 text-base sm:text-sm"
+            className="ml-2 min-h-10 sm:min-h-0 bg-surface border border-line-strong rounded-sm px-2 py-1 text-base sm:text-sm"
           >
             <option value="FA">Free Agents</option>
             <option value="rostered">Rostered</option>
             <option value="all">All</option>
           </select>
         </label>
-        <label className="text-sm text-gray-400">
+        <label className="text-sm text-fg-muted">
           Position:
           <select
             value={posFilter}
             onChange={(e) => setPosFilter(e.target.value)}
-            className="ml-2 min-h-10 sm:min-h-0 bg-gray-900 border border-gray-700 rounded px-2 py-1 text-base sm:text-sm"
+            className="ml-2 min-h-10 sm:min-h-0 bg-surface border border-line-strong rounded-sm px-2 py-1 text-base sm:text-sm"
           >
             {POSITIONS.map((p) => <option key={p} value={p}>{p}</option>)}
           </select>
         </label>
         {results?.as_of_date && (
-          <span className="text-xs text-gray-500 ml-auto">Data as of {results.as_of_date}</span>
+          <span className="text-xs text-fg-subtle ml-auto">Data as of {results.as_of_date}</span>
         )}
       </div>
 
-      {loading && <div className="text-gray-400 text-sm">Loading...</div>}
-      {error && <div className="text-red-400 text-sm">{error}</div>}
+      {loading && <div className="text-fg-muted text-sm">Loading...</div>}
+      {error && <div className="text-negative text-sm">{error}</div>}
 
       {results && (
         <div className="overflow-x-auto overflow-y-clip">
           <table className="min-w-full text-sm">
-            <thead className="text-gray-400 border-b border-gray-800">
+            <thead className="text-fg-muted border-b border-line">
               <tr>
                 <SortableTh col="rank" label="#" sortCol={sortCol} sortDir={sortDir} onSort={onSort} className="hidden sm:table-cell p-2" />
                 <SortableTh col="add" label="Add" sortCol={sortCol} sortDir={sortDir} onSort={onSort} className="p-2" />
@@ -181,20 +181,20 @@ export default function HotTab({ selectedLeague, selectedTeam, credentialsOk }: 
             </thead>
             <tbody>
               {sortedRecs.map((r) => (
-                <tr key={r.rank} className="border-b border-gray-900 hover:bg-gray-900/50">
-                  <td className="hidden sm:table-cell p-2 text-gray-500">{r.rank}</td>
+                <tr key={r.rank} className="border-b border-line hover:bg-surface/50">
+                  <td className="hidden sm:table-cell p-2 text-fg-subtle">{r.rank}</td>
                   <td className="p-2 min-w-[9rem] sm:min-w-0">
                     <div className="font-medium">{r.add_player.name}</div>
-                    <div className="text-xs text-gray-500">{r.add_player.position}</div>
-                    {r.drop_player && <div className="sm:hidden text-xs text-gray-400">Drop <span className="text-gray-300">{r.drop_player.name}</span></div>}
+                    <div className="text-xs text-fg-subtle">{r.add_player.position}</div>
+                    {r.drop_player && <div className="sm:hidden text-xs text-fg-muted">Drop <span className="text-fg-muted">{r.drop_player.name}</span></div>}
                   </td>
-                  <td className="hidden sm:table-cell p-2 text-gray-400">
+                  <td className="hidden sm:table-cell p-2 text-fg-muted">
                     {r.drop_player ? r.drop_player.name : '—'}
                   </td>
-                  <td className="p-2 text-right text-emerald-400">
+                  <td className="p-2 text-right text-positive">
                     +{r.wins_added_if_rate_continues.toFixed(2)}
                   </td>
-                  <td className="p-2 text-xs text-gray-400">
+                  <td className="p-2 text-xs text-fg-muted">
                     {r.window_stats?.pa
                       ? `${r.window_stats.pa} PA, .${(r.window_stats.obp * 1000 | 0).toString().padStart(3, '0')} OBP`
                       : r.window_stats?.ip
@@ -205,7 +205,7 @@ export default function HotTab({ selectedLeague, selectedTeam, credentialsOk }: 
                     <div className="flex flex-wrap gap-1 min-w-[9rem]">
                       {Object.entries(r.sustainability_badges).map(([metric, color]) => (
                         <InfoTip key={metric} content={tipForSustain(metric, color as SustainColor)}>
-                          <span className={`whitespace-nowrap px-1.5 py-0.5 rounded text-xs ${badgeColor[color]}`}>
+                          <span className={`whitespace-nowrap px-2 py-1 rounded-sm text-xs ${badgeColor[color]}`}>
                             {metric.replace('_', ' ')}
                           </span>
                         </InfoTip>
@@ -218,7 +218,7 @@ export default function HotTab({ selectedLeague, selectedTeam, credentialsOk }: 
                 </tr>
               ))}
               {sortedRecs.length === 0 && (
-                <tr><td colSpan={7} className="p-4 text-center text-gray-500">No qualifying breakouts in this window.</td></tr>
+                <tr><td colSpan={7} className="p-4 text-center text-fg-subtle">No qualifying breakouts in this window.</td></tr>
               )}
             </tbody>
           </table>

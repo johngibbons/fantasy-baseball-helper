@@ -40,23 +40,23 @@ export default function LeaguesPage() {
   }
 
   return (
-    <main className="min-h-screen bg-gray-50">
+    <main className="min-h-screen bg-canvas">
       <div className="container mx-auto px-4 py-8">
-        <h1 className="text-3xl font-bold text-gray-900 mb-6">League Integration</h1>
+        <h1 className="page-title mb-6">League Integration</h1>
 
         {connectedLeagues.length > 0 && (
           <div className="mb-8">
-            <div className="bg-white rounded-lg shadow p-6">
-              <h2 className="text-xl font-semibold text-gray-800 mb-4">Connected Leagues</h2>
+            <div className="bg-surface rounded-lg border border-line p-6">
+              <h2 className="section-title mb-4">Connected Leagues</h2>
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                 {connectedLeagues.map((league) => (
                   <button
                     key={league.id}
                     onClick={() => setSelectedLeague(league)}
-                    className={`p-4 border-2 rounded-lg text-left transition-colors ${
+                    className={`p-4 border-2 rounded-md text-left transition-colors ${
                       selectedLeague?.id === league.id
-                        ? 'border-blue-500 bg-blue-50'
-                        : 'border-gray-200 hover:border-gray-300 hover:bg-gray-50'
+                        ? 'border-blue-500 bg-accent-soft'
+                        : 'border-line hover:border-line-strong hover:bg-raised'
                     }`}
                   >
                     <div className="flex items-center mb-2">
@@ -65,10 +65,10 @@ export default function LeaguesPage() {
                           league.platform === 'ESPN' ? 'bg-red-500' : 'bg-purple-500'
                         }`}
                       />
-                      <span className="text-sm font-medium text-gray-600">{league.platform}</span>
+                      <span className="text-sm font-medium text-fg-subtle">{league.platform}</span>
                     </div>
-                    <h3 className="font-semibold text-gray-900 mb-1">{league.name}</h3>
-                    <p className="text-sm text-gray-600">
+                    <h3 className="font-semibold text-fg mb-1">{league.name}</h3>
+                    <p className="text-sm text-fg-subtle">
                       {league.season} &middot; {league.teamCount} teams
                     </p>
                   </button>

@@ -1,5 +1,6 @@
 'use client'
 
+import { ArrowRight, Flame, Snowflake, TrendingUp, type LucideIcon } from 'lucide-react'
 import InfoTip from '@/components/InfoTip'
 import { FORM_COPY } from '@/lib/waiver-symbol-copy'
 
@@ -20,17 +21,24 @@ function levelFromDelta(d: number): Level {
 }
 
 const styles: Record<Level, string> = {
-  hot:     'bg-emerald-500/30 text-emerald-300',
-  cool:    'bg-emerald-500/15 text-emerald-200',
-  neutral: 'bg-gray-500/20 text-gray-300',
-  cold:    'bg-red-500/25 text-red-300',
+  hot:     'bg-positive-soft text-positive',
+  cool:    'bg-positive-soft text-positive',
+  neutral: 'bg-raised text-fg-muted',
+  cold:    'bg-negative-soft text-negative',
 }
 
-const labels: Record<Level, string> = {
-  hot:     '🔥',
-  cool:    '↗',
-  neutral: '→',
-  cold:    '❄',
+const icons: Record<Level, LucideIcon> = {
+  hot:     Flame,
+  cool:    TrendingUp,
+  neutral: ArrowRight,
+  cold:    Snowflake,
+}
+
+const names: Record<Level, string> = {
+  hot: 'Hot',
+  cool: 'Warming',
+  neutral: 'Steady',
+  cold: 'Cold',
 }
 
 export default function FormBadge({ delta, level, tooltip }: Props) {
@@ -39,8 +47,12 @@ export default function FormBadge({ delta, level, tooltip }: Props) {
   if (!lvl) return null
   return (
     <InfoTip content={tooltip ?? FORM_COPY[lvl]}>
-      <span className={`inline-block px-1.5 py-0.5 rounded text-xs ${styles[lvl]}`}>
-        {labels[lvl]}
+      <span
+        className={`inline-flex items-center justify-center size-6 rounded-sm align-middle ${styles[lvl]}`}
+        role="img"
+        aria-label={names[lvl]}
+      >
+        {(() => { const Icon = icons[lvl]; return <Icon className="size-4" strokeWidth={2} aria-hidden /> })()}
       </span>
     </InfoTip>
   )
