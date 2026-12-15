@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useMemo, useCallback, useRef } from 'react'
 import { Plus } from 'lucide-react'
+import KeeperHistoryPanel from './KeeperHistoryPanel'
 import { EmptyState } from '@/components/ui'
 import Link from 'next/link'
 import {
@@ -18,7 +19,6 @@ import {
   type DraftTeam,
   type LeagueKeeperEntry,
 } from '@/lib/league-teams'
-import { getKeeperHistory, type KeeperHistory } from '@/lib/draft-history'
 import { CURRENT_SEASON, seasonStorageKey } from '@/lib/season'
 
 // ── Constants ──
@@ -1538,81 +1538,6 @@ function KeeperCategoryBalance({ keepers, title }: { keepers: KeeperWithSurplus[
           Gaps: <span className="text-negative font-semibold">{gaps.map(g => g.label).join(', ')}</span>
           <span className="text-fg-subtle"> — target in draft</span>
         </div>
-      )}
-    </div>
-  )
-}
-
-// ── Keeper History Panel ──
-function KeeperHistoryPanel() {
-  const [expanded, setExpanded] = useState(false)
-  const histories = useMemo(() => getKeeperHistory(), [])
-  // "Active" means kept in the most recent keeper season on record, so the
-  // badge stays right between seasons, before new keepers are declared.
-  const latestKeeperYear = useMemo(
-    () => Math.max(0, ...histories.flatMap(h => h.entries.map(e => e.year))),
-    [histories],
-  )
-  const multiYear = histories.filter(h => h.entries.length >= 2)
-  const display = expanded ? multiYear : multiYear.slice(0, 8)
-
-  return (
-    <div className="bg-surface rounded-lg border border-line p-4">
-      <button
-        onClick={() => setExpanded(e => !e)}
-        className="w-full flex items-center justify-between mb-3"
-      >
-        <h3 className="eyebrow">
-          Keeper History
-        </h3>
-        <span className="text-xs text-fg-subtle">
-          {expanded ? '▲ Less' : `▼ ${multiYear.length} keepers`}
-        </span>
-      </button>
-      <div className="space-y-3">
-        {display.map((h) => {
-          const lastEntry = h.entries[h.entries.length - 1]
-          const isActive = lastEntry.year >= latestKeeperYear
-          return (
-            <div key={h.playerName}>
-              <div className="flex items-center gap-2 mb-1">
-                <span className={`text-xs font-semibold ${isActive ? 'text-positive' : 'text-fg-muted'}`}>
-                  {h.playerName}
-                </span>
-                {isActive && (
-                  <span className="text-xs px-1 py-1 rounded-sm bg-emerald-500/20 text-positive font-medium leading-none">
-                    ACTIVE
-                  </span>
-                )}
-              </div>
-              <div className="flex items-center gap-1 pl-2 text-xs text-fg-subtle">
-                <span className="text-fg-subtle">{h.entries[0].manager}</span>
-                <span className="mx-1 text-fg-subtle">·</span>
-                {h.entries.map((e, i) => (
-                  <span key={i} className="flex items-center gap-1">
-                    {i > 0 && <span className="text-fg-subtle mx-1">&rarr;</span>}
-                    <span className={`px-1 py-1 rounded-sm font-mono ${
-                      e.year >= latestKeeperYear
-                        ? 'bg-emerald-500/15 text-positive'
-                        : 'bg-raised text-fg-muted'
-                    }`}>
-                      Rd {e.roundCost}
-                    </span>
-                    <span className="text-fg-subtle">&rsquo;{String(e.year).slice(2)}</span>
-                  </span>
-                ))}
-              </div>
-            </div>
-          )
-        })}
-      </div>
-      {multiYear.length > 8 && (
-        <button
-          onClick={() => setExpanded(e => !e)}
-          className="mt-3 w-full text-xs text-fg-subtle hover:text-fg-muted transition-colors"
-        >
-          {expanded ? 'Show less' : `Show all ${multiYear.length} keepers...`}
-        </button>
       )}
     </div>
   )

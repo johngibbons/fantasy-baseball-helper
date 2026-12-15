@@ -2,6 +2,8 @@
 'use client'
 
 import { useState, useEffect, useCallback } from 'react'
+import Link from 'next/link'
+import { ArrowLeft, RefreshCw } from 'lucide-react'
 
 interface ScoringItem {
   statId: number
@@ -101,6 +103,19 @@ export default function LeagueRoster({ league, onBack }: LeagueRosterProps) {
   const [showSyncModal, setShowSyncModal] = useState(false)
   const [syncCredentials, setSyncCredentials] = useState({ swid: '', espn_s2: '' })
   const [leagueSettings, setLeagueSettings] = useState<ScoringSettings | null>(null)
+  const [syncError, setSyncError] = useState<string | null>(null)
+
+  // Sync straight away with the ESPN login saved in Settings; ask only if there is none.
+  const startSync = async () => {
+    try {
+      const r = await fetch(`/api/leagues/${league.id}/credentials`)
+      const d = r.ok ? await r.json() : null
+      if (d?.has_credentials) return syncRoster()
+    } catch {
+      // fall through to asking
+    }
+    setShowSyncModal(true)
+  }
 
   const fetchLeagueSettings = useCallback(async () => {
     try {
@@ -174,7 +189,7 @@ export default function LeagueRoster({ league, onBack }: LeagueRosterProps) {
       })
       
       setSyncing(true)
-      setError(null)
+      setSyncError(null)
       
       console.log('Making sync API request...')
       const response = await fetch(`/api/leagues/${league.id}/sync`, {
@@ -210,11 +225,11 @@ export default function LeagueRoster({ league, onBack }: LeagueRosterProps) {
       // Show success message briefly
       const successMessage = `Successfully synced ${data.playersProcessed} players!`
       console.log(successMessage)
-      setError(null)
+      setSyncError(null)
       
     } catch (err) {
       console.error('❌ Error syncing roster:', err)
-      setError(err instanceof Error ? err.message : 'An error occurred while syncing')
+      setSyncError(err instanceof Error ? err.message : 'An error occurred while syncing')
     } finally {
       setSyncing(false)
     }
@@ -384,7 +399,7 @@ export default function LeagueRoster({ league, onBack }: LeagueRosterProps) {
             </button>
             <button
               onClick={() => window.location.reload()}
-              className="px-4 py-2 bg-line-strong text-white rounded-md hover:bg-hover"
+              className="btn btn-secondary"
             >
               Refresh Page
             </button>
@@ -397,72 +412,64 @@ export default function LeagueRoster({ league, onBack }: LeagueRosterProps) {
   return (
     <div className="bg-surface rounded-lg border border-line p-6">
       <div className="mb-6">
-        <div className="flex items-center justify-between mb-2">
-          <h2 className="section-title">{league.name}</h2>
-          <div className="flex gap-2">
-            {league.platform === 'ESPN' && (
-              <button
-                onClick={() => {
-                  console.log('🔵 Sync button clicked!')
-                  console.log('Current showSyncModal state:', showSyncModal)
-                  setShowSyncModal(true)
-                  console.log('Set showSyncModal to true')
-                }}
-                disabled={syncing}
-                className="btn btn-primary"
-              >
-                {syncing ? 'Syncing...' : 'Sync Rosters'}
-              </button>
-            )}
-            {onBack && (
-              <button
-                onClick={onBack}
-                className="px-4 py-2 text-fg-subtle hover:text-fg border border-line-strong rounded-md hover:bg-raised"
-              >
-                ← Back to Leagues
-              </button>
-            )}
+        {onBack && (
+          <button onClick={onBack} className="btn btn-ghost btn-sm -ml-3 mb-2">
+            <ArrowLeft className="size-4" aria-hidden /> Leagues
+          </button>
+        )}
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div className="min-w-0">
+            <h2 className="page-title truncate">{league.name}</h2>
+            <p className="mt-1 flex flex-wrap items-center gap-x-3 text-sm text-fg-subtle">
+              <span>{league.platform}</span>
+              <span>{league.season} season</span>
+              <span>{league.teamCount} teams</span>
+            </p>
           </div>
+          {league.platform === 'ESPN' && (
+            <button
+              onClick={startSync}
+              disabled={syncing}
+              className="btn btn-primary self-start sm:self-auto"
+            >
+              <RefreshCw className={`size-4 ${syncing ? 'animate-spin' : ''}`} aria-hidden />
+              {syncing ? 'Syncing…' : 'Sync rosters'}
+            </button>
+          )}
         </div>
-        <div className="flex items-center gap-4 text-sm text-fg-subtle">
-          <span className="flex items-center">
-            <div className={`w-3 h-3 rounded-full mr-2 ${league.platform === 'ESPN' ? 'bg-red-500' : 'bg-purple-500'}`}></div>
-            {league.platform}
-          </span>
-          <span>{league.season} Season</span>
-          <span>{league.teamCount} Teams</span>
-        </div>
+        {syncError && <p role="alert" className="mt-3 text-sm text-negative">Sync failed: {syncError}</p>}
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Teams List */}
         <div>
           <h3 className="section-title mb-4">Teams</h3>
-          <div className="space-y-2 max-h-96 overflow-y-auto">
+          <div className="space-y-2 lg:max-h-96 lg:overflow-y-auto">
             {teams.map((team) => (
               <button
                 key={team.id}
                 onClick={() => fetchRoster(team)}
-                className={`w-full p-4 text-left border rounded-md transition-colors hover:bg-raised ${
-                  selectedTeam?.id === team.id ? 'border-blue-500 bg-accent-soft' : 'border-line'
+                aria-pressed={selectedTeam?.id === team.id}
+                className={`w-full px-4 py-3 text-left border rounded-md hover:bg-raised ${
+                  selectedTeam?.id === team.id ? 'border-accent bg-accent-soft' : 'border-line'
                 }`}
               >
-                <div className="flex justify-between items-start">
-                  <div>
-                    <h4 className="font-semibold text-fg">
+                <div className="flex justify-between items-start gap-3">
+                  <div className="min-w-0">
+                    <h4 className="font-semibold text-fg truncate">
                       {team.name && team.name.trim() && team.name !== 'Unknown Team' 
                         ? team.name 
                         : `Team ${team.id.slice(-3)}`}
                     </h4>
-                    <p className="text-sm text-fg-subtle">
+                    <p className="text-sm text-fg-subtle truncate">
                       Manager: {cleanManagerName(team.ownerName) || 'Unknown Manager'}
                     </p>
                   </div>
-                  <div className="text-right text-sm">
+                  <div className="shrink-0 text-right text-sm tabular">
                     {team.wins !== null && team.losses !== null && (
-                      <p className="text-fg-subtle">{team.wins}-{team.losses}</p>
+                      <p className="text-fg-muted">{team.wins}-{team.losses}</p>
                     )}
-                    {team.pointsFor !== null && (
+                    {isPointsLeague() && team.pointsFor != null && team.pointsFor > 0 && (
                       <p className="text-fg-subtle">{team.pointsFor.toFixed(1)} pts</p>
                     )}
                   </div>
@@ -486,7 +493,7 @@ export default function LeagueRoster({ league, onBack }: LeagueRosterProps) {
                   ))}
                 </div>
               ) : (
-                <div className="space-y-2 max-h-96 overflow-y-auto">
+                <div className="space-y-2 lg:max-h-96 lg:overflow-y-auto">
                   {roster.length > 0 ? (
                     roster.map((player) => (
                       <div key={`${player.id}-${player.position}`} className="border border-line rounded-md p-3">
@@ -549,94 +556,69 @@ export default function LeagueRoster({ league, onBack }: LeagueRosterProps) {
         </div>
       </div>
 
-      {/* Sync Modal */}
+      {/* Sync dialog: only when no ESPN login is saved for this league */}
       {showSyncModal && (
-        <div 
-          style={{ 
-            position: 'fixed',
-            top: 0,
-            left: 0,
-            right: 0,
-            bottom: 0,
-            backgroundColor: 'rgba(0, 0, 0, 0.5)',
-            zIndex: 99999,
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center'
-          }}
-          onClick={() => {
-            console.log('Modal backdrop clicked')
-            setShowSyncModal(false)
-          }}
+        <div
+          className="fixed inset-0 z-50 flex items-end justify-center bg-black/60 p-4 sm:items-center"
+          onClick={() => setShowSyncModal(false)}
         >
-          <div 
-            style={{
-              backgroundColor: 'white',
-              padding: '20px',
-              borderRadius: '8px',
-              maxWidth: '400px',
-              width: '100%',
-              margin: '20px'
-            }}
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="sync-title"
+            className="w-full max-w-md rounded-lg border border-line-strong bg-surface p-6 shadow-lg"
             onClick={(e) => e.stopPropagation()}
           >
-            <h3 className="section-title mb-4">
-              Sync ESPN Roster Data
-            </h3>
-            <p className="text-sm text-fg-subtle mb-4">
-              Enter your ESPN credentials to sync the latest roster data from your league.
+            <h3 id="sync-title" className="section-title">Sync ESPN rosters</h3>
+            <p className="mt-2 text-sm text-fg-muted">
+              Enter your ESPN cookies to pull the latest rosters. To skip this step next time, save them in{' '}
+              <Link href="/settings" className="text-accent-fg hover:underline">Settings</Link>.
             </p>
-            
-            <div className="space-y-4">
+
+            <div className="mt-6 space-y-4">
               <div>
-                <label htmlFor="swid" className="block text-sm font-medium text-fg-subtle mb-1">
-                  ESPN SWID
-                </label>
+                <label htmlFor="swid" className="field-label">SWID</label>
                 <input
                   id="swid"
                   type="text"
+                  autoComplete="off"
                   value={syncCredentials.swid}
                   onChange={(e) => setSyncCredentials(prev => ({ ...prev, swid: e.target.value }))}
-                  className="w-full px-3 py-2 border border-line-strong rounded-md focus:outline-none focus:ring-2 focus:ring-accent-fg"
-                  placeholder="Enter your SWID"
+                  className="input"
+                  placeholder="{XXXXXXXX-XXXX-...}"
                 />
               </div>
-              
               <div>
-                <label htmlFor="espn_s2" className="block text-sm font-medium text-fg-subtle mb-1">
-                  ESPN S2
-                </label>
+                <label htmlFor="espn_s2" className="field-label">espn_s2</label>
                 <input
                   id="espn_s2"
                   type="password"
+                  autoComplete="off"
                   value={syncCredentials.espn_s2}
                   onChange={(e) => setSyncCredentials(prev => ({ ...prev, espn_s2: e.target.value }))}
-                  className="w-full px-3 py-2 border border-line-strong rounded-md focus:outline-none focus:ring-2 focus:ring-accent-fg"
-                  placeholder="Enter your ESPN S2 cookie"
+                  className="input"
+                  placeholder="Paste the espn_s2 cookie"
                 />
               </div>
             </div>
 
-            <div className="flex justify-end gap-3 mt-6">
+            <div className="mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
               <button
                 onClick={() => {
                   setShowSyncModal(false)
                   setSyncCredentials({ swid: '', espn_s2: '' })
                 }}
                 disabled={syncing}
-                className="px-4 py-2 text-fg-subtle hover:text-fg border border-line-strong rounded-md hover:bg-raised disabled:opacity-50"
+                className="btn btn-secondary"
               >
                 Cancel
               </button>
               <button
-                onClick={() => {
-                  console.log('🟢 Modal sync button clicked!')
-                  syncRoster()
-                }}
+                onClick={() => syncRoster()}
                 disabled={syncing || !syncCredentials.swid || !syncCredentials.espn_s2}
                 className="btn btn-primary"
               >
-                {syncing ? 'Syncing...' : 'Sync Rosters'}
+                {syncing ? 'Syncing…' : 'Sync rosters'}
               </button>
             </div>
           </div>
