@@ -57,7 +57,7 @@ export default function Navigation() {
   }, [open])
 
   return (
-    <nav className="bg-canvas border-b border-line relative z-40">
+    <nav aria-label="Main" className="bg-canvas border-b border-line relative z-40">
       <div className="max-w-[90rem] mx-auto px-4 sm:px-6">
         <div className="flex items-center h-12 gap-4">
           <Link href="/" className="flex items-center gap-2 min-h-10 text-base min-[1366px]:text-sm font-bold text-fg tracking-tight shrink-0">
