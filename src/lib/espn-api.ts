@@ -29,9 +29,13 @@ export interface ESPNLeague {
 export interface ESPNTeam {
   id: number
   abbrev: string
+  /** The team's name. ESPN now sends this; `location` and `nickname` are its old split. */
+  name?: string
   location: string
   nickname: string
   owners: string[]
+  /** The managers' names, from the league's members. */
+  managers?: string[]
   record?: {
     overall: {
       wins: number
@@ -63,6 +67,31 @@ export interface ESPNPlayer {
   stats?: any[]
   /** Maps ESPN game event ID → starter status (e.g. "PROBABLE"). This is the PP tag. */
   starterStatusByProGame?: Record<string, string>
+}
+
+interface ESPNMember { id?: string; displayName?: string; firstName?: string; lastName?: string }
+
+/** A member's name: first and last if ESPN has them, else their ESPN display name. */
+export function memberName(m: ESPNMember): string | null {
+  const full = [m.firstName, m.lastName].map((s) => s?.trim()).filter(Boolean).join(' ')
+  return full || m.displayName?.trim() || null
+}
+
+/** Each team with its managers' names, matched from its owner ids to the league's members. */
+export function withManagers(teams: ESPNTeam[], members: ESPNMember[]): ESPNTeam[] {
+  const names = new Map(members.flatMap((m) => {
+    const name = memberName(m)
+    return m.id && name ? [[m.id, name] as const] : []
+  }))
+  return teams.map((t) => ({
+    ...t,
+    managers: (t.owners ?? []).map((id) => names.get(id)).filter((n): n is string => !!n),
+  }))
+}
+
+/** A team's name: ESPN's `name`, else its location and nickname, else its abbreviation. */
+export function teamName(t: Pick<ESPNTeam, 'id' | 'name' | 'location' | 'nickname' | 'abbrev'>): string {
+  return t.name?.trim() || [t.location, t.nickname].filter(Boolean).join(' ').trim() || t.abbrev || `Team ${t.id}`
 }
 
 export class ESPNApi {
@@ -115,7 +144,7 @@ export class ESPNApi {
     }
 
     const data = await response.json()
-    return data.teams || []
+    return withManagers(data.teams || [], data.members || [])
   }
 
   /**

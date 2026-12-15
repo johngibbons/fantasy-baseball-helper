@@ -52,59 +52,114 @@ function fmtSigned(v: number | null | undefined, digits = 1): string {
 }
 
 function signColor(v: number | null | undefined): string {
-  if (v === null || v === undefined || Math.abs(v) < 0.05) return 'text-gray-500'
+  if (v === null || v === undefined || Math.abs(v) < 0.05) return 'text-gray-400'
   return v > 0 ? 'text-emerald-400' : 'text-red-400'
 }
 
 const pickKey = (p: { original_team: number; round: number }) => `${p.original_team}-${p.round}`
 
-function SeasonBadge({ season }: { season: number }) {
-  const color = season >= 3 ? 'text-amber-400 bg-amber-500/10' : season === 2 ? 'text-sky-400 bg-sky-500/10' : 'text-gray-400 bg-white/5'
-  return <span className={`px-1.5 py-0.5 rounded text-[10px] font-mono ${color}`}>yr {season}/3</span>
-}
+/** Team names and their managers, by ESPN team id. */
+type TeamInfo = Map<number, { name: string; manager: string | null }>
 
-function CostCell({ cost, nominal }: { cost: number | null; nominal: number | null }) {
-  if (cost === null) return <span className="text-gray-600">—</span>
-  const moved = nominal !== null && cost !== nominal
+function TeamLabel({ id, info, fallback, className = '' }: { id: number; info: TeamInfo; fallback?: string; className?: string }) {
+  const team = info.get(id)
   return (
-    <span className="font-mono">
-      R{cost}
-      {moved && <span className="text-[10px] text-amber-400/80 ml-1" title={`Nominal round ${nominal} is used or traded away`}>(R{nominal})</span>}
+    <span className={`min-w-0 ${className}`}>
+      <span className="block truncate text-white">{team?.name ?? fallback ?? `Team ${id}`}</span>
+      {team?.manager && <span className="block truncate text-sm font-normal text-gray-400">{team.manager}</span>}
     </span>
   )
 }
 
+const teamOption = (id: number, info: TeamInfo, fallback: string) => {
+  const team = info.get(id)
+  return `${team?.name ?? fallback}${team?.manager ? ` (${team.manager})` : ''}`
+}
+
+function SeasonBadge({ season }: { season: number }) {
+  const color = season >= 3 ? 'text-amber-300 bg-amber-500/15' : season === 2 ? 'text-sky-300 bg-sky-500/15' : 'text-gray-300 bg-white/10'
+  return <span className={`px-1.5 py-0.5 rounded text-xs font-mono whitespace-nowrap ${color}`}>yr {season}/3</span>
+}
+
+function CostCell({ cost, nominal }: { cost: number | null; nominal: number | null }) {
+  if (cost === null) return <span className="text-gray-500">—</span>
+  const moved = nominal !== null && cost !== nominal
+  return (
+    <span className="font-mono whitespace-nowrap">
+      R{cost}
+      {moved && <span className="text-xs text-amber-300 ml-1" title={`Nominal round ${nominal} is used or traded away`}>(was R{nominal})</span>}
+    </span>
+  )
+}
+
+/** One labeled number in a phone row: "Value 4.2". */
+function Stat({ label, children }: { label: string; children: React.ReactNode }) {
+  return (
+    <span className="whitespace-nowrap">
+      <span className="text-gray-500">{label}</span> {children}
+    </span>
+  )
+}
+
+const TH = 'px-2 py-2 font-medium first:pl-0 last:pr-0'
+const TD = 'px-2 py-2 first:pl-0 last:pr-0'
+/** Header and cells: text on the left, numbers on the right. */
+const THL = `${TH} text-left`
+const THR = `${TH} text-right`
+const TDL = `${TD} text-left`
+const TDR = `${TD} text-right font-mono`
+
 function KeeperTable({ keepers, teamName }: { keepers: LabKeeper[]; teamName?: string }) {
   if (keepers.length === 0) {
-    return <div className="text-xs text-gray-500">{teamName ? `${teamName} keeps nobody.` : 'Nobody is worth keeping.'}</div>
+    return <div className="text-sm text-gray-400">{teamName ? `${teamName} keeps nobody.` : 'Nobody is worth keeping.'}</div>
   }
   return (
-    <table className="w-full text-xs">
-      <thead>
-        <tr className="text-[10px] text-gray-500 uppercase tracking-wider">
-          <th className="text-left font-medium py-1">Player</th>
-          <th className="text-right font-medium">Cost</th>
-          <th className="text-right font-medium">Pick</th>
-          <th className="text-right font-medium">Value</th>
-          <th className="text-right font-medium">Surplus</th>
-          <th className="text-right font-medium">Future</th>
-          <th className="text-right font-medium">Total</th>
-        </tr>
-      </thead>
-      <tbody>
+    <>
+      {/* Phones: one row per keeper, numbers wrapped under the name. */}
+      <ul className="sm:hidden divide-y divide-white/[0.06]">
         {keepers.map((k) => (
-          <tr key={k.mlb_id} className="border-t border-white/[0.04]">
-            <td className="py-1 text-white">{k.name}</td>
-            <td className="text-right"><CostCell cost={k.cost} nominal={k.nominal_cost} /></td>
-            <td className="text-right font-mono text-gray-400">#{k.pick_number}</td>
-            <td className="text-right font-mono">{fmt(k.value)}</td>
-            <td className={`text-right font-mono ${signColor(k.surplus)}`}>{fmtSigned(k.surplus)}</td>
-            <td className="text-right font-mono text-gray-400">{fmtSigned(k.future)}</td>
-            <td className={`text-right font-mono font-semibold ${signColor(k.total)}`}>{fmtSigned(k.total)}</td>
-          </tr>
+          <li key={k.mlb_id} className="py-2.5">
+            <div className="flex items-baseline justify-between gap-3">
+              <span className="text-base text-white">{k.name}</span>
+              <span className={`font-mono font-semibold ${signColor(k.total)}`}>{fmtSigned(k.total)}</span>
+            </div>
+            <div className="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-sm text-gray-300">
+              <Stat label="Cost"><CostCell cost={k.cost} nominal={k.nominal_cost} /></Stat>
+              <Stat label="Pick"><span className="font-mono">#{k.pick_number}</span></Stat>
+              <Stat label="Value"><span className="font-mono">{fmt(k.value)}</span></Stat>
+              <Stat label="Surplus"><span className={`font-mono ${signColor(k.surplus)}`}>{fmtSigned(k.surplus)}</span></Stat>
+              <Stat label="Future"><span className="font-mono">{fmtSigned(k.future)}</span></Stat>
+            </div>
+          </li>
         ))}
-      </tbody>
-    </table>
+      </ul>
+      <table className="hidden sm:table w-full text-sm">
+        <thead>
+          <tr className="text-xs text-gray-400 uppercase tracking-wider">
+            <th className={THL}>Player</th>
+            <th className={THR}>Cost</th>
+            <th className={THR}>Pick</th>
+            <th className={THR}>Value</th>
+            <th className={THR}>Surplus</th>
+            <th className={THR}>Future</th>
+            <th className={THR}>Total</th>
+          </tr>
+        </thead>
+        <tbody>
+          {keepers.map((k) => (
+            <tr key={k.mlb_id} className="border-t border-white/[0.06]">
+              <td className={`${TDL} text-white`}>{k.name}</td>
+              <td className={TDR}><CostCell cost={k.cost} nominal={k.nominal_cost} /></td>
+              <td className={`${TDR} text-gray-400`}>#{k.pick_number}</td>
+              <td className={TDR}>{fmt(k.value)}</td>
+              <td className={`${TDR} ${signColor(k.surplus)}`}>{fmtSigned(k.surplus)}</td>
+              <td className={`${TDR} text-gray-300`}>{fmtSigned(k.future)}</td>
+              <td className={`${TDR} font-semibold ${signColor(k.total)}`}>{fmtSigned(k.total)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </>
   )
 }
 
@@ -115,67 +170,93 @@ function CandidateTable({ candidates }: { candidates: LabCandidate[] }) {
   const rows = showAll ? candidates : candidates.slice(0, COLLAPSED_ROWS)
   return (
     <>
-    <table className="w-full text-xs">
-      <thead>
-        <tr className="text-[10px] text-gray-500 uppercase tracking-wider">
-          <th className="text-left font-medium py-1">Player</th>
-          <th className="text-left font-medium">Pos</th>
-          <th className="text-left font-medium">Status</th>
-          <th className="text-right font-medium">Cost</th>
-          <th className="text-right font-medium">Value</th>
-          <th className="text-right font-medium">Surplus</th>
-          <th className="text-right font-medium">Future</th>
-          <th className="text-right font-medium">Total</th>
-        </tr>
-      </thead>
-      <tbody>
+      <ul className="sm:hidden divide-y divide-white/[0.06]">
         {rows.map((c) => (
-          <tr key={c.mlb_id} className={`border-t border-white/[0.04] ${c.kept ? 'bg-emerald-500/[0.04]' : ''}`}>
-            <td className="py-1">
-              <span className={c.kept ? 'text-emerald-300' : 'text-gray-300'}>{c.name}</span>
-              {c.kept && <span className="ml-1.5 text-[10px] text-emerald-400/70">KEEP</span>}
-            </td>
-            <td className="text-gray-500">{c.position ?? ''}</td>
-            <td title={c.reason}><SeasonBadge season={c.season} /></td>
-            <td className="text-right"><CostCell cost={c.cost} nominal={c.nominal_cost} /></td>
-            <td className="text-right font-mono">{fmt(c.value)}</td>
-            <td className={`text-right font-mono ${signColor(c.surplus)}`}>{fmtSigned(c.surplus)}</td>
-            <td className="text-right font-mono text-gray-400">{fmtSigned(c.future)}</td>
-            <td className={`text-right font-mono font-semibold ${signColor(c.total)}`}>{fmtSigned(c.total)}</td>
-          </tr>
+          <li key={c.mlb_id} className={`py-2.5 ${c.kept ? 'bg-emerald-500/[0.06] -mx-4 px-4' : ''}`}>
+            <div className="flex items-baseline justify-between gap-3">
+              <span className="min-w-0">
+                <span className={`text-base ${c.kept ? 'text-emerald-300' : 'text-white'}`}>{c.name}</span>
+                <span className="ml-1.5 text-sm text-gray-400">{c.position ?? ''}</span>
+                {c.kept && <span className="ml-2 text-xs font-semibold text-emerald-300">KEEP</span>}
+              </span>
+              <span className={`font-mono font-semibold ${signColor(c.total)}`}>{fmtSigned(c.total)}</span>
+            </div>
+            <div className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-gray-300">
+              <SeasonBadge season={c.season} />
+              <Stat label="Cost"><CostCell cost={c.cost} nominal={c.nominal_cost} /></Stat>
+              <Stat label="Value"><span className="font-mono">{fmt(c.value)}</span></Stat>
+              <Stat label="Surplus"><span className={`font-mono ${signColor(c.surplus)}`}>{fmtSigned(c.surplus)}</span></Stat>
+              <Stat label="Future"><span className="font-mono">{fmtSigned(c.future)}</span></Stat>
+            </div>
+            {c.reason && <div className="mt-1 text-xs text-gray-500">{c.reason}</div>}
+          </li>
         ))}
-      </tbody>
-    </table>
-    {candidates.length > COLLAPSED_ROWS && (
-      <button onClick={() => setShowAll(!showAll)} className="mt-1 text-[11px] text-gray-500 hover:text-gray-300">
-        {showAll ? 'Show fewer' : `Show all ${candidates.length}`}
-      </button>
-    )}
+      </ul>
+      <table className="hidden sm:table w-full text-sm">
+        <thead>
+          <tr className="text-xs text-gray-400 uppercase tracking-wider">
+            <th className={THL}>Player</th>
+            <th className={THL}>Pos</th>
+            <th className={THL}>Status</th>
+            <th className={THR}>Cost</th>
+            <th className={THR}>Value</th>
+            <th className={THR}>Surplus</th>
+            <th className={THR}>Future</th>
+            <th className={THR}>Total</th>
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((c) => (
+            <tr key={c.mlb_id} className={`border-t border-white/[0.06] ${c.kept ? 'bg-emerald-500/[0.06]' : ''}`}>
+              <td className={TDL}>
+                <span className={c.kept ? 'text-emerald-300' : 'text-white'}>{c.name}</span>
+                {c.kept && <span className="ml-2 text-xs font-semibold text-emerald-300">KEEP</span>}
+              </td>
+              <td className={`${TDL} text-gray-400`}>{c.position ?? ''}</td>
+              <td className={TDL} title={c.reason}><SeasonBadge season={c.season} /></td>
+              <td className={TDR}><CostCell cost={c.cost} nominal={c.nominal_cost} /></td>
+              <td className={TDR}>{fmt(c.value)}</td>
+              <td className={`${TDR} ${signColor(c.surplus)}`}>{fmtSigned(c.surplus)}</td>
+              <td className={`${TDR} text-gray-300`}>{fmtSigned(c.future)}</td>
+              <td className={`${TDR} font-semibold ${signColor(c.total)}`}>{fmtSigned(c.total)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      {candidates.length > COLLAPSED_ROWS && (
+        <button onClick={() => setShowAll(!showAll)} className="mt-2 min-h-10 text-sm text-sky-300 hover:text-sky-200">
+          {showAll ? 'Show fewer' : `Show all ${candidates.length}`}
+        </button>
+      )}
     </>
   )
 }
 
 function TeamNotes({ team }: { team: LabTeam }) {
   const notes: string[] = []
-  if (team.lost_picks.length) notes.push(`over the 25-pick cap: loses round${team.lost_picks.length > 1 ? 's' : ''} ${team.lost_picks.join(', ')}`)
+  if (team.lost_picks.length) notes.push(`Over the 25-pick cap: loses round${team.lost_picks.length > 1 ? 's' : ''} ${team.lost_picks.join(', ')}`)
   if (team.supplemental_picks) notes.push(`${team.supplemental_picks} supplemental pick${team.supplemental_picks > 1 ? 's' : ''} after round 25`)
-  if (team.last_round !== null) notes.push(`last pick in round ${team.last_round} (undrafted keepers cost this)`)
-  return notes.length ? <div className="text-[11px] text-gray-500">{notes.join(' · ')}</div> : null
+  if (team.last_round !== null) notes.push(`Last pick in round ${team.last_round} (undrafted keepers cost this)`)
+  return notes.length ? (
+    <ul className="space-y-0.5 text-sm text-gray-400">
+      {notes.map((n) => <li key={n}>{n}</li>)}
+    </ul>
+  ) : null
 }
 
 function Unresolved({ team }: { team: LabTeam }) {
   if (!team.ineligible.length && !team.unmatched.length) return null
   return (
-    <div className="mt-2 space-y-1 text-[11px] text-gray-500">
+    <div className="mt-3 space-y-1.5 text-sm text-gray-400">
       {team.ineligible.length > 0 && (
         <div>
-          <span className="text-gray-400">Not keepable: </span>
+          <span className="text-gray-300">Not keepable: </span>
           {team.ineligible.map((p) => `${p.name} (${p.reason})`).join(', ')}
         </div>
       )}
       {team.unmatched.length > 0 && (
         <div>
-          <span className="text-gray-400">Not on the board: </span>
+          <span className="text-gray-300">Not on the board: </span>
           {team.unmatched.join(', ')}
         </div>
       )}
@@ -192,7 +273,7 @@ function PickChips({
   teamNames: Map<number, string>
 }) {
   return (
-    <div className="flex flex-wrap gap-1">
+    <div className="flex flex-wrap gap-1.5">
       {picks.map((p) => {
         const key = pickKey(p)
         const on = selected.has(key)
@@ -201,11 +282,12 @@ function PickChips({
           <button
             key={key}
             onClick={() => onToggle(key)}
+            aria-pressed={on}
             title={`Pick #${p.pick_number}${via ? `, originally ${via}'s` : ''}${p.used_by_keeper ? ' (spent on a keeper)' : ''}`}
-            className={`px-1.5 py-0.5 rounded text-[10px] font-mono border ${
-              on ? 'border-blue-400 bg-blue-500/20 text-white'
-                : p.used_by_keeper ? 'border-white/5 text-gray-600'
-                  : 'border-white/10 text-gray-400 hover:text-white'
+            className={`min-h-10 min-w-12 px-2.5 rounded text-sm font-mono border ${
+              on ? 'border-blue-400 bg-blue-500/25 text-white'
+                : p.used_by_keeper ? 'border-dashed border-white/15 text-gray-500'
+                  : 'border-white/15 text-gray-200 hover:text-white'
             }`}
           >
             R{p.round}
@@ -223,16 +305,18 @@ function PlayerChecklist({
   selected: Set<number>
   onToggle: (id: number) => void
 }) {
-  if (!candidates.length) return <div className="text-xs text-gray-600">No keepable players.</div>
+  if (!candidates.length) return <div className="text-sm text-gray-400">No keepable players.</div>
   return (
-    <div className="max-h-56 overflow-y-auto space-y-0.5 pr-1">
+    <div className="max-h-80 overflow-y-auto rounded border border-white/[0.06] divide-y divide-white/[0.04]">
       {candidates.map((c) => (
-        <label key={c.mlb_id} className="flex items-center gap-2 text-xs cursor-pointer hover:bg-white/[0.02] px-1 rounded">
-          <input type="checkbox" checked={selected.has(c.mlb_id)} onChange={() => onToggle(c.mlb_id)} className="accent-blue-500" />
-          <span className={c.kept ? 'text-emerald-300' : 'text-gray-300'}>{c.name}</span>
-          <span className="text-gray-600 text-[10px]">{c.position ?? ''}</span>
-          <span className="ml-auto font-mono text-gray-500 text-[10px]">
-            {c.cost !== null ? `R${c.cost}` : ''} {fmtSigned(c.total)}
+        <label key={c.mlb_id} className="flex min-h-11 items-center gap-3 px-3 py-2 text-sm cursor-pointer hover:bg-white/[0.03]">
+          <input type="checkbox" checked={selected.has(c.mlb_id)} onChange={() => onToggle(c.mlb_id)} className="size-4 shrink-0 accent-blue-500" />
+          <span className="min-w-0 truncate">
+            <span className={c.kept ? 'text-emerald-300' : 'text-white'}>{c.name}</span>
+            <span className="ml-1.5 text-gray-400">{c.position ?? ''}</span>
+          </span>
+          <span className="ml-auto shrink-0 font-mono text-gray-300">
+            {c.cost !== null ? `R${c.cost} ` : ''}<span className={signColor(c.total)}>{fmtSigned(c.total)}</span>
           </span>
         </label>
       ))}
@@ -366,6 +450,11 @@ export default function KeeperLabPage() {
     () => new Map((data?.teams ?? []).map((t) => [t.team_id, t.name])),
     [data],
   )
+  const teamInfo: TeamInfo = useMemo(() => {
+    const managers = new Map((data?.inputs.teams ?? []).map((t) => [t.team_id, t.manager ?? null]))
+    return new Map((data?.teams ?? []).map((t) => [t.team_id, { name: t.name, manager: managers.get(t.team_id) ?? null }]))
+  }, [data])
+  const calculatorRef = useRef<HTMLElement>(null)
   const targets = useMemo(() => (data ? tradeTargets(data).slice(0, 15) : []), [data])
   const partnerTeam = rivals.find((t) => t.team_id === partner) ?? null
 
@@ -422,16 +511,18 @@ export default function KeeperLabPage() {
   const leagueName = leagues.find((l) => l.id === selectedLeague)?.name
   const teamName = teams.find((t) => t.externalId === selectedTeam)?.name
 
+  const pill = 'px-2.5 py-1 rounded-full border text-xs'
+  const primaryButton = 'min-h-10 px-4 bg-blue-600 text-white text-sm font-medium rounded hover:bg-blue-500 disabled:opacity-40 disabled:cursor-not-allowed'
+  const panel = 'bg-[#161b22] border border-white/[0.08] rounded-lg p-4 sm:p-5'
+
   return (
-    <main className="min-h-screen bg-[#0d1117] text-gray-300">
+    <main className="min-h-screen bg-[#0d1117] text-gray-200">
       <div className="max-w-[90rem] mx-auto px-4 sm:px-6 py-6">
-        <div className="flex items-baseline gap-3 mb-1">
-          <h1 className="text-xl font-bold text-white">Keeper Lab</h1>
-          {data && (
-            <span className="text-xs text-gray-500">{data.season} draft</span>
-          )}
+        <div className="flex items-baseline gap-3 mb-2">
+          <h1 className="text-2xl font-bold text-white">Keeper Lab</h1>
+          {data && <span className="text-sm text-gray-400">{data.season} draft</span>}
         </div>
-        <p className="text-xs text-gray-500 mb-4">
+        <p className="text-sm leading-relaxed text-gray-400 mb-5 max-w-3xl">
           Which four keepers win the most draft value, what every rival is likely to keep, and which trades
           for players or picks move the needle. Values are SGP above replacement on the projected board;
           a keeper&apos;s surplus is its value less what its pick would draft, and future is the option to keep
@@ -439,46 +530,50 @@ export default function KeeperLabPage() {
         </p>
 
         {/* Settings */}
-        <div className="bg-[#161b22] border border-white/[0.06] rounded-lg p-4 mb-4">
+        <div className={`${panel} mb-5`}>
           {settingsLoaded && !editing ? (
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <div className="flex flex-wrap items-center gap-4 text-sm">
-                <span className="text-gray-500">League:</span>
-                <span className="text-white">{leagueName || selectedLeague}</span>
-                <span className="text-gray-500">Team:</span>
-                <span className="text-white">{teamName || `#${selectedTeam}`}</span>
-                <span className="text-gray-500">ESPN:</span>
-                {hasCredentials
-                  ? <span className="text-emerald-400 text-xs">Connected</span>
-                  : <Link href="/settings" className="text-yellow-400 text-xs hover:underline">Not configured — set up in Settings</Link>}
-              </div>
-              <div className="flex items-center gap-3">
-                <div className="flex gap-1 text-xs" title="Count the value of keeping players again in later seasons">
+            <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+              <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1.5 text-sm sm:flex sm:flex-wrap sm:items-center sm:gap-x-3">
+                <dt className="text-gray-400">League</dt>
+                <dd className="text-white sm:mr-3">{leagueName || selectedLeague}</dd>
+                <dt className="text-gray-400">Team</dt>
+                <dd className="text-white sm:mr-3">{teamName || `#${selectedTeam}`}</dd>
+                <dt className="text-gray-400">ESPN</dt>
+                <dd>
+                  {hasCredentials
+                    ? <span className="text-emerald-400">Connected</span>
+                    : <Link href="/settings" className="text-yellow-300 hover:underline">Not configured — set up in Settings</Link>}
+                </dd>
+              </dl>
+              <div className="flex flex-wrap items-center gap-2">
+                <div className="flex rounded border border-white/10 p-0.5 text-sm" role="group" title="Count the value of keeping players again in later seasons">
                   <button
                     onClick={() => changeWeight(1)}
                     disabled={loading}
-                    className={`px-2.5 py-1 rounded ${futureWeight === 1 ? 'bg-white/10 text-white' : 'text-gray-500 hover:text-gray-300'}`}
+                    aria-pressed={futureWeight === 1}
+                    className={`min-h-9 px-3 rounded ${futureWeight === 1 ? 'bg-white/15 text-white' : 'text-gray-400 hover:text-gray-200'}`}
                   >
                     With future seasons
                   </button>
                   <button
                     onClick={() => changeWeight(0)}
                     disabled={loading}
-                    className={`px-2.5 py-1 rounded ${futureWeight === 0 ? 'bg-white/10 text-white' : 'text-gray-500 hover:text-gray-300'}`}
+                    aria-pressed={futureWeight === 0}
+                    className={`min-h-9 px-3 rounded ${futureWeight === 0 ? 'bg-white/15 text-white' : 'text-gray-400 hover:text-gray-200'}`}
                   >
                     This season only
                   </button>
                 </div>
                 <button
                   onClick={() => setEditing(true)}
-                  className="px-3 py-1 text-xs text-gray-400 hover:text-white border border-white/10 rounded hover:border-white/20"
+                  className="min-h-10 px-3 text-sm text-gray-300 hover:text-white border border-white/15 rounded hover:border-white/25"
                 >
                   Edit
                 </button>
                 <button
                   onClick={() => runLab({ fresh: true })}
                   disabled={loading}
-                  className="px-4 py-1.5 bg-blue-600 text-white text-sm font-medium rounded hover:bg-blue-500 disabled:opacity-40 disabled:cursor-not-allowed"
+                  className={primaryButton}
                   title="Fetch rosters from ESPN again and re-run"
                 >
                   {loading ? 'Running...' : 'Refresh'}
@@ -487,24 +582,24 @@ export default function KeeperLabPage() {
             </div>
           ) : (
             <>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-xs text-gray-500 mb-1">League</label>
+                  <label className="block text-sm text-gray-400 mb-1">League</label>
                   <select
                     value={selectedLeague}
                     onChange={(e) => { setSelectedLeague(e.target.value); setSelectedTeam('') }}
-                    className="w-full bg-[#0d1117] border border-white/10 rounded px-2 py-1.5 text-sm text-white"
+                    className="w-full min-h-10 bg-[#0d1117] border border-white/15 rounded px-2 text-base sm:text-sm text-white"
                   >
                     <option value="">Select league...</option>
                     {leagues.map((l) => <option key={l.id} value={l.id}>{l.name} ({l.season})</option>)}
                   </select>
                 </div>
                 <div>
-                  <label className="block text-xs text-gray-500 mb-1">My Team</label>
+                  <label className="block text-sm text-gray-400 mb-1">My Team</label>
                   <select
                     value={selectedTeam}
                     onChange={(e) => setSelectedTeam(e.target.value)}
-                    className="w-full bg-[#0d1117] border border-white/10 rounded px-2 py-1.5 text-sm text-white"
+                    className="w-full min-h-10 bg-[#0d1117] border border-white/15 rounded px-2 text-base sm:text-sm text-white"
                   >
                     <option value="">Select team...</option>
                     {teams.map((t) => (
@@ -516,21 +611,21 @@ export default function KeeperLabPage() {
                 </div>
               </div>
               {selectedLeague && hasCredentials === false && (
-                <div className="mt-2 text-xs text-yellow-400">
+                <div className="mt-3 text-sm text-yellow-300">
                   ESPN credentials not configured for this league.{' '}
-                  <Link href="/settings" className="underline hover:text-yellow-300">Set them up in Settings.</Link>
+                  <Link href="/settings" className="underline hover:text-yellow-200">Set them up in Settings.</Link>
                 </div>
               )}
-              <div className="mt-3 flex items-center gap-3">
+              <div className="mt-4 flex items-center gap-3">
                 <button
                   onClick={saveAndRun}
                   disabled={loading || !selectedLeague || !selectedTeam || !hasCredentials}
-                  className="px-4 py-1.5 bg-blue-600 text-white text-sm font-medium rounded hover:bg-blue-500 disabled:opacity-40 disabled:cursor-not-allowed"
+                  className={primaryButton}
                 >
                   {loading ? 'Running...' : 'Save & Run'}
                 </button>
                 {settingsLoaded && (
-                  <button onClick={() => setEditing(false)} className="px-3 py-1.5 text-sm text-gray-400 hover:text-white">
+                  <button onClick={() => setEditing(false)} className="min-h-10 px-3 text-sm text-gray-300 hover:text-white">
                     Cancel
                   </button>
                 )}
@@ -540,170 +635,166 @@ export default function KeeperLabPage() {
         </div>
 
         {error && (
-          <div className="bg-red-500/10 border border-red-500/20 rounded-lg p-3 mb-4 text-sm text-red-300">{error}</div>
+          <div className="bg-red-500/10 border border-red-500/25 rounded-lg p-4 mb-5 text-sm text-red-300">{error}</div>
         )}
         {loading && !data && (
-          <div className="text-sm text-gray-500 mb-4">Loading rosters and valuing every team&apos;s keeper options...</div>
+          <div className="text-sm text-gray-400 mb-5">Loading rosters and valuing every team&apos;s keeper options...</div>
         )}
 
         {data && (
           <>
             {/* Inputs */}
-            <div className="flex flex-wrap items-center gap-2 mb-4 text-[11px]">
-              <span className={`px-2 py-0.5 rounded border ${data.interim_board ? 'border-amber-500/30 text-amber-300 bg-amber-500/10' : 'border-white/10 text-gray-400'}`}>
+            <div className="flex flex-wrap items-center gap-2 mb-5">
+              <span className={`${pill} ${data.interim_board ? 'border-amber-500/40 text-amber-200 bg-amber-500/10' : 'border-white/15 text-gray-300'}`}>
                 Board: {data.board_source?.toUpperCase() ?? 'unknown'}
                 {data.interim_board && ' (interim until ATC publishes)'}
               </span>
               <span
-                className="px-2 py-0.5 rounded border border-white/10 text-gray-400"
+                className={`${pill} border-white/15 text-gray-300`}
                 title={data.inputs.regular_season_end ? 'Only players on a roster when the regular season ended can be kept: playoff pickups and drops don’t count.' : undefined}
               >
                 {data.inputs.regular_season_end
                   ? <>Rosters: end of the {data.inputs.roster_season} regular season{data.inputs.roster_as_of && ` (${seasonDay(data.inputs.roster_as_of)})`}</>
                   : <>Rosters: {data.inputs.roster_season} ESPN</>}
               </span>
-              <span className={`px-2 py-0.5 rounded border ${data.inputs.draft_order_source === 'default' ? 'border-white/10 text-gray-500' : 'border-white/10 text-gray-400'}`}>
+              <span className={`${pill} border-white/15 text-gray-300`}>
                 Draft order: {data.inputs.draft_order_source === 'draft board' ? 'from the draft board' : 'default (reverse standings)'}
                 {data.inputs.pick_trades.length > 0 && `, ${data.inputs.pick_trades.length} traded pick${data.inputs.pick_trades.length > 1 ? 's' : ''}`}
               </span>
-              <span className="px-2 py-0.5 rounded border border-white/10 text-gray-500" title="What our pick is expected to draft, from simulated drafts">
+              <span className={`${pill} border-white/15 text-gray-300`} title="What our pick is expected to draft, from simulated drafts">
                 Our R1 pick ≈ {fmt(data.curves.ours.by_round['1'])}, R10 ≈ {fmt(data.curves.ours.by_round['10'])}, R20 ≈ {fmt(data.curves.ours.by_round['20'])}
               </span>
             </div>
 
-            <div className="grid grid-cols-1 xl:grid-cols-5 gap-4 mb-4">
+            <div className="grid grid-cols-1 xl:grid-cols-5 gap-5 mb-5">
               {/* Our keepers */}
-              <section className="xl:col-span-3 bg-[#161b22] border border-white/[0.06] rounded-lg p-4">
-                <div className="flex items-baseline justify-between mb-2">
-                  <h2 className="text-sm font-semibold text-white">Our best keepers</h2>
+              <section className={`xl:col-span-3 ${panel}`}>
+                <div className="flex items-baseline justify-between gap-3 mb-3">
+                  <h2 className="text-lg font-semibold text-white">Our best keepers</h2>
                   {myTeam && (
-                    <span className="text-xs text-gray-500">
-                      Total <span className={`font-mono ${signColor(myTeam.keepers_total)}`}>{fmtSigned(myTeam.keepers_total)}</span>
+                    <span className="text-sm text-gray-400">
+                      Total <span className={`font-mono font-semibold ${signColor(myTeam.keepers_total)}`}>{fmtSigned(myTeam.keepers_total)}</span>
                     </span>
                   )}
                 </div>
                 {myTeam ? (
                   <>
                     <TeamNotes team={myTeam} />
-                    <div className="mt-2"><KeeperTable keepers={myTeam.keepers} /></div>
-                    <h3 className="text-[11px] text-gray-500 uppercase tracking-wider mt-5 mb-1">Every option</h3>
+                    <div className="mt-3"><KeeperTable keepers={myTeam.keepers} /></div>
+                    <h3 className="text-sm font-semibold text-gray-300 uppercase tracking-wider mt-6 mb-2">Every option</h3>
                     <CandidateTable candidates={myTeam.candidates} />
                     <Unresolved team={myTeam} />
                   </>
                 ) : (
-                  <div className="text-xs text-gray-500">Our team isn&apos;t in the league data.</div>
+                  <div className="text-sm text-gray-400">Our team isn&apos;t in the league data.</div>
                 )}
               </section>
 
               {/* Trade targets */}
-              <section className="xl:col-span-2 bg-[#161b22] border border-white/[0.06] rounded-lg p-4">
-                <h2 className="text-sm font-semibold text-white mb-1">Trade targets</h2>
-                <p className="text-[11px] text-gray-500 mb-2">
+              <section className={`xl:col-span-2 ${panel}`}>
+                <h2 className="text-lg font-semibold text-white mb-1">Trade targets</h2>
+                <p className="text-sm leading-relaxed text-gray-400 mb-3">
                   Rivals&apos; players who would improve our keeper set. <em>Gain</em> is what our position gains with
                   the player; <em>their loss</em> is what their position drops without them. A player their team
-                  won&apos;t keep costs them nothing.
+                  won&apos;t keep costs them nothing. Tap one to try it in the trade calculator.
                 </p>
                 {targets.length === 0 ? (
-                  <div className="text-xs text-gray-500">No rival player would beat our current keepers.</div>
+                  <div className="text-sm text-gray-400">No rival player would beat our current keepers.</div>
                 ) : (
-                  <table className="w-full text-xs">
-                    <thead>
-                      <tr className="text-[10px] text-gray-500 uppercase tracking-wider">
-                        <th className="text-left font-medium py-1">Player</th>
-                        <th className="text-left font-medium">Team</th>
-                        <th className="text-right font-medium">Cost</th>
-                        <th className="text-right font-medium">Gain</th>
-                        <th className="text-right font-medium">Their loss</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {targets.map((t) => (
-                        <tr
-                          key={t.mlb_id}
-                          className="border-t border-white/[0.04] hover:bg-white/[0.02] cursor-pointer"
-                          onClick={() => { resetTrade(t.team_id); setGetPlayers(new Set([t.mlb_id])) }}
+                  <ul className="divide-y divide-white/[0.06]">
+                    {targets.map((t) => (
+                      <li key={t.mlb_id}>
+                        <button
+                          className="w-full py-2.5 text-left hover:bg-white/[0.03] -mx-2 px-2 rounded"
+                          onClick={() => {
+                            resetTrade(t.team_id)
+                            setGetPlayers(new Set([t.mlb_id]))
+                            calculatorRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+                          }}
                           title="Open in the trade calculator"
                         >
-                          <td className="py-1">
-                            <span className="text-white">{t.name}</span>
-                            <span className="text-gray-600 text-[10px] ml-1">{t.position ?? ''}</span>
-                            {!t.kept && <span className="ml-1.5 px-1 rounded text-[9px] text-sky-300 bg-sky-500/10">extra</span>}
-                          </td>
-                          <td className="text-gray-500 truncate max-w-[8rem]">{t.team_name}</td>
-                          <td className="text-right"><CostCell cost={t.cost} nominal={t.nominal_cost} /></td>
-                          <td className="text-right font-mono text-emerald-400">{fmtSigned(t.value_to_us)}</td>
-                          <td className={`text-right font-mono ${signColor(t.cost_to_team)}`}>{fmtSigned(t.cost_to_team)}</td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
+                          <div className="flex items-baseline justify-between gap-3">
+                            <span className="min-w-0">
+                              <span className="text-base text-white">{t.name}</span>
+                              <span className="ml-1.5 text-sm text-gray-400">{t.position ?? ''}</span>
+                              {!t.kept && <span className="ml-2 px-1.5 py-0.5 rounded text-xs text-sky-200 bg-sky-500/15">extra</span>}
+                            </span>
+                            <span className="shrink-0 font-mono font-semibold text-emerald-400">{fmtSigned(t.value_to_us)}</span>
+                          </div>
+                          <div className="mt-1 flex items-end justify-between gap-3 text-sm">
+                            <TeamLabel id={t.team_id} info={teamInfo} fallback={t.team_name} className="text-sm" />
+                            <span className="flex shrink-0 gap-4 text-gray-300">
+                              <Stat label="Cost"><CostCell cost={t.cost} nominal={t.nominal_cost} /></Stat>
+                              <Stat label="Their loss"><span className={`font-mono ${signColor(t.cost_to_team)}`}>{fmtSigned(t.cost_to_team)}</span></Stat>
+                            </span>
+                          </div>
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
                 )}
               </section>
             </div>
 
             {/* Trade calculator */}
-            <section className="bg-[#161b22] border border-white/[0.06] rounded-lg p-4 mb-4">
-              <div className="flex flex-wrap items-center gap-3 mb-3">
-                <h2 className="text-sm font-semibold text-white">Trade calculator</h2>
-                <select
-                  value={partner ?? ''}
-                  onChange={(e) => resetTrade(e.target.value ? Number(e.target.value) : null)}
-                  className="bg-[#0d1117] border border-white/10 rounded px-2 py-1 text-xs text-white"
-                >
-                  <option value="">Choose a partner...</option>
-                  {rivals.map((t) => <option key={t.team_id} value={t.team_id}>{t.name}</option>)}
-                </select>
-                <span className="text-[11px] text-gray-500">
-                  Players keep their keeper status when traded; picks follow the 25-pick cap.
-                </span>
-              </div>
+            <section ref={calculatorRef} className={`${panel} mb-5 scroll-mt-4`}>
+              <h2 className="text-lg font-semibold text-white mb-1">Trade calculator</h2>
+              <p className="text-sm text-gray-400 mb-3">
+                Players keep their keeper status when traded; picks follow the 25-pick cap.
+              </p>
+              <label className="block text-sm text-gray-400 mb-1" htmlFor="trade-partner">Trade with</label>
+              <select
+                id="trade-partner"
+                value={partner ?? ''}
+                onChange={(e) => resetTrade(e.target.value ? Number(e.target.value) : null)}
+                className="w-full sm:w-auto sm:min-w-80 min-h-10 bg-[#0d1117] border border-white/15 rounded px-2 text-base sm:text-sm text-white mb-4"
+              >
+                <option value="">Choose a partner...</option>
+                {rivals.map((t) => <option key={t.team_id} value={t.team_id}>{teamOption(t.team_id, teamInfo, t.name)}</option>)}
+              </select>
               {myTeam && partnerTeam && (
                 <>
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
                     <div>
-                      <div className="text-[10px] text-red-400/70 uppercase tracking-wider mb-1">We send</div>
+                      <div className="text-sm font-semibold text-red-300 uppercase tracking-wider mb-2">We send</div>
                       <PlayerChecklist candidates={myTeam.candidates} selected={givePlayers}
                         onToggle={(id) => { setGivePlayers((s) => toggle(s, id)); setTradeResult(null) }} />
-                      <div className="text-[10px] text-gray-500 mt-2 mb-1">Our picks</div>
+                      <div className="text-sm text-gray-400 mt-3 mb-2">Our picks <span className="text-gray-500">(dashed: spent on a keeper)</span></div>
                       <PickChips picks={myTeam.picks} selected={givePicks} teamNames={teamNames}
                         onToggle={(k) => { setGivePicks((s) => toggle(s, k)); setTradeResult(null) }} />
                     </div>
                     <div>
-                      <div className="text-[10px] text-emerald-400/70 uppercase tracking-wider mb-1">We get from {partnerTeam.name}</div>
+                      <div className="text-sm font-semibold text-emerald-300 uppercase tracking-wider mb-2">We get from {partnerTeam.name}</div>
                       <PlayerChecklist candidates={partnerTeam.candidates} selected={getPlayers}
                         onToggle={(id) => { setGetPlayers((s) => toggle(s, id)); setTradeResult(null) }} />
-                      <div className="text-[10px] text-gray-500 mt-2 mb-1">Their picks</div>
+                      <div className="text-sm text-gray-400 mt-3 mb-2">Their picks</div>
                       <PickChips picks={partnerTeam.picks} selected={getPicks} teamNames={teamNames}
                         onToggle={(k) => { setGetPicks((s) => toggle(s, k)); setTradeResult(null) }} />
                     </div>
                   </div>
-                  <div className="mt-3 flex items-center gap-3">
-                    <button
-                      onClick={evaluateTrade}
-                      disabled={tradeLoading || tradeIsEmpty}
-                      className="px-4 py-1.5 bg-blue-600 text-white text-sm font-medium rounded hover:bg-blue-500 disabled:opacity-40 disabled:cursor-not-allowed"
-                    >
+                  <div className="mt-5 flex flex-wrap items-center gap-3">
+                    <button onClick={evaluateTrade} disabled={tradeLoading || tradeIsEmpty} className={`${primaryButton} w-full sm:w-auto`}>
                       {tradeLoading ? 'Evaluating...' : 'Evaluate trade'}
                     </button>
-                    {tradeError && <span className="text-xs text-red-400">{tradeError}</span>}
+                    {tradeError && <span className="text-sm text-red-300">{tradeError}</span>}
                   </div>
                   {tradeResult && (
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
-                      <div className="border border-white/[0.06] rounded p-3">
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-5">
+                      <div className="border border-white/[0.08] rounded-lg p-4">
                         <div className="flex items-baseline justify-between mb-2">
-                          <span className="text-xs text-gray-400">Us after the trade</span>
-                          <span className={`font-mono text-sm font-semibold ${signColor(tradeResult.delta_a)}`}>{fmtSigned(tradeResult.delta_a)}</span>
+                          <span className="text-sm text-gray-300">Us after the trade</span>
+                          <span className={`font-mono text-base font-semibold ${signColor(tradeResult.delta_a)}`}>{fmtSigned(tradeResult.delta_a)}</span>
                         </div>
                         <KeeperTable keepers={tradeResult.keepers_a} />
                       </div>
-                      <div className="border border-white/[0.06] rounded p-3">
+                      <div className="border border-white/[0.08] rounded-lg p-4">
                         <div className="flex items-baseline justify-between mb-2">
-                          <span className="text-xs text-gray-400">{partnerTeam.name} after the trade</span>
-                          <span className={`font-mono text-sm font-semibold ${signColor(tradeResult.delta_b)}`}>{fmtSigned(tradeResult.delta_b)}</span>
+                          <span className="text-sm text-gray-300">{partnerTeam.name} after the trade</span>
+                          <span className={`font-mono text-base font-semibold ${signColor(tradeResult.delta_b)}`}>{fmtSigned(tradeResult.delta_b)}</span>
                         </div>
                         <KeeperTable keepers={tradeResult.keepers_b} teamName={partnerTeam.name} />
                       </div>
-                      <div className="md:col-span-2 text-[11px] text-gray-500">
+                      <div className="md:col-span-2 text-sm leading-relaxed text-gray-400">
                         {tradeResult.delta_a > 0 && tradeResult.delta_b >= 0
                           ? 'Both sides gain: a trade worth proposing.'
                           : tradeResult.delta_a > 0
@@ -719,18 +810,18 @@ export default function KeeperLabPage() {
 
             {/* League keepers */}
             <section>
-              <h2 className="text-sm font-semibold text-white mb-1">Predicted league keepers</h2>
-              <p className="text-[11px] text-gray-500 mb-2">
+              <h2 className="text-lg font-semibold text-white mb-1">Predicted league keepers</h2>
+              <p className="text-sm leading-relaxed text-gray-400 mb-3 max-w-3xl">
                 Each team keeps the set worth the most against what its own picks would draft. Rivals&apos; picks are
                 valued at the league&apos;s average for the round; ours at what our board would take, which is higher,
                 so our keepers&apos; surplus reads smaller than theirs for the same player.
               </p>
-              <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">
+              <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
                 {rivals.map((team) => (
-                  <div key={team.team_id} className="bg-[#161b22] border border-white/[0.06] rounded-lg p-3">
-                    <div className="flex items-baseline justify-between mb-1">
-                      <span className="text-sm text-white">{team.name}</span>
-                      <span className={`text-xs font-mono ${signColor(team.keepers_total)}`}>{fmtSigned(team.keepers_total)}</span>
+                  <div key={team.team_id} className={panel}>
+                    <div className="flex items-start justify-between gap-3 mb-2">
+                      <TeamLabel id={team.team_id} info={teamInfo} fallback={team.name} className="text-base font-semibold" />
+                      <span className={`shrink-0 font-mono font-semibold ${signColor(team.keepers_total)}`}>{fmtSigned(team.keepers_total)}</span>
                     </div>
                     <TeamNotes team={team} />
                     <div className="mt-2"><KeeperTable keepers={team.keepers} teamName={team.name} /></div>

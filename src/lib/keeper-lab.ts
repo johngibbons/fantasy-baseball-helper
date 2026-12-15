@@ -2,7 +2,13 @@
 import type { RoundPickTrade } from './draft-order'
 
 export interface LabPlayer { name: string; player_type: string | null }
-export interface LabTeamInput { team_id: number; name: string; players: LabPlayer[] }
+export interface LabTeamInput {
+  team_id: number
+  name: string
+  /** The manager's name (or names), from ESPN's league members. */
+  manager?: string | null
+  players: LabPlayer[]
+}
 
 /** What the lab was computed from, returned so the page can re-run it (e.g.
  * with a trade to evaluate) without fetching ESPN again. */
