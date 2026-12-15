@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, useEffect, useMemo, useCallback, useRef } from 'react'
-import { Plus } from 'lucide-react'
+import { Download, Plus } from 'lucide-react'
 import KeeperHistoryPanel from './KeeperHistoryPanel'
 import { EmptyState } from '@/components/ui'
 import Link from 'next/link'
@@ -253,6 +253,37 @@ function surplusBg(v: number): string {
 // Keys carry the season as well as the team, so keeper work saved for one
 // season is never loaded (and then saved to the server) as another's.
 
+/** Set once My team is picked on this page, so it wins over the Settings default. */
+const MY_TEAM_CHOSEN_KEY = 'keeperMyTeamChosen'
+
+interface EspnKeeperRosters {
+  season: number
+  regular_season_end: boolean
+  has_draft: boolean
+  teams: { team_id: number; name: string; roster: RosterEntry[] }[]
+}
+
+/** The connected league and the default team saved for it in Settings. */
+async function fetchLeague(): Promise<{ id: string; defaultTeamId: number | null } | null> {
+  try {
+    const leagues: { id: string }[] = await (await fetch('/api/leagues')).json()
+    const id = leagues[0]?.id
+    if (!id) return null
+    let defaultTeamId: number | null = null
+    try {
+      const res = await fetch(`/api/leagues/${id}/credentials`)
+      if (res.ok) {
+        const raw = (await res.json()).default_team_id
+        const n = raw == null || raw === '' ? NaN : Number(raw)
+        if (Number.isFinite(n)) defaultTeamId = n
+      }
+    } catch { /* no default */ }
+    return { id, defaultTeamId }
+  } catch {
+    return null
+  }
+}
+
 function teamKey(name: string, teamId: number | string): string {
   return `${seasonStorageKey(name)}_${teamId}`
 }
@@ -424,6 +455,13 @@ export default function KeepersPage() {
   const fadeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const serverHydratedRef = useRef(false)
 
+  // End-of-regular-season rosters from ESPN, to pre-fill an empty roster
+  const [leagueId, setLeagueId] = useState<string | null>(null)
+  const espnRostersRef = useRef<Promise<EspnKeeperRosters> | null>(null)
+  const [espnStatus, setEspnStatus] = useState<{ state: 'idle' | 'loading' | 'loaded' | 'error'; message?: string }>({ state: 'idle' })
+  const selectedTeamRef = useRef<number | null>(null)
+  selectedTeamRef.current = selectedTeamId
+
   // Computed: is viewing my team?
   const isMyTeam = selectedTeamId != null && selectedTeamId === myTeamId
 
@@ -450,22 +488,24 @@ export default function KeepersPage() {
         }
       } catch { /* fall through to localStorage */ }
 
-      // Restore persisted myTeamId (may have been updated by server hydration)
+      // My team: one picked on this page, else the default team saved in
+      // Settings, else one saved earlier. With none, ask rather than guess.
+      const league = await fetchLeague()
+      setLeagueId(league?.id ?? null)
+      const isTeam = (id: number | null | undefined): id is number =>
+        id != null && teams.some((t) => t.id === id)
+      let saved: number | null = null
+      let chosen = false
       try {
-        const savedMyTeam = localStorage.getItem('keeperMyTeamId')
-        if (savedMyTeam) {
-          const id = parseInt(savedMyTeam)
-          setMyTeamId(id)
-          setSelectedTeamId(id)
-        } else {
-          // Default to first team
-          setMyTeamId(teams[0]?.id ?? null)
-          setSelectedTeamId(teams[0]?.id ?? null)
-        }
-      } catch {
-        setMyTeamId(teams[0]?.id ?? null)
-        setSelectedTeamId(teams[0]?.id ?? null)
-      }
+        const raw = localStorage.getItem('keeperMyTeamId')
+        saved = raw ? parseInt(raw) : null
+        chosen = localStorage.getItem(MY_TEAM_CHOSEN_KEY) === '1'
+      } catch { /* ignore */ }
+      const id = chosen && isTeam(saved)
+        ? saved
+        : isTeam(league?.defaultTeamId) ? league.defaultTeamId : isTeam(saved) ? saved : null
+      setMyTeamId(id)
+      setSelectedTeamId(id)
     })
   }, [])
 
@@ -475,10 +515,12 @@ export default function KeepersPage() {
 
     if (selectedTeamId === myTeamId) {
       // Load my team data
-      const savedRoster = loadTeamRoster(selectedTeamId)
+      setEspnStatus({ state: 'idle' })
+      const saved = loadTeamRoster(selectedTeamId)
+      const savedRoster = saved && saved.length > 0 ? saved : null
       const currentRoster = savedRoster || DEFAULT_ROSTER
-      if (savedRoster) setRoster(savedRoster)
-      else setRoster(DEFAULT_ROSTER)
+      setRoster(currentRoster)
+      if (currentRoster.length === 0) loadEspnRoster(selectedTeamId, false)
 
       const savedResolved = loadTeamResolved(selectedTeamId)
       if (savedResolved) {
@@ -711,9 +753,53 @@ export default function KeepersPage() {
     setRoster((prev) => [...prev, { name: '', draftRound: null, keeperSeason: 1 }])
   }
 
+  /**
+   * Fill my roster from ESPN's end-of-regular-season rosters. Without `force`
+   * it only fills a roster that is still empty, so it never overwrites edits.
+   */
+  function loadEspnRoster(teamId: number, force: boolean) {
+    if (!leagueId) return
+    if (!espnRostersRef.current) {
+      espnRostersRef.current = fetch(`/api/keepers/rosters?leagueId=${encodeURIComponent(leagueId)}`)
+        .then(async (res) => {
+          const data = await res.json()
+          if (!res.ok) throw new Error(data.error ?? 'Could not load rosters from ESPN.')
+          return data as EspnKeeperRosters
+        })
+      // A failed load can be retried.
+      espnRostersRef.current.catch(() => { espnRostersRef.current = null })
+    }
+    setEspnStatus({ state: 'loading' })
+    espnRostersRef.current
+      .then((data) => {
+        if (selectedTeamRef.current !== teamId) return
+        const team = data.teams.find((t) => t.team_id === teamId)
+        if (!team || team.roster.length === 0) {
+          setEspnStatus({ state: 'error', message: 'ESPN has no roster for this team.' })
+          return
+        }
+        setRoster((prev) => (force || prev.length === 0 ? team.roster : prev))
+        if (force) {
+          setResolvedPlayers(null)
+          setUnmatchedPlayers([])
+          setSelectedKeepers(new Set())
+        }
+        const when = data.regular_season_end ? `as the ${data.season} regular season ended` : `from ESPN (${data.season})`
+        setEspnStatus({
+          state: 'loaded',
+          message: `Loaded ${team.roster.length} players ${when}.` +
+            (data.has_draft ? ' Check acquisition and keeper season before resolving.' : ' ESPN had no draft results, so set each player\'s draft round.'),
+        })
+      })
+      .catch((e: Error) => {
+        if (selectedTeamRef.current === teamId) setEspnStatus({ state: 'error', message: e.message })
+      })
+  }
+
   function resetRoster() {
     if (myTeamId == null) return
     setRoster(DEFAULT_ROSTER)
+    if (DEFAULT_ROSTER.length === 0) loadEspnRoster(myTeamId, true)
     setResolvedPlayers(null)
     setUnmatchedPlayers([])
     setSelectedKeepers(new Set())
@@ -866,6 +952,7 @@ export default function KeepersPage() {
                 value={myTeamId ?? ''}
                 onChange={(e) => {
                   const id = e.target.value ? parseInt(e.target.value) : null
+                  try { localStorage.setItem(MY_TEAM_CHOSEN_KEY, '1') } catch { /* ignore */ }
                   setMyTeamId(id)
                   if (id != null) setSelectedTeamId(id)
                 }}
@@ -959,7 +1046,20 @@ export default function KeepersPage() {
                   <h2 className="section-title">
                     End-of-season roster <span className="font-normal text-fg-subtle">({roster.length} players)</span>
                   </h2>
-                  <div className="flex gap-2">
+                  <div className="flex flex-wrap gap-2">
+                    {leagueId && myTeamId != null && (
+                      <button
+                        onClick={() => {
+                          if (roster.length === 0 || confirm('Replace this roster with the one from ESPN?')) {
+                            loadEspnRoster(myTeamId, true)
+                          }
+                        }}
+                        disabled={espnStatus.state === 'loading'}
+                        className="btn btn-secondary btn-sm"
+                      >
+                        <Download className="size-4" aria-hidden /> {espnStatus.state === 'loading' ? 'Loading…' : 'Load from ESPN'}
+                      </button>
+                    )}
                     <button
                       onClick={addRosterEntry}
                       className="btn btn-secondary btn-sm"
@@ -975,6 +1075,12 @@ export default function KeepersPage() {
                     </button>
                   </div>
                 </div>
+
+                {espnStatus.message && (
+                  <p className={`text-sm mb-3 ${espnStatus.state === 'error' ? 'text-negative' : 'text-fg-subtle'}`} role="status">
+                    {espnStatus.message}
+                  </p>
+                )}
 
                 <div className="overflow-x-auto">
                   <table className="w-full">
@@ -992,7 +1098,7 @@ export default function KeepersPage() {
                         <tr>
                           <td colSpan={5}>
                             <EmptyState
-                              title="No players on this roster yet"
+                              title={espnStatus.state === 'loading' ? 'Loading roster from ESPN…' : 'No players on this roster yet'}
                               action={<button onClick={addRosterEntry} className="btn btn-secondary btn-sm"><Plus className="size-4" aria-hidden /> Add player</button>}
                             >
                               Add each player this team had when the regular season ended, then resolve them to see keeper costs.
@@ -1444,7 +1550,10 @@ export default function KeepersPage() {
             </div>
           </>
         ) : (
-          <div className="text-center py-16 text-fg-subtle">Select a team above to manage keepers</div>
+          <EmptyState title="Which team is yours?">
+            Pick it under My team above, or set a default team in{' '}
+            <Link href="/settings" className="text-accent-fg underline">Settings</Link>.
+          </EmptyState>
         )}
       </div>
     </main>
