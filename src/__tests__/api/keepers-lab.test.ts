@@ -11,7 +11,11 @@ import { DEFAULT_PICK_TRADES } from '../../lib/draft-order'
 jest.mock('../../lib/prisma', () => ({
   prisma: { league: { findUnique: jest.fn() } },
 }))
-jest.mock('../../lib/espn-api')
+// The ESPN calls are mocked; the helpers that only shape ESPN's data are real.
+jest.mock('../../lib/espn-api', () => ({
+  ...jest.requireActual('../../lib/espn-api'),
+  ESPNApi: { getTeams: jest.fn(), getRosters: jest.fn(), getSchedule: jest.fn(), getSeasonDays: jest.fn() },
+}))
 
 const mockPrisma = prisma as any
 const mockESPNApi = ESPNApi as jest.Mocked<typeof ESPNApi>
@@ -82,12 +86,12 @@ describe('/api/keepers/lab', () => {
     // The recorded 2027 pick trades apply even with no draft board.
     expect(body.pick_trades).toEqual(DEFAULT_PICK_TRADES[CURRENT_SEASON] ?? [])
     expect(body.teams).toHaveLength(10)
-    expect(body.teams.find((t: any) => t.team_id === 9)).toEqual({ team_id: 9, name: 'T9', players: [] })
+    expect(body.teams.find((t: any) => t.team_id === 9)).toEqual({ team_id: 9, name: 'T9', manager: null, players: [] })
     expect(body.teams.slice(0, 2)).toEqual([
-      { team_id: 8, name: 'My Team', players: [
+      { team_id: 8, name: 'My Team', manager: null, players: [
         { name: 'Big Bat', player_type: 'hitter' }, { name: 'Ace Arm', player_type: 'pitcher' },
       ] },
-      { team_id: 3, name: 'Rival Club', players: [{ name: 'Closer Guy', player_type: 'pitcher' }] },
+      { team_id: 3, name: 'Rival Club', manager: null, players: [{ name: 'Closer Guy', player_type: 'pitcher' }] },
     ])
     const data = await res.json()
     expect(data.inputs).toMatchObject({ roster_season: PREVIOUS_SEASON, draft_order_source: 'default' })
@@ -146,6 +150,19 @@ describe('/api/keepers/lab', () => {
       expect(backendCall().body.teams[0].players.map((p: any) => p.name)).toEqual(['Big Bat', 'Playoff Add'])
       expect((await res.json()).inputs).toMatchObject({ regular_season_end: false, roster_as_of: null })
     })
+  })
+
+  it('names each team as ESPN does now, with its managers', async () => {
+    mockESPNApi.getTeams.mockResolvedValue([
+      { ...TEAMS[0], name: 'The Notorious G.I.B.', managers: ['John G.'] },
+      { ...TEAMS[1], name: 'Trash Pandas', managers: ['Alex Rivera', 'Sam Lee'] },
+      ...TEAMS.slice(2),
+    ] as any)
+    await POST(makeRequest({ leagueId: 'espn_77166_2027', teamId: '8' }))
+    const teams = backendCall().body.teams
+    expect(teams.slice(0, 3).map((t: any) => [t.name, t.manager])).toEqual([
+      ['The Notorious G.I.B.', 'John G.'], ['Trash Pandas', 'Alex Rivera & Sam Lee'], ['T9', null],
+    ])
   })
 
   it('takes the order and pick trades from the draft board when it covers the league', async () => {

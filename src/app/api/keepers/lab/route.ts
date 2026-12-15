@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
-import { ESPNApi, type ESPNRosterEntry } from '@/lib/espn-api'
+import { ESPNApi, teamName, type ESPNRosterEntry } from '@/lib/espn-api'
 import { CURRENT_SEASON, PREVIOUS_SEASON } from '@/lib/season'
 import { defaultDraftOrder, seasonPickTrades, toRoundPickTrades } from '@/lib/draft-order'
 import type { LabInputs, LabPlayer, LabTeamInput } from '@/lib/keeper-lab'
@@ -125,7 +125,8 @@ export async function POST(request: NextRequest) {
       }
       const teams: LabTeamInput[] = fetched.teams.map((t) => ({
         team_id: t.id,
-        name: [t.location, t.nickname].filter(Boolean).join(' ') || t.abbrev || `Team ${t.id}`,
+        name: teamName(t),
+        manager: t.managers?.length ? t.managers.join(' & ') : null,
         players: toLabPlayers(fetched.rosters[t.id] ?? []),
       }))
       const board = await fetchDraftBoard(teams.map((t) => t.team_id))

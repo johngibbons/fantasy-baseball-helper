@@ -1,4 +1,4 @@
-import { ESPNApi } from '../../lib/espn-api'
+import { ESPNApi, memberName, teamName, withManagers } from '../../lib/espn-api'
 
 // Mock fetch
 const mockFetch = jest.fn()
@@ -100,7 +100,8 @@ describe('ESPN API', () => {
           }
         }
       )
-      expect(result).toEqual(mockResponse.teams)
+      // With no league members in the answer, no team has a manager's name.
+      expect(result).toEqual(mockResponse.teams.map((t: any) => ({ ...t, managers: [] })))
     })
 
     it('should handle teams not found', async () => {
@@ -396,5 +397,27 @@ describe('ESPN API', () => {
       })
       expect(result).toHaveLength(0)
     })
+  })
+})
+
+describe('team names and managers', () => {
+  const team = { id: 3, abbrev: 'TP', location: '', nickname: '', owners: ['{A}', '{B}'] }
+
+  it('names a team as ESPN does now, else from its old split name, else its abbreviation', () => {
+    expect(teamName({ ...team, name: 'Trash Pandas' })).toBe('Trash Pandas')
+    expect(teamName({ ...team, location: 'Trash', nickname: 'Pandas' })).toBe('Trash Pandas')
+    expect(teamName(team)).toBe('TP')
+    expect(teamName({ ...team, abbrev: '' })).toBe('Team 3')
+  })
+
+  it('finds each team’s managers among the league’s members', () => {
+    const members = [
+      { id: '{A}', firstName: 'Alex', lastName: 'Rivera', displayName: 'arivera' },
+      { id: '{B}', displayName: 'samlee' },
+      { id: '{C}', firstName: 'Other', lastName: 'Person' },
+    ]
+    expect(withManagers([team], members)[0].managers).toEqual(['Alex Rivera', 'samlee'])
+    expect(withManagers([{ ...team, owners: [] }], members)[0].managers).toEqual([])
+    expect(memberName({})).toBeNull()
   })
 })
