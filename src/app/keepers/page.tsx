@@ -840,9 +840,9 @@ export default function KeepersPage() {
 
   return (
     <main className="min-h-screen bg-gray-950">
-      <div className="max-w-[90rem] mx-auto px-6 py-6">
+      <div className="max-w-[90rem] mx-auto px-4 sm:px-6 py-6">
         {/* Header */}
-        <div className="flex items-center justify-between mb-4">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between mb-4">
           <div>
             <h1 className="text-2xl font-bold text-white">Keeper Analysis</h1>
             <p className="text-sm text-gray-500 mt-1">
@@ -857,9 +857,9 @@ export default function KeepersPage() {
               )}
             </p>
           </div>
-          <div className="flex gap-2 items-center">
-            <div className="flex items-center gap-2 mr-4">
-              <label className="text-gray-500 text-xs">My team:</label>
+          <div className="flex flex-wrap gap-2 items-center">
+            <div className="flex items-center gap-2 sm:mr-4 min-w-0">
+              <label className="text-gray-400 text-sm shrink-0">My team:</label>
               <select
                 value={myTeamId ?? ''}
                 onChange={(e) => {
@@ -867,7 +867,7 @@ export default function KeepersPage() {
                   setMyTeamId(id)
                   if (id != null) setSelectedTeamId(id)
                 }}
-                className="bg-gray-800 border border-gray-700 rounded-lg px-2 py-1 text-xs text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="min-w-0 max-w-full min-h-10 bg-gray-800 border border-gray-700 rounded-lg px-2 text-base sm:text-sm text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
               >
                 <option value="">Select...</option>
                 {leagueTeams.map((t) => (
@@ -877,7 +877,7 @@ export default function KeepersPage() {
             </div>
             <button
               onClick={exportToDraft}
-              className="px-4 py-1.5 text-xs font-medium rounded-lg bg-emerald-600 text-white hover:bg-emerald-500 transition-colors"
+              className="min-h-10 px-4 text-sm font-medium rounded-lg bg-emerald-600 text-white hover:bg-emerald-500 transition-colors"
             >
               Export to Draft
             </button>
@@ -910,14 +910,14 @@ export default function KeepersPage() {
               <button
                 key={team.id}
                 onClick={() => setSelectedTeamId(team.id)}
-                className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all whitespace-nowrap flex items-center gap-1.5 ${
+                className={`min-h-10 px-3 rounded-lg text-sm font-semibold transition-all whitespace-nowrap flex items-center gap-1.5 shrink-0 ${
                   isActive
                     ? isMine ? 'bg-blue-600 text-white shadow-md shadow-blue-500/20' : 'bg-gray-600 text-white shadow-md'
                     : 'bg-gray-800 text-gray-400 hover:bg-gray-700 hover:text-gray-200'
                 }`}
               >
                 {teamDisplayName(team)}
-                {isMine && <span className="text-[8px] opacity-70">(me)</span>}
+                {isMine && <span className="text-xs opacity-70">(me)</span>}
                 {hasKeepers && <span className={`w-1.5 h-1.5 rounded-full ${isActive ? 'bg-white/60' : 'bg-emerald-500'}`} />}
               </button>
             )
@@ -936,14 +936,14 @@ export default function KeepersPage() {
                 {showAnalysis && (
                   <button
                     onClick={() => setEditingRoster(true)}
-                    className="px-3 py-1.5 text-xs font-medium rounded-lg bg-gray-800 text-gray-300 hover:bg-gray-700 transition-colors"
+                    className="min-h-10 px-3 text-sm font-medium rounded-lg bg-gray-800 text-gray-300 hover:bg-gray-700 transition-colors"
                   >
                     Edit Roster
                   </button>
                 )}
                 <button
                   onClick={resetRoster}
-                  className="px-3 py-1.5 text-xs font-medium rounded-lg bg-gray-800 text-gray-400 hover:bg-gray-700 transition-colors"
+                  className="min-h-10 px-3 text-sm font-medium rounded-lg bg-gray-800 text-gray-400 hover:bg-gray-700 transition-colors"
                 >
                   Reset
                 </button>
@@ -978,10 +978,10 @@ export default function KeepersPage() {
                   <table className="w-full">
                     <thead>
                       <tr className="border-b border-gray-800">
-                        <th className="text-left text-[11px] font-medium text-gray-500 uppercase tracking-wider py-2 px-2">Player</th>
-                        <th className="text-left text-[11px] font-medium text-gray-500 uppercase tracking-wider py-2 px-2 w-40">Acquisition</th>
-                        <th className="text-center text-[11px] font-medium text-gray-500 uppercase tracking-wider py-2 px-2 w-24">Season</th>
-                        <th className="text-center text-[11px] font-medium text-gray-500 uppercase tracking-wider py-2 px-2 w-24">{CURRENT_SEASON} Cost</th>
+                        <th className="text-left text-xs font-medium text-gray-500 uppercase tracking-wider py-2 px-2">Player</th>
+                        <th className="text-left text-xs font-medium text-gray-500 uppercase tracking-wider py-2 px-2 w-40">Acquisition</th>
+                        <th className="text-center text-xs font-medium text-gray-500 uppercase tracking-wider py-2 px-2 w-24">Season</th>
+                        <th className="text-center text-xs font-medium text-gray-500 uppercase tracking-wider py-2 px-2 w-24">{CURRENT_SEASON} Cost</th>
                         <th className="w-10"></th>
                       </tr>
                     </thead>
@@ -1087,15 +1087,15 @@ export default function KeepersPage() {
                       <table className="w-full">
                         <thead className="bg-[#111827]/80 sticky top-0 z-10">
                           <tr>
-                            <th className="text-left text-[11px] font-medium text-gray-500 uppercase tracking-wider py-2 px-3">Player</th>
-                            <th className="text-center text-[11px] font-medium text-gray-500 uppercase tracking-wider py-2 px-2 w-12">Pos</th>
-                            <th className="text-left text-[11px] font-medium text-gray-500 uppercase tracking-wider py-2 px-2">Team</th>
-                            <th className="text-center text-[11px] font-medium text-gray-500 uppercase tracking-wider py-2 px-2 w-14">Rank</th>
-                            <th className="text-right text-[11px] font-medium text-gray-500 uppercase tracking-wider py-2 px-2 w-16">Value</th>
-                            <th className="text-center text-[11px] font-medium text-gray-500 uppercase tracking-wider py-2 px-2 w-14">Cost</th>
-                            <th className="text-right text-[11px] font-medium text-gray-500 uppercase tracking-wider py-2 px-2 w-16">Expctd</th>
-                            <th className="text-right text-[11px] font-medium text-gray-500 uppercase tracking-wider py-2 px-2 w-18">Surplus</th>
-                            <th className="text-center text-[11px] font-medium text-gray-500 uppercase tracking-wider py-2 px-2 w-12">Keep</th>
+                            <th className="text-left text-xs font-medium text-gray-500 uppercase tracking-wider py-2 px-3">Player</th>
+                            <th className="text-center text-xs font-medium text-gray-500 uppercase tracking-wider py-2 px-2 w-12">Pos</th>
+                            <th className="text-left text-xs font-medium text-gray-500 uppercase tracking-wider py-2 px-2">Team</th>
+                            <th className="text-center text-xs font-medium text-gray-500 uppercase tracking-wider py-2 px-2 w-14">Rank</th>
+                            <th className="text-right text-xs font-medium text-gray-500 uppercase tracking-wider py-2 px-2 w-16">Value</th>
+                            <th className="text-center text-xs font-medium text-gray-500 uppercase tracking-wider py-2 px-2 w-14">Cost</th>
+                            <th className="text-right text-xs font-medium text-gray-500 uppercase tracking-wider py-2 px-2 w-16">Expctd</th>
+                            <th className="text-right text-xs font-medium text-gray-500 uppercase tracking-wider py-2 px-2 w-18">Surplus</th>
+                            <th className="text-center text-xs font-medium text-gray-500 uppercase tracking-wider py-2 px-2 w-12">Keep</th>
                           </tr>
                         </thead>
                         <tbody>
@@ -1126,19 +1126,19 @@ export default function KeepersPage() {
                                       {r.matched_name}
                                     </Link>
                                     {r.match_confidence < 1 && (
-                                      <span className="text-[10px] text-amber-400" title={`Input: "${r.name}"`}>
+                                      <span className="text-xs text-amber-400" title={`Input: "${r.name}"`}>
                                         ~
                                       </span>
                                     )}
                                     {isOptimal && !isSelected && (
-                                      <span className="text-[9px] px-1 py-0.5 rounded bg-blue-500/20 text-blue-400 font-medium">
+                                      <span className="text-xs px-1 py-0.5 rounded bg-blue-500/20 text-blue-400 font-medium">
                                         OPT
                                       </span>
                                     )}
                                   </div>
                                 </td>
                                 <td className="py-1.5 px-2 text-center">
-                                  <span className={`inline-block px-1.5 py-0.5 rounded text-[10px] font-bold text-white ${posColor[r.primary_position] || 'bg-gray-600'}`}>
+                                  <span className={`inline-block px-1.5 py-0.5 rounded text-xs font-bold text-white ${posColor[r.primary_position] || 'bg-gray-600'}`}>
                                     {r.primary_position}
                                   </span>
                                 </td>
@@ -1190,7 +1190,7 @@ export default function KeepersPage() {
                           <span className="text-xs text-gray-300">{k.resolved.matched_name}</span>
                         </div>
                         <div className="flex items-center gap-2">
-                          <span className="text-[10px] text-gray-500">Rd {k.roundCost}</span>
+                          <span className="text-xs text-gray-500">Rd {k.roundCost}</span>
                           <span className={`text-xs font-mono font-semibold ${surplusBg(k.surplus)}`}>
                             +{k.surplus.toFixed(1)}
                           </span>
@@ -1198,7 +1198,7 @@ export default function KeepersPage() {
                       </div>
                     ))}
                     <div className="mt-3 pt-2 border-t border-gray-700 flex justify-between">
-                      <span className="text-[11px] text-gray-500">Total Surplus</span>
+                      <span className="text-xs text-gray-500">Total Surplus</span>
                       <span className="text-xs font-mono font-bold text-emerald-400">
                         +{optimalKeepers.reduce((s, k) => s + k.surplus, 0).toFixed(1)}
                       </span>
@@ -1206,7 +1206,7 @@ export default function KeepersPage() {
                     {selectedKeepers.size === 0 && (
                       <button
                         onClick={() => setSelectedKeepers(new Set(optimalKeepers.map((k) => k.resolved.mlb_id)))}
-                        className="mt-3 w-full px-2 py-1.5 text-[11px] font-medium rounded-md bg-blue-600/20 text-blue-400 hover:bg-blue-600/30 transition-colors"
+                        className="mt-3 w-full px-2 py-1.5 text-xs font-medium rounded-md bg-blue-600/20 text-blue-400 hover:bg-blue-600/30 transition-colors"
                       >
                         Select Optimal
                       </button>
@@ -1222,7 +1222,7 @@ export default function KeepersPage() {
                       Your Keepers ({selectedKeepers.size}/{MAX_KEEPERS})
                     </h3>
                     {selectedKeeperData.length === 0 ? (
-                      <p className="text-[11px] text-gray-600">Check players in the table to select keepers</p>
+                      <p className="text-xs text-gray-600">Check players in the table to select keepers</p>
                     ) : (
                       <>
                         {selectedKeeperData.map((k) => (
@@ -1232,7 +1232,7 @@ export default function KeepersPage() {
                               <span className="text-xs text-gray-300">{k.resolved.matched_name}</span>
                             </div>
                             <div className="flex items-center gap-2">
-                              <span className="text-[10px] text-gray-500">Rd {k.roundCost}</span>
+                              <span className="text-xs text-gray-500">Rd {k.roundCost}</span>
                               <span className={`text-xs font-mono font-semibold ${surplusBg(k.surplus)}`}>
                                 {k.surplus >= 0 ? '+' : ''}{k.surplus.toFixed(1)}
                               </span>
@@ -1240,7 +1240,7 @@ export default function KeepersPage() {
                           </div>
                         ))}
                         <div className="mt-3 pt-2 border-t border-gray-700 flex justify-between">
-                          <span className="text-[11px] text-gray-500">Total Surplus</span>
+                          <span className="text-xs text-gray-500">Total Surplus</span>
                           <span className={`text-xs font-mono font-bold ${
                             selectedKeeperData.reduce((s, k) => s + k.surplus, 0) >= 0 ? 'text-emerald-400' : 'text-red-400'
                           }`}>
@@ -1251,7 +1251,7 @@ export default function KeepersPage() {
                         {selectedKeepers.size === MAX_KEEPERS && (
                           <div className="mt-2 pt-2 border-t border-gray-700/50">
                             <div className="flex justify-between">
-                              <span className="text-[11px] text-gray-500">vs Optimal</span>
+                              <span className="text-xs text-gray-500">vs Optimal</span>
                               {(() => {
                                 const diff = selectedKeeperData.reduce((s, k) => s + k.surplus, 0)
                                   - optimalKeepers.reduce((s, k) => s + k.surplus, 0)
@@ -1284,7 +1284,7 @@ export default function KeepersPage() {
                         return (
                           <div key={r.mlb_id} className="mb-3 last:mb-0">
                             <div className="text-xs font-medium text-gray-300 mb-1">{r.matched_name}</div>
-                            <div className="flex items-center gap-1 text-[11px] text-gray-500">
+                            <div className="flex items-center gap-1 text-xs text-gray-500">
                               <span className="px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-400 font-mono">
                                 Rd {k.roundCost}
                               </span>
@@ -1331,7 +1331,7 @@ export default function KeepersPage() {
               </h2>
               <button
                 onClick={clearOtherTeam}
-                className="px-3 py-1.5 text-xs font-medium rounded-lg bg-gray-800 text-gray-400 hover:bg-gray-700 transition-colors"
+                className="min-h-10 px-3 text-sm font-medium rounded-lg bg-gray-800 text-gray-400 hover:bg-gray-700 transition-colors"
               >
                 Clear
               </button>
@@ -1372,7 +1372,7 @@ export default function KeepersPage() {
                           placeholder="Player name"
                         />
                         <div className="flex items-center gap-1.5">
-                          <span className="text-[11px] text-gray-500">Rd</span>
+                          <span className="text-xs text-gray-500">Rd</span>
                           <input
                             type="number"
                             min={1}
@@ -1400,7 +1400,7 @@ export default function KeepersPage() {
                       <div className="space-y-1.5">
                         {otherResolved.map((r, i) => (
                           <div key={r.mlb_id} className="flex items-center gap-3 py-1.5 px-2 rounded-lg bg-gray-800/50">
-                            <span className={`inline-block px-1.5 py-0.5 rounded text-[10px] font-bold text-white ${posColor[r.primary_position] || 'bg-gray-600'}`}>
+                            <span className={`inline-block px-1.5 py-0.5 rounded text-xs font-bold text-white ${posColor[r.primary_position] || 'bg-gray-600'}`}>
                               {r.primary_position}
                             </span>
                             <Link
@@ -1414,7 +1414,7 @@ export default function KeepersPage() {
                               Rd {otherEntries[i]?.roundCost ?? '?'}
                             </span>
                             {r.match_confidence < 1 && (
-                              <span className="text-[10px] text-amber-400" title={`Input: "${r.name}"`}>~</span>
+                              <span className="text-xs text-amber-400" title={`Input: "${r.name}"`}>~</span>
                             )}
                           </div>
                         ))}
@@ -1459,19 +1459,19 @@ function LeagueKeepersSummaryPanel({
           const isMine = team.id === myTeamId
           return (
             <div key={team.id}>
-              <div className={`text-[11px] font-semibold mb-0.5 ${isMine ? 'text-blue-400' : 'text-gray-400'}`}>
+              <div className={`text-xs font-semibold mb-0.5 ${isMine ? 'text-blue-400' : 'text-gray-400'}`}>
                 {teamDisplayName(team)}
               </div>
               {keepers.length === 0 ? (
-                <div className="text-[10px] text-gray-600 italic pl-2">(none)</div>
+                <div className="text-xs text-gray-600 italic pl-2">(none)</div>
               ) : (
                 keepers.map((k, i) => (
                   <div key={i} className="flex items-center justify-between pl-2 py-0.5">
                     <div className="flex items-center gap-1.5">
                       <span className={`inline-block w-1.5 h-1.5 rounded-full ${posColor[k.position] || 'bg-gray-600'}`} />
-                      <span className="text-[11px] text-gray-300">{k.name}</span>
+                      <span className="text-xs text-gray-300">{k.name}</span>
                     </div>
-                    <span className="text-[10px] text-gray-500 font-mono">Rd {k.roundCost}</span>
+                    <span className="text-xs text-gray-500 font-mono">Rd {k.roundCost}</span>
                   </div>
                 ))
               )}
@@ -1492,8 +1492,8 @@ function KeeperCategoryBalance({ keepers, title }: { keepers: KeeperWithSurplus[
   return (
     <div className="mt-3 pt-3 border-t border-gray-700/50">
       <div className="flex items-center justify-between mb-2">
-        <span className="text-[10px] text-gray-500 font-semibold uppercase tracking-wider">{title}</span>
-        <span className={`text-[10px] font-bold ${covered >= 8 ? 'text-emerald-400' : covered >= 6 ? 'text-yellow-400' : 'text-red-400'}`}>
+        <span className="text-xs text-gray-500 font-semibold uppercase tracking-wider">{title}</span>
+        <span className={`text-xs font-bold ${covered >= 8 ? 'text-emerald-400' : covered >= 6 ? 'text-yellow-400' : 'text-red-400'}`}>
           {covered}/10
         </span>
       </div>
@@ -1505,7 +1505,7 @@ function KeeperCategoryBalance({ keepers, title }: { keepers: KeeperWithSurplus[
           const isGap = cat.value <= 0.5
           return (
             <div key={cat.key} className="flex items-center gap-1.5">
-              <span className={`w-8 text-[9px] font-bold text-right shrink-0 ${isGap ? 'text-red-400' : 'text-gray-500'}`}>
+              <span className={`w-8 text-xs font-bold text-right shrink-0 ${isGap ? 'text-red-400' : 'text-gray-500'}`}>
                 {cat.label}
               </span>
               <div className="flex-1 h-2 bg-gray-800 rounded-full overflow-hidden">
@@ -1514,7 +1514,7 @@ function KeeperCategoryBalance({ keepers, title }: { keepers: KeeperWithSurplus[
                   style={{ width: `${Math.max(pct, 3)}%` }}
                 />
               </div>
-              <span className={`w-7 text-[9px] font-bold tabular-nums text-right shrink-0 ${cat.value > 0.5 ? 'text-emerald-400' : cat.value > 0 ? 'text-yellow-400' : 'text-red-400'}`}>
+              <span className={`w-7 text-xs font-bold tabular-nums text-right shrink-0 ${cat.value > 0.5 ? 'text-emerald-400' : cat.value > 0 ? 'text-yellow-400' : 'text-red-400'}`}>
                 {cat.value > 0 ? '+' : ''}{cat.value.toFixed(1)}
               </span>
             </div>
@@ -1522,7 +1522,7 @@ function KeeperCategoryBalance({ keepers, title }: { keepers: KeeperWithSurplus[
         })}
       </div>
       {gaps.length > 0 && (
-        <div className="mt-1.5 text-[9px] text-gray-500">
+        <div className="mt-1.5 text-xs text-gray-500">
           Gaps: <span className="text-red-400 font-semibold">{gaps.map(g => g.label).join(', ')}</span>
           <span className="text-gray-600"> — target in draft</span>
         </div>
@@ -1553,7 +1553,7 @@ function KeeperHistoryPanel() {
         <h3 className="text-xs font-semibold text-gray-400 uppercase tracking-wider">
           Keeper History
         </h3>
-        <span className="text-[10px] text-gray-500">
+        <span className="text-xs text-gray-500">
           {expanded ? '▲ Less' : `▼ ${multiYear.length} keepers`}
         </span>
       </button>
@@ -1564,16 +1564,16 @@ function KeeperHistoryPanel() {
           return (
             <div key={h.playerName}>
               <div className="flex items-center gap-1.5 mb-0.5">
-                <span className={`text-[11px] font-semibold ${isActive ? 'text-emerald-400' : 'text-gray-300'}`}>
+                <span className={`text-xs font-semibold ${isActive ? 'text-emerald-400' : 'text-gray-300'}`}>
                   {h.playerName}
                 </span>
                 {isActive && (
-                  <span className="text-[8px] px-1 py-0.5 rounded bg-emerald-500/20 text-emerald-400 font-medium leading-none">
+                  <span className="text-xs px-1 py-0.5 rounded bg-emerald-500/20 text-emerald-400 font-medium leading-none">
                     ACTIVE
                   </span>
                 )}
               </div>
-              <div className="flex items-center gap-0.5 pl-2 text-[10px] text-gray-500">
+              <div className="flex items-center gap-0.5 pl-2 text-xs text-gray-500">
                 <span className="text-gray-600">{h.entries[0].manager}</span>
                 <span className="mx-1 text-gray-700">·</span>
                 {h.entries.map((e, i) => (
@@ -1597,7 +1597,7 @@ function KeeperHistoryPanel() {
       {multiYear.length > 8 && (
         <button
           onClick={() => setExpanded(e => !e)}
-          className="mt-3 w-full text-[10px] text-gray-500 hover:text-gray-400 transition-colors"
+          className="mt-3 w-full text-xs text-gray-500 hover:text-gray-400 transition-colors"
         >
           {expanded ? 'Show less' : `Show all ${multiYear.length} keepers...`}
         </button>

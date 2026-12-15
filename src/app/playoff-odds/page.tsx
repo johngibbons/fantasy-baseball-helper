@@ -86,12 +86,12 @@ export default function PlayoffOddsPage() {
             min={100}
             max={50000}
             step={500}
-            className="bg-[#0d1117] border border-white/10 rounded px-2 py-1.5 text-sm text-white w-24"
+            className="min-h-10 bg-[#0d1117] border border-white/10 rounded px-2 py-1.5 text-base sm:text-sm text-white w-24"
           />
           <button
             onClick={run}
             disabled={loading}
-            className="bg-blue-600 hover:bg-blue-700 disabled:opacity-50 text-white px-4 py-1.5 rounded-md text-sm font-medium transition-colors"
+            className="bg-blue-600 hover:bg-blue-700 disabled:opacity-50 text-white min-h-10 px-4 py-1.5 rounded-md text-sm font-medium transition-colors"
           >
             {loading ? 'Simulating\u2026' : 'Run simulation'}
           </button>
@@ -114,12 +114,12 @@ export default function PlayoffOddsPage() {
               <table className="w-full text-sm">
                 <thead>
                   <tr className="border-b border-white/[0.06] text-xs text-gray-500 uppercase tracking-wide">
-                    <th className="text-left px-3 py-2 w-8">#</th>
+                    <th className="hidden sm:table-cell text-left px-3 py-2 w-8">#</th>
                     <th className="text-left px-3 py-2">Team</th>
                     <th className="text-right px-3 py-2">Current</th>
-                    <th className="text-right px-3 py-2">Proj. Final</th>
-                    <th className="text-right px-3 py-2">Avg Rank</th>
-                    <th className="text-right px-3 py-2">Playoff %</th>
+                    <th className="hidden sm:table-cell text-right px-3 py-2">Proj. Final</th>
+                    <th className="hidden sm:table-cell text-right px-3 py-2">Avg Rank</th>
+                    <th className="text-right px-3 py-2">Playoff&nbsp;%</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -133,22 +133,25 @@ export default function PlayoffOddsPage() {
                           isMe ? 'bg-purple-500/10' : ''
                         }`}
                       >
-                        <td className="px-3 py-2 text-gray-500 font-mono">{i + 1}</td>
+                        <td className="hidden sm:table-cell px-3 py-2 text-gray-500 font-mono">{i + 1}</td>
                         <td className="px-3 py-2">
                           <span className={isMe ? 'text-purple-300 font-semibold' : 'text-white'}>
                             {t.team_name}
                           </span>
                           {isMe && <span className="text-purple-400 text-xs ml-1.5">(you)</span>}
+                          <span className="sm:hidden block text-xs text-gray-500 font-mono">
+                            Proj {t.avg_final_wins.toFixed(0)}-{t.avg_final_losses.toFixed(0)}-{t.avg_final_ties.toFixed(0)} &middot; avg rank {t.avg_final_rank.toFixed(1)}
+                          </span>
                         </td>
                         <td className="text-right px-3 py-2 text-gray-300 font-mono">
                           {t.current_wins}-{t.current_losses}-{t.current_ties}
                         </td>
-                        <td className="text-right px-3 py-2 text-gray-400 font-mono">
+                        <td className="hidden sm:table-cell text-right px-3 py-2 text-gray-400 font-mono">
                           {t.avg_final_wins.toFixed(1)}-
                           {t.avg_final_losses.toFixed(1)}-
                           {t.avg_final_ties.toFixed(1)}
                         </td>
-                        <td className="text-right px-3 py-2 text-gray-400 font-mono">
+                        <td className="hidden sm:table-cell text-right px-3 py-2 text-gray-400 font-mono">
                           {t.avg_final_rank.toFixed(2)}
                         </td>
                         <td

@@ -331,12 +331,12 @@ export default function TradesPage() {
           className="p-3 cursor-pointer hover:bg-white/[0.02]"
           onClick={() => setExpandedTrade(isExpanded ? null : idx)}
         >
-          <div className="flex items-center justify-between gap-4">
+          <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
             {/* Left: players I send */}
             <div className="flex-1 min-w-0">
-              <div className="text-[10px] text-red-400/60 uppercase tracking-wider mb-1">I Send</div>
+              <div className="text-xs text-red-400/60 uppercase tracking-wider mb-1">I Send</div>
               {s.my_players_out.map((p) => (
-                <div key={p.mlb_id} className="flex items-center gap-1.5">
+                <div key={p.mlb_id} className="flex flex-wrap items-center gap-x-1.5 sm:flex-nowrap">
                   <Link
                     href={`/player/${p.mlb_id}`}
                     className="text-sm text-white font-medium hover:underline hover:text-blue-300 truncate"
@@ -345,23 +345,23 @@ export default function TradesPage() {
                     {p.name}
                   </Link>
                   <span className={`text-xs ${posColors[p.position] || 'text-gray-400'}`}>{p.position}</span>
-                  <span className={`text-[10px] ${roleTag(p.weight).color} font-medium`}>{roleTag(p.weight).label}</span>
-                  <span className="text-[10px] text-gray-600 font-mono">{effectiveZscore(p.total_zscore, p.weight)}</span>
+                  <span className={`text-xs ${roleTag(p.weight).color} font-medium`}>{roleTag(p.weight).label}</span>
+                  <span className="text-xs text-gray-600 font-mono">{effectiveZscore(p.total_zscore, p.weight)}</span>
                   {Math.abs(p.incoming_weight - p.weight) > 0.01 && (
-                    <span className="text-[10px] text-gray-500 font-mono">→ {p.incoming_weight >= 1 ? 'Starter' : 'Bench'}</span>
+                    <span className="text-xs text-gray-500 font-mono">→ {p.incoming_weight >= 1 ? 'Starter' : 'Bench'}</span>
                   )}
                 </div>
               ))}
             </div>
 
             {/* Arrow */}
-            <div className="text-gray-600 text-lg shrink-0">&#8644;</div>
+            <div className="hidden sm:block text-gray-600 text-lg shrink-0">&#8644;</div>
 
             {/* Right: players I receive */}
             <div className="flex-1 min-w-0">
-              <div className="text-[10px] text-emerald-400/60 uppercase tracking-wider mb-1">I Receive</div>
+              <div className="text-xs text-emerald-400/60 uppercase tracking-wider mb-1">I Receive</div>
               {s.their_players_out.map((p) => (
-                <div key={p.mlb_id} className="flex items-center gap-1.5">
+                <div key={p.mlb_id} className="flex flex-wrap items-center gap-x-1.5 sm:flex-nowrap">
                   <Link
                     href={`/player/${p.mlb_id}`}
                     className="text-sm text-white font-medium hover:underline hover:text-blue-300 truncate"
@@ -370,10 +370,10 @@ export default function TradesPage() {
                     {p.name}
                   </Link>
                   <span className={`text-xs ${posColors[p.position] || 'text-gray-400'}`}>{p.position}</span>
-                  <span className={`text-[10px] ${roleTag(p.weight).color} font-medium`}>{roleTag(p.weight).label}</span>
-                  <span className="text-[10px] text-gray-600 font-mono">{effectiveZscore(p.total_zscore, p.weight)}</span>
+                  <span className={`text-xs ${roleTag(p.weight).color} font-medium`}>{roleTag(p.weight).label}</span>
+                  <span className="text-xs text-gray-600 font-mono">{effectiveZscore(p.total_zscore, p.weight)}</span>
                   {Math.abs(p.incoming_weight - p.weight) > 0.01 && (
-                    <span className={`text-[10px] font-mono ${p.incoming_weight >= 1 ? 'text-emerald-400/60' : 'text-yellow-400/60'}`}>
+                    <span className={`text-xs font-mono ${p.incoming_weight >= 1 ? 'text-emerald-400/60' : 'text-yellow-400/60'}`}>
                       → {p.incoming_weight >= 1 ? 'Starter' : 'Bench'}
                     </span>
                   )}
@@ -383,28 +383,28 @@ export default function TradesPage() {
 
             {/* Draft pick badge */}
             {s.draft_pick_adjustment && (
-              <div className="shrink-0 px-2 py-0.5 bg-amber-500/10 border border-amber-500/20 rounded text-[10px] text-amber-400">
+              <div className="self-start sm:self-auto shrink-0 px-2 py-0.5 bg-amber-500/10 border border-amber-500/20 rounded text-xs text-amber-400">
                 +Rd {s.draft_pick_adjustment.round} pick ({s.draft_pick_adjustment.giving_team === 'me' ? 'I give' : 'they give'})
               </div>
             )}
 
             {/* Stats */}
-            <div className="shrink-0 text-right space-y-0.5">
+            <div className="shrink-0 flex flex-wrap items-baseline gap-x-3 sm:block sm:text-right sm:space-y-0.5">
               <div className={`text-sm font-mono font-bold ${s.my_delta_wins > 0 ? 'text-emerald-400' : 'text-red-400'}`}>
                 {fmtDelta(s.my_delta_wins)} wins
               </div>
-              <div className="text-[10px] text-gray-500">
+              <div className="text-xs text-gray-500">
                 Partner: {fmtDelta(s.their_delta_wins)}
               </div>
-              <div className={`text-[10px] font-mono ${acceptColor(s.acceptance_probability)}`}>
+              <div className={`text-xs font-mono ${acceptColor(s.acceptance_probability)}`}>
                 {(s.acceptance_probability * 100).toFixed(0)}% accept
               </div>
             </div>
 
             {/* Partner name + type */}
-            <div className="shrink-0 text-right min-w-[7rem]">
-              <div className="text-xs text-gray-400 truncate">{s.partner_team_name}</div>
-              <div className="text-[10px] text-gray-600">{s.trade_type}</div>
+            <div className="order-first sm:order-none shrink-0 flex items-baseline justify-between gap-3 sm:block sm:text-right sm:min-w-[7rem] border-b border-white/[0.06] pb-2 sm:border-0 sm:pb-0">
+              <div className="text-sm sm:text-xs text-gray-300 sm:text-gray-400 font-medium sm:font-normal truncate">{s.partner_team_name}</div>
+              <div className="text-xs text-gray-500 sm:text-gray-600 shrink-0">{s.trade_type}</div>
             </div>
           </div>
         </div>
@@ -412,15 +412,15 @@ export default function TradesPage() {
         {/* Expanded: category impact */}
         {isExpanded && (
           <div className="border-t border-white/[0.06] p-3">
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <div className="text-[10px] text-gray-500 mb-1">My Category Impact</div>
+                <div className="text-xs text-gray-500 mb-1">My Category Impact</div>
                 <div className="flex gap-1.5 flex-wrap">
                   {CATS.map((cat) => {
                     const v = s.my_category_impact[cat] ?? 0
                     return (
                       <div key={cat} className="text-center min-w-[2.5rem]">
-                        <div className="text-[9px] text-gray-600">{cat}</div>
+                        <div className="text-xs text-gray-600">{cat}</div>
                         <div className={`text-xs font-mono ${impactColor(v)}`}>
                           {Math.abs(v) < 0.001 ? '-' : fmtCatImpact(v)}
                         </div>
@@ -430,13 +430,13 @@ export default function TradesPage() {
                 </div>
               </div>
               <div>
-                <div className="text-[10px] text-gray-500 mb-1">Partner Category Impact</div>
+                <div className="text-xs text-gray-500 mb-1">Partner Category Impact</div>
                 <div className="flex gap-1.5 flex-wrap">
                   {CATS.map((cat) => {
                     const v = s.their_category_impact[cat] ?? 0
                     return (
                       <div key={cat} className="text-center min-w-[2.5rem]">
-                        <div className="text-[9px] text-gray-600">{cat}</div>
+                        <div className="text-xs text-gray-600">{cat}</div>
                         <div className={`text-xs font-mono ${impactColor(v)}`}>
                           {Math.abs(v) < 0.001 ? '-' : fmtCatImpact(v)}
                         </div>
@@ -460,31 +460,29 @@ export default function TradesPage() {
         {/* Config panel */}
         <div className="bg-[#161b22] border border-white/[0.06] rounded-lg p-4 mb-4">
           {settingsLoaded && !editing ? (
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-4 text-sm">
-                <span className="text-gray-500">League:</span>
-                <span className="text-white">{leagueName || selectedLeague}</span>
-                <span className="text-gray-500">Team:</span>
-                <span className="text-white">{teamName || `#${selectedTeam}`}</span>
-                <span className="text-gray-500">ESPN:</span>
-                {hasCredentials
-                  ? <span className="text-emerald-400 text-xs">Connected</span>
-                  : <Link href="/settings" className="text-yellow-400 text-xs hover:underline">Not configured — set up in Settings</Link>
-                }
-                <span className="text-gray-500">Max:</span>
-                <span className="text-white text-xs">{maxTradeSize === 1 ? '1-for-1 only' : 'Up to 2-for-2'}</span>
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-sm">
+                <span><span className="text-gray-500">League:</span> <span className="text-white">{leagueName || selectedLeague}</span></span>
+                <span><span className="text-gray-500">Team:</span> <span className="text-white">{teamName || `#${selectedTeam}`}</span></span>
+                <span>
+                  <span className="text-gray-500">ESPN:</span>{' '}
+                  {hasCredentials
+                    ? <span className="text-emerald-400">Connected</span>
+                    : <Link href="/settings" className="text-yellow-400 hover:underline">Not configured — set up in Settings</Link>}
+                </span>
+                <span><span className="text-gray-500">Max:</span> <span className="text-white">{maxTradeSize === 1 ? '1-for-1 only' : 'Up to 2-for-2'}</span></span>
               </div>
-              <div className="flex items-center gap-3">
+              <div className="flex flex-wrap items-center gap-3">
                 <button
                   onClick={() => setEditing(true)}
-                  className="px-3 py-1 text-xs text-gray-400 hover:text-white border border-white/10 rounded hover:border-white/20"
+                  className="min-h-10 px-3 text-sm text-gray-300 hover:text-white border border-white/15 rounded hover:border-white/25"
                 >
                   Edit
                 </button>
                 <button
                   onClick={handleFetchSuggestions}
                   disabled={loading}
-                  className="px-4 py-1.5 bg-blue-600 text-white text-sm font-medium rounded hover:bg-blue-500 disabled:opacity-40 disabled:cursor-not-allowed"
+                  className="min-h-10 px-4 bg-blue-600 text-white text-sm font-medium rounded hover:bg-blue-500 disabled:opacity-40 disabled:cursor-not-allowed"
                 >
                   {loading ? 'Analyzing...' : 'Refresh Suggestions'}
                 </button>
@@ -560,7 +558,7 @@ export default function TradesPage() {
                     onChange={(e) => setFairnessThreshold(parseFloat(e.target.value))}
                     className="w-full accent-blue-500"
                   />
-                  <div className="flex justify-between text-[10px] text-gray-600">
+                  <div className="flex justify-between text-xs text-gray-600">
                     <span>Strict</span>
                     <span>Loose</span>
                   </div>
@@ -580,7 +578,7 @@ export default function TradesPage() {
                 <button
                   onClick={() => { handleSaveSettings(); handleFetchSuggestions() }}
                   disabled={loading || !selectedLeague || !selectedTeam || !hasCredentials}
-                  className="px-4 py-1.5 bg-blue-600 text-white text-sm font-medium rounded hover:bg-blue-500 disabled:opacity-40 disabled:cursor-not-allowed"
+                  className="min-h-10 px-4 bg-blue-600 text-white text-sm font-medium rounded hover:bg-blue-500 disabled:opacity-40 disabled:cursor-not-allowed"
                 >
                   {loading ? 'Analyzing...' : 'Save & Get Suggestions'}
                 </button>
@@ -642,7 +640,7 @@ export default function TradesPage() {
                   const color = prob >= 0.65 ? 'text-emerald-400' : prob >= 0.45 ? 'text-yellow-400' : 'text-red-400'
                   return (
                     <div key={cat} className="text-center min-w-[3rem]">
-                      <div className="text-[10px] text-gray-500">{cat}</div>
+                      <div className="text-xs text-gray-500">{cat}</div>
                       <div className={`text-sm font-mono font-bold ${color}`}>{pct}%</div>
                     </div>
                   )
@@ -653,12 +651,12 @@ export default function TradesPage() {
             {/* Filters */}
             <div className="flex flex-wrap items-center gap-3 mb-3">
               {/* Position filter */}
-              <div className="flex gap-1">
+              <div className="flex flex-wrap gap-1">
                 {POSITIONS.map((pos) => (
                   <button
                     key={pos}
                     onClick={() => setPosFilter(pos)}
-                    className={`px-2 py-0.5 rounded text-xs font-medium transition-colors ${
+                    className={`min-h-9 sm:min-h-0 px-2.5 sm:px-2 py-0.5 rounded text-sm sm:text-xs font-medium transition-colors ${
                       posFilter === pos ? 'bg-white/10 text-white' : 'text-gray-500 hover:text-gray-300'
                     }`}
                   >
@@ -667,15 +665,15 @@ export default function TradesPage() {
                 ))}
               </div>
 
-              <div className="w-px h-4 bg-white/10" />
+              <div className="hidden sm:block w-px h-4 bg-white/10" />
 
               {/* Trade type filter */}
-              <div className="flex gap-1">
+              <div className="flex flex-wrap gap-1">
                 {TRADE_TYPES.map((tt) => (
                   <button
                     key={tt}
                     onClick={() => toggleTradeType(tt)}
-                    className={`px-2 py-0.5 rounded text-xs font-medium transition-colors ${
+                    className={`min-h-9 sm:min-h-0 px-2.5 sm:px-2 py-0.5 rounded text-sm sm:text-xs font-medium transition-colors ${
                       tradeTypeFilter.has(tt) ? 'bg-white/10 text-white' : 'text-gray-500 hover:text-gray-300'
                     }`}
                   >
@@ -684,15 +682,15 @@ export default function TradesPage() {
                 ))}
               </div>
 
-              <div className="w-px h-4 bg-white/10" />
+              <div className="hidden sm:block w-px h-4 bg-white/10" />
 
               {/* Min acceptance */}
               <div className="flex items-center gap-1.5">
-                <span className="text-[10px] text-gray-500">Min Accept:</span>
+                <span className="text-sm sm:text-xs text-gray-500">Min Accept:</span>
                 <select
                   value={minAcceptance}
                   onChange={(e) => setMinAcceptance(parseFloat(e.target.value))}
-                  className="bg-[#0d1117] border border-white/10 rounded px-1.5 py-0.5 text-xs text-white"
+                  className="min-h-10 sm:min-h-0 bg-[#0d1117] border border-white/10 rounded px-1.5 py-0.5 text-base sm:text-xs text-white"
                 >
                   <option value={0}>Any</option>
                   <option value={0.3}>30%+</option>

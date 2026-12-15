@@ -362,10 +362,10 @@ export default function DraftResultsPage() {
           <div className="bg-gray-900 rounded-xl border border-gray-800 mb-4">
             <div className="px-4 py-3 border-b border-gray-800">
               <h2 className="font-bold text-white text-sm">Predicted Standings</h2>
-              <div className="text-[11px] text-gray-500 mt-0.5">{teamCategories.rows.length} teams</div>
+              <div className="text-xs text-gray-500 mt-0.5">{teamCategories.rows.length} teams</div>
             </div>
             <div className="overflow-x-auto">
-              <table className="w-full text-[10px]">
+              <table className="w-full text-xs">
                 <thead>
                   <tr className="border-b border-gray-800">
                     <th className="px-2 py-1.5 text-left text-gray-500 font-semibold w-8">#</th>
@@ -418,12 +418,12 @@ export default function DraftResultsPage() {
         <div className="bg-gray-900 rounded-xl border border-gray-800 mb-4">
           <div className="px-4 py-3 border-b border-gray-800">
             <h2 className="font-bold text-white text-sm">My Roster</h2>
-            <div className="text-[11px] text-gray-500 mt-0.5">
+            <div className="text-xs text-gray-500 mt-0.5">
               {rosterState.starters.length} starters &middot; {rosterState.bench.length} bench
             </div>
           </div>
           <div className="overflow-x-auto">
-            <table className="w-full text-[11px]">
+            <table className="w-full text-xs">
               <thead>
                 <tr className="border-b border-gray-800">
                   <th className="px-2 py-1.5 text-left text-gray-500 font-semibold w-12">Slot</th>
@@ -445,9 +445,9 @@ export default function DraftResultsPage() {
                     const pos = getPositions(a.player)[0]
                     return (
                       <tr key={`s-${i}`} className="border-b border-gray-800/50">
-                        <td className="px-2 py-1 text-gray-500 font-mono text-[10px]">{a.slot}</td>
+                        <td className="px-2 py-1 text-gray-500 font-mono text-xs">{a.slot}</td>
                         <td className="px-2 py-1">
-                          <span className={`px-1 py-0.5 rounded text-[8px] font-bold text-white ${posColor[pos] ?? 'bg-gray-600'}`}>
+                          <span className={`px-1 py-0.5 rounded text-xs font-bold text-white ${posColor[pos] ?? 'bg-gray-600'}`}>
                             {pos}
                           </span>
                         </td>
@@ -459,7 +459,7 @@ export default function DraftResultsPage() {
                         {ALL_CATS.map(cat => {
                           const val = (a.player as unknown as Record<string, number>)[cat.key] ?? 0
                           return (
-                            <td key={cat.key} className={`px-1 py-1 text-center text-[10px] tabular-nums ${val > 0.5 ? 'text-emerald-400' : val < -0.5 ? 'text-red-400' : 'text-gray-600'}`}>
+                            <td key={cat.key} className={`px-1 py-1 text-center text-xs tabular-nums ${val > 0.5 ? 'text-emerald-400' : val < -0.5 ? 'text-red-400' : 'text-gray-600'}`}>
                               {val !== 0 ? (val > 0 ? '+' : '') + val.toFixed(1) : '—'}
                             </td>
                           )
@@ -469,7 +469,7 @@ export default function DraftResultsPage() {
                   })}
                 {/* Bench divider */}
                 <tr>
-                  <td colSpan={5 + ALL_CATS.length} className="px-2 py-1.5 text-[10px] font-bold text-gray-500 bg-gray-800/50 uppercase tracking-wider">
+                  <td colSpan={5 + ALL_CATS.length} className="px-2 py-1.5 text-xs font-bold text-gray-500 bg-gray-800/50 uppercase tracking-wider">
                     Bench
                   </td>
                 </tr>
@@ -480,9 +480,9 @@ export default function DraftResultsPage() {
                     const pos = getPositions(a.player)[0]
                     return (
                       <tr key={`b-${i}`} className="border-b border-gray-800/50 opacity-70">
-                        <td className="px-2 py-1 text-gray-600 font-mono text-[10px]">BE</td>
+                        <td className="px-2 py-1 text-gray-600 font-mono text-xs">BE</td>
                         <td className="px-2 py-1">
-                          <span className={`px-1 py-0.5 rounded text-[8px] font-bold text-white ${posColor[pos] ?? 'bg-gray-600'}`}>
+                          <span className={`px-1 py-0.5 rounded text-xs font-bold text-white ${posColor[pos] ?? 'bg-gray-600'}`}>
                             {pos}
                           </span>
                         </td>
@@ -494,7 +494,7 @@ export default function DraftResultsPage() {
                         {ALL_CATS.map(cat => {
                           const val = (a.player as unknown as Record<string, number>)[cat.key] ?? 0
                           return (
-                            <td key={cat.key} className={`px-1 py-1 text-center text-[10px] tabular-nums ${val > 0.5 ? 'text-emerald-400' : val < -0.5 ? 'text-red-400' : 'text-gray-600'}`}>
+                            <td key={cat.key} className={`px-1 py-1 text-center text-xs tabular-nums ${val > 0.5 ? 'text-emerald-400' : val < -0.5 ? 'text-red-400' : 'text-gray-600'}`}>
                               {val !== 0 ? (val > 0 ? '+' : '') + val.toFixed(1) : '—'}
                             </td>
                           )
@@ -512,7 +512,7 @@ export default function DraftResultsPage() {
           <div className="bg-gray-900 rounded-xl border border-gray-800 mb-4">
             <div className="px-4 py-3 border-b border-gray-800">
               <h2 className="font-bold text-white text-sm">Pick Analysis</h2>
-              <div className="text-[11px] text-gray-500 mt-0.5">
+              <div className="text-xs text-gray-500 mt-0.5">
                 {(() => {
                   const keeperCount = pickAnalysis.filter(pa => pa.isKeeper).length
                   if (keeperCount > 0) return `${keeperCount} keepers + ${pickAnalysis.length - keeperCount} picks`
@@ -524,34 +524,34 @@ export default function DraftResultsPage() {
             {/* Highlight cards */}
             <div className="grid grid-cols-2 gap-3 px-4 py-3">
               <div className="bg-emerald-950/30 border border-emerald-800/50 rounded-lg p-3">
-                <h3 className="text-[11px] font-bold text-emerald-400 mb-2">Best Value Picks</h3>
+                <h3 className="text-xs font-bold text-emerald-400 mb-2">Best Value Picks</h3>
                 {bestValues.map((pa, i) => (
-                  <div key={i} className="flex items-center gap-2 py-0.5 text-[11px]">
+                  <div key={i} className="flex items-center gap-2 py-0.5 text-xs">
                     <span className="text-emerald-400 font-bold tabular-nums w-8">+{pa.valueDiff}</span>
-                    <span className={`px-1 py-0.5 rounded text-[8px] font-bold text-white ${posColor[getPositions(pa.player)[0]] ?? 'bg-gray-600'}`}>
+                    <span className={`px-1 py-0.5 rounded text-xs font-bold text-white ${posColor[getPositions(pa.player)[0]] ?? 'bg-gray-600'}`}>
                       {getPositions(pa.player)[0]}
                     </span>
                     <span className="text-gray-200 truncate">{pa.player.full_name}</span>
                     {pa.isKeeper && (
-                      <span className="px-1 py-0.5 rounded text-[8px] font-bold bg-amber-900/60 text-amber-400 border border-amber-700/50 leading-none">K</span>
+                      <span className="px-1 py-0.5 rounded text-xs font-bold bg-amber-900/60 text-amber-400 border border-amber-700/50 leading-none">K</span>
                     )}
-                    <span className="text-gray-500 ml-auto text-[10px]">Rd {pa.round}</span>
+                    <span className="text-gray-500 ml-auto text-xs">Rd {pa.round}</span>
                   </div>
                 ))}
               </div>
               <div className="bg-red-950/30 border border-red-800/50 rounded-lg p-3">
-                <h3 className="text-[11px] font-bold text-red-400 mb-2">Biggest Reaches</h3>
+                <h3 className="text-xs font-bold text-red-400 mb-2">Biggest Reaches</h3>
                 {biggestReaches.map((pa, i) => (
-                  <div key={i} className="flex items-center gap-2 py-0.5 text-[11px]">
+                  <div key={i} className="flex items-center gap-2 py-0.5 text-xs">
                     <span className="text-red-400 font-bold tabular-nums w-8">{pa.valueDiff}</span>
-                    <span className={`px-1 py-0.5 rounded text-[8px] font-bold text-white ${posColor[getPositions(pa.player)[0]] ?? 'bg-gray-600'}`}>
+                    <span className={`px-1 py-0.5 rounded text-xs font-bold text-white ${posColor[getPositions(pa.player)[0]] ?? 'bg-gray-600'}`}>
                       {getPositions(pa.player)[0]}
                     </span>
                     <span className="text-gray-200 truncate">{pa.player.full_name}</span>
                     {pa.isKeeper && (
-                      <span className="px-1 py-0.5 rounded text-[8px] font-bold bg-amber-900/60 text-amber-400 border border-amber-700/50 leading-none">K</span>
+                      <span className="px-1 py-0.5 rounded text-xs font-bold bg-amber-900/60 text-amber-400 border border-amber-700/50 leading-none">K</span>
                     )}
-                    <span className="text-gray-500 ml-auto text-[10px]">Rd {pa.round}</span>
+                    <span className="text-gray-500 ml-auto text-xs">Rd {pa.round}</span>
                   </div>
                 ))}
               </div>
@@ -559,7 +559,7 @@ export default function DraftResultsPage() {
 
             {/* Full pick table */}
             <div className="overflow-x-auto">
-              <table className="w-full text-[11px]">
+              <table className="w-full text-xs">
                 <thead>
                   <tr className="border-b border-gray-800">
                     <th className="px-2 py-1.5 text-left text-gray-500 font-semibold">Pick</th>
@@ -584,12 +584,12 @@ export default function DraftResultsPage() {
                           <span className="flex items-center gap-1">
                             {pa.player.full_name}
                             {pa.isKeeper && (
-                              <span className="px-1 py-0.5 rounded text-[8px] font-bold bg-amber-900/60 text-amber-400 border border-amber-700/50 leading-none">K</span>
+                              <span className="px-1 py-0.5 rounded text-xs font-bold bg-amber-900/60 text-amber-400 border border-amber-700/50 leading-none">K</span>
                             )}
                           </span>
                         </td>
                         <td className="px-2 py-1 text-center">
-                          <span className={`px-1 py-0.5 rounded text-[8px] font-bold text-white ${posColor[pos] ?? 'bg-gray-600'}`}>
+                          <span className={`px-1 py-0.5 rounded text-xs font-bold text-white ${posColor[pos] ?? 'bg-gray-600'}`}>
                             {pos}
                           </span>
                         </td>
@@ -620,7 +620,7 @@ export default function DraftResultsPage() {
           <div className="bg-gray-900 rounded-xl border border-gray-800 mb-4">
             <div className="px-4 py-3 border-b border-gray-800">
               <h2 className="font-bold text-white text-sm">Category Analysis</h2>
-              <div className="text-[11px] text-gray-500 mt-0.5">
+              <div className="text-xs text-gray-500 mt-0.5">
                 Expected: <span className={`font-bold ${(expectedWins ?? 0) >= 5.5 ? 'text-emerald-400' : (expectedWins ?? 0) >= 4.5 ? 'text-yellow-400' : 'text-red-400'}`}>
                   {expectedWins?.toFixed(1) ?? '—'}
                 </span> wins/week
@@ -629,7 +629,7 @@ export default function DraftResultsPage() {
             <div className="grid grid-cols-2 gap-4 p-4">
               {/* Hitting */}
               <div>
-                <h3 className="text-[10px] font-bold text-gray-500 uppercase tracking-wider mb-2">Hitting</h3>
+                <h3 className="text-xs font-bold text-gray-500 uppercase tracking-wider mb-2">Hitting</h3>
                 <div className="space-y-1">
                   {categoryStandings.filter(c => HITTING_CATS.some(h => h.key === c.catKey)).map(cat => {
                     const pct = Math.round(cat.winProb * 100)
@@ -644,12 +644,12 @@ export default function DraftResultsPage() {
                         <div className="flex items-center gap-1.5">
                           <CategoryBar label={cat.label} value={cat.myTotal} isWeakest={cat.strategy === 'punt'} />
                         </div>
-                        <div className="flex items-center gap-2 pl-10 text-[9px]">
+                        <div className="flex items-center gap-2 pl-10 text-xs">
                           <span className="text-gray-500">Rank: <span className="font-bold text-gray-300">{cat.myRank}/{numTeams}</span></span>
                           <span className={`font-bold ${pct >= 60 ? 'text-emerald-400' : pct >= 40 ? 'text-yellow-400' : 'text-red-400'}`}>{pct}% win</span>
                           {cat.gapAbove > 0 && <span className="text-gray-600">gap above: {cat.gapAbove.toFixed(1)}</span>}
                           {strategyBadge && (
-                            <span className={`px-1 py-0.5 rounded text-[7px] font-bold border leading-none ${strategyBadge.cls}`}>
+                            <span className={`px-1 py-0.5 rounded text-xs font-bold border leading-none ${strategyBadge.cls}`}>
                               {strategyBadge.label}
                             </span>
                           )}
@@ -661,7 +661,7 @@ export default function DraftResultsPage() {
               </div>
               {/* Pitching */}
               <div>
-                <h3 className="text-[10px] font-bold text-gray-500 uppercase tracking-wider mb-2">Pitching</h3>
+                <h3 className="text-xs font-bold text-gray-500 uppercase tracking-wider mb-2">Pitching</h3>
                 <div className="space-y-1">
                   {categoryStandings.filter(c => PITCHING_CATS.some(h => h.key === c.catKey)).map(cat => {
                     const pct = Math.round(cat.winProb * 100)
@@ -676,12 +676,12 @@ export default function DraftResultsPage() {
                         <div className="flex items-center gap-1.5">
                           <CategoryBar label={cat.label} value={cat.myTotal} isWeakest={cat.strategy === 'punt'} />
                         </div>
-                        <div className="flex items-center gap-2 pl-10 text-[9px]">
+                        <div className="flex items-center gap-2 pl-10 text-xs">
                           <span className="text-gray-500">Rank: <span className="font-bold text-gray-300">{cat.myRank}/{numTeams}</span></span>
                           <span className={`font-bold ${pct >= 60 ? 'text-emerald-400' : pct >= 40 ? 'text-yellow-400' : 'text-red-400'}`}>{pct}% win</span>
                           {cat.gapAbove > 0 && <span className="text-gray-600">gap above: {cat.gapAbove.toFixed(1)}</span>}
                           {strategyBadge && (
-                            <span className={`px-1 py-0.5 rounded text-[7px] font-bold border leading-none ${strategyBadge.cls}`}>
+                            <span className={`px-1 py-0.5 rounded text-xs font-bold border leading-none ${strategyBadge.cls}`}>
                               {strategyBadge.label}
                             </span>
                           )}
@@ -699,24 +699,24 @@ export default function DraftResultsPage() {
         <div className="bg-gray-900 rounded-xl border border-gray-800 mb-4">
           <div className="px-4 py-3 border-b border-gray-800">
             <h2 className="font-bold text-white text-sm">Waiver Wire Recommendations</h2>
-            <div className="text-[11px] text-gray-500 mt-0.5">{undraftedPlayers.length} undrafted players</div>
+            <div className="text-xs text-gray-500 mt-0.5">{undraftedPlayers.length} undrafted players</div>
           </div>
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 p-4">
             {/* Best Available */}
             <div>
-              <h3 className="text-[10px] font-bold text-gray-500 uppercase tracking-wider mb-2">Best Available Overall</h3>
+              <h3 className="text-xs font-bold text-gray-500 uppercase tracking-wider mb-2">Best Available Overall</h3>
               <div className="space-y-0.5">
                 {waiverRecs.bestAvailable.map((rec, i) => {
                   const pos = getPositions(rec.player)[0]
                   return (
-                    <div key={i} className="flex items-center gap-1.5 py-0.5 text-[11px]">
+                    <div key={i} className="flex items-center gap-1.5 py-0.5 text-xs">
                       <span className="text-gray-500 w-4 text-right tabular-nums">{i + 1}.</span>
-                      <span className={`px-1 py-0.5 rounded text-[8px] font-bold text-white ${posColor[pos] ?? 'bg-gray-600'}`}>
+                      <span className={`px-1 py-0.5 rounded text-xs font-bold text-white ${posColor[pos] ?? 'bg-gray-600'}`}>
                         {pos}
                       </span>
                       <span className="text-gray-200 truncate flex-1">{rec.player.full_name}</span>
-                      <span className="text-gray-500 text-[10px]">#{rec.player.overall_rank}</span>
-                      <span className={`text-[10px] font-bold tabular-nums ${rec.player.total_zscore >= 0 ? 'text-emerald-400' : 'text-red-400'}`}>
+                      <span className="text-gray-500 text-xs">#{rec.player.overall_rank}</span>
+                      <span className={`text-xs font-bold tabular-nums ${rec.player.total_zscore >= 0 ? 'text-emerald-400' : 'text-red-400'}`}>
                         {rec.player.total_zscore > 0 ? '+' : ''}{rec.player.total_zscore.toFixed(1)}
                       </span>
                     </div>
@@ -727,22 +727,22 @@ export default function DraftResultsPage() {
 
             {/* Category Targets */}
             <div>
-              <h3 className="text-[10px] font-bold text-gray-500 uppercase tracking-wider mb-2">Target Category Upgrades</h3>
+              <h3 className="text-xs font-bold text-gray-500 uppercase tracking-wider mb-2">Target Category Upgrades</h3>
               {waiverRecs.categoryTargets.size > 0 ? (
                 <div className="space-y-2">
                   {[...waiverRecs.categoryTargets.entries()].map(([catLabel, recs]) => (
                     <div key={catLabel}>
-                      <span className="text-[10px] font-bold text-emerald-400">{catLabel}</span>
+                      <span className="text-xs font-bold text-emerald-400">{catLabel}</span>
                       <div className="space-y-0.5 mt-0.5">
                         {recs.map((rec, i) => {
                           const pos = getPositions(rec.player)[0]
                           return (
-                            <div key={i} className="flex items-center gap-1.5 py-0.5 text-[11px]">
-                              <span className={`px-1 py-0.5 rounded text-[8px] font-bold text-white ${posColor[pos] ?? 'bg-gray-600'}`}>
+                            <div key={i} className="flex items-center gap-1.5 py-0.5 text-xs">
+                              <span className={`px-1 py-0.5 rounded text-xs font-bold text-white ${posColor[pos] ?? 'bg-gray-600'}`}>
                                 {pos}
                               </span>
                               <span className="text-gray-200 truncate flex-1">{rec.player.full_name}</span>
-                              <span className="text-gray-500 text-[10px] truncate">{rec.reason}</span>
+                              <span className="text-gray-500 text-xs truncate">{rec.reason}</span>
                             </div>
                           )
                         })}
@@ -751,31 +751,31 @@ export default function DraftResultsPage() {
                   ))}
                 </div>
               ) : (
-                <p className="text-gray-600 text-[11px]">No target categories identified</p>
+                <p className="text-gray-600 text-xs">No target categories identified</p>
               )}
             </div>
 
             {/* Position Needs */}
             <div>
-              <h3 className="text-[10px] font-bold text-gray-500 uppercase tracking-wider mb-2">Position Needs</h3>
+              <h3 className="text-xs font-bold text-gray-500 uppercase tracking-wider mb-2">Position Needs</h3>
               {waiverRecs.positionNeeds.length > 0 ? (
                 <div className="space-y-0.5">
                   {waiverRecs.positionNeeds.map((rec, i) => {
                     const pos = getPositions(rec.player)[0]
                     return (
-                      <div key={i} className="flex items-center gap-1.5 py-0.5 text-[11px]">
-                        <span className="text-yellow-400 text-[10px] font-bold w-6">{rec.positionNeed}</span>
-                        <span className={`px-1 py-0.5 rounded text-[8px] font-bold text-white ${posColor[pos] ?? 'bg-gray-600'}`}>
+                      <div key={i} className="flex items-center gap-1.5 py-0.5 text-xs">
+                        <span className="text-yellow-400 text-xs font-bold w-6">{rec.positionNeed}</span>
+                        <span className={`px-1 py-0.5 rounded text-xs font-bold text-white ${posColor[pos] ?? 'bg-gray-600'}`}>
                           {pos}
                         </span>
                         <span className="text-gray-200 truncate flex-1">{rec.player.full_name}</span>
-                        <span className="text-gray-500 text-[10px]">#{rec.player.overall_rank}</span>
+                        <span className="text-gray-500 text-xs">#{rec.player.overall_rank}</span>
                       </div>
                     )
                   })}
                 </div>
               ) : (
-                <p className="text-emerald-400 text-[11px]">All starter slots filled</p>
+                <p className="text-emerald-400 text-xs">All starter slots filled</p>
               )}
             </div>
           </div>
@@ -786,10 +786,10 @@ export default function DraftResultsPage() {
           <div className="bg-gray-900 rounded-xl border border-gray-800 mb-4">
             <div className="px-4 py-3 border-b border-gray-800">
               <h2 className="font-bold text-white text-sm">Draft Recap</h2>
-              <div className="text-[11px] text-gray-500 mt-0.5">{fullPickLog.length} picks &middot; {numTeams} teams &middot; {roundStarts.length} rounds</div>
+              <div className="text-xs text-gray-500 mt-0.5">{fullPickLog.length} picks &middot; {numTeams} teams &middot; {roundStarts.length} rounds</div>
             </div>
             <div className="overflow-x-auto">
-              <table className="w-full text-[9px]">
+              <table className="w-full text-xs">
                 <thead>
                   <tr className="border-b border-gray-800">
                     <th className="px-1.5 py-1 text-left text-gray-500 font-semibold w-10">Rd</th>
@@ -838,7 +838,7 @@ export default function DraftResultsPage() {
                               className={`px-1 py-1 text-center ${isMyPick ? 'bg-blue-950/40' : ''}`}
                             >
                               <div className="flex items-center justify-center gap-0.5">
-                                <span className={`px-0.5 py-0 rounded text-[7px] font-bold text-white ${posColor[pos] ?? 'bg-gray-600'}`}>
+                                <span className={`px-0.5 py-0 rounded text-xs font-bold text-white ${posColor[pos] ?? 'bg-gray-600'}`}>
                                   {pos}
                                 </span>
                                 <span className={`truncate max-w-[60px] ${isMyPick ? 'text-blue-300 font-bold' : 'text-gray-400'}`}>
@@ -849,7 +849,7 @@ export default function DraftResultsPage() {
                                     return parts.length > 1 ? parts[parts.length - 1] : parts[0]
                                   })()}
                                 </span>
-                                {isKeeper && <span className="text-[7px] text-amber-400 font-bold">K</span>}
+                                {isKeeper && <span className="text-xs text-amber-400 font-bold">K</span>}
                               </div>
                             </td>
                           )

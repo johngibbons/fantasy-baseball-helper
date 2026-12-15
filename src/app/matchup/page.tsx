@@ -188,7 +188,7 @@ export default function MatchupPage() {
             <span className="text-purple-400 font-bold text-base">
               {formatCatValue(cat, data.my_projected_final)}
             </span>
-            <span className="text-gray-500 text-[10px] ml-1.5">
+            <span className="text-gray-500 text-xs ml-1.5">
               now: {formatCatValue(cat, data.my_actual)}
             </span>
           </div>
@@ -197,7 +197,7 @@ export default function MatchupPage() {
             <span className="text-gray-400 font-semibold text-base">
               {formatCatValue(cat, data.opponent_projected_final)}
             </span>
-            <span className="text-gray-500 text-[10px] ml-1.5">
+            <span className="text-gray-500 text-xs ml-1.5">
               now: {formatCatValue(cat, data.opponent_actual)}
             </span>
           </div>
@@ -365,13 +365,13 @@ export default function MatchupPage() {
                     <Link href={`/players/${p.mlb_id}`} className="hover:text-blue-400">{p.name}</Link>
                   ) : p.name}
                   {p.injury_status && p.injury_status !== 'ACTIVE' && (
-                    <span className="ml-1 text-[8px] font-bold text-red-400">
+                    <span className="ml-1 text-xs font-bold text-red-400">
                       {p.injury_status === 'DAY_TO_DAY' ? 'DTD' : 'IL'}
                     </span>
                   )}
                 </div>
                 <div className="w-[40px] text-center">
-                  <span className={`px-1 py-0.5 rounded text-[9px] ${posColors[p.position] || 'bg-gray-500/20 text-gray-400'}`}>
+                  <span className={`px-1 py-0.5 rounded text-xs ${posColors[p.position] || 'bg-gray-500/20 text-gray-400'}`}>
                     {p.position}
                   </span>
                 </div>
@@ -412,13 +412,13 @@ export default function MatchupPage() {
                     <Link href={`/players/${p.mlb_id}`} className="hover:text-blue-400">{p.name}</Link>
                   ) : p.name}
                   {p.injury_status && p.injury_status !== 'ACTIVE' && (
-                    <span className="ml-1 text-[8px] font-bold text-red-400">
+                    <span className="ml-1 text-xs font-bold text-red-400">
                       {p.injury_status === 'DAY_TO_DAY' ? 'DTD' : 'IL'}
                     </span>
                   )}
                 </div>
                 <div className="w-[40px] text-center">
-                  <span className={`px-1 py-0.5 rounded text-[9px] ${posColors[p.position] || 'bg-gray-500/20 text-gray-400'}`}>
+                  <span className={`px-1 py-0.5 rounded text-xs ${posColors[p.position] || 'bg-gray-500/20 text-gray-400'}`}>
                     {p.position}
                   </span>
                 </div>
@@ -445,7 +445,7 @@ export default function MatchupPage() {
           </div>
 
           {/* Footer note */}
-          <div className="bg-[#1e293b]/50 rounded-md px-3 py-2 text-gray-500 text-[11px]">
+          <div className="bg-[#1e293b]/50 rounded-md px-3 py-2 text-gray-500 text-xs">
             <span className="text-gray-400 font-semibold">Note:</span> Projections assume optimal daily lineup.
             SPs without a probable start this week are excluded. RoS projections from ATC DC.
           </div>

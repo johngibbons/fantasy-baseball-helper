@@ -95,15 +95,15 @@ export default function Dashboard() {
             {/* Stats cards */}
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
               <div className="bg-gray-900 rounded-xl border border-gray-800 p-5">
-                <div className="text-[10px] font-bold text-gray-500 uppercase tracking-wider">Total Ranked</div>
+                <div className="text-xs font-bold text-gray-500 uppercase tracking-wider">Total Ranked</div>
                 <div className="text-3xl font-black text-white mt-1 tabular-nums">{summary.total_players}</div>
               </div>
               <div className="bg-gray-900 rounded-xl border border-gray-800 p-5">
-                <div className="text-[10px] font-bold text-gray-500 uppercase tracking-wider">Hitters</div>
+                <div className="text-xs font-bold text-gray-500 uppercase tracking-wider">Hitters</div>
                 <div className="text-3xl font-black text-blue-400 mt-1 tabular-nums">{summary.total_hitters}</div>
               </div>
               <div className="bg-gray-900 rounded-xl border border-gray-800 p-5">
-                <div className="text-[10px] font-bold text-gray-500 uppercase tracking-wider">Pitchers</div>
+                <div className="text-xs font-bold text-gray-500 uppercase tracking-wider">Pitchers</div>
                 <div className="text-3xl font-black text-emerald-400 mt-1 tabular-nums">{summary.total_pitchers}</div>
               </div>
             </div>
@@ -128,7 +128,7 @@ export default function Dashboard() {
                         <div>
                           <div className="font-semibold text-white">{player.full_name}</div>
                           <div className="text-xs text-gray-500 flex items-center gap-1.5 mt-0.5">
-                            <span className={`inline-flex items-center justify-center w-7 h-4 rounded text-[9px] font-bold text-white ${posColor[player.primary_position] || 'bg-gray-600'}`}>{player.primary_position}</span>
+                            <span className={`inline-flex items-center justify-center w-7 h-4 rounded text-xs font-bold text-white ${posColor[player.primary_position] || 'bg-gray-600'}`}>{player.primary_position}</span>
                             {player.team}
                           </div>
                         </div>
@@ -137,7 +137,7 @@ export default function Dashboard() {
                         <div className="text-lg font-black text-emerald-400 tabular-nums">
                           +{player.total_zscore.toFixed(1)}
                         </div>
-                        <div className="text-[10px] text-gray-500 font-semibold uppercase tracking-wider">z-score</div>
+                        <div className="text-xs text-gray-500 font-semibold uppercase tracking-wider">z-score</div>
                       </div>
                     </Link>
                   ))}

@@ -116,12 +116,12 @@ function WaiversShell() {
 
   return (
     <div className="min-h-screen bg-gray-950 text-gray-100">
-      <header className="border-b border-gray-800 px-6 py-4 flex items-center gap-4">
+      <header className="border-b border-gray-800 px-4 sm:px-6 py-4 flex items-center gap-4">
         <h1 className="text-xl font-semibold">Waiver Wire</h1>
         <Link href="/" className="text-sm text-gray-400 hover:text-gray-200">← Home</Link>
       </header>
 
-      <div className="px-6 py-3 border-b border-gray-800 flex flex-col sm:flex-row gap-3 sm:items-center">
+      <div className="px-4 sm:px-6 py-3 border-b border-gray-800 flex flex-col sm:flex-row gap-3 sm:items-center">
         <div>
           <label className="block text-xs text-gray-500 mb-1">League</label>
           <select
@@ -131,7 +131,7 @@ function WaiversShell() {
               setSelectedLeague(id)
               setSelectedTeam('')
             }}
-            className="bg-[#0d1117] border border-white/10 rounded px-2 py-1.5 text-sm text-white"
+            className="w-full sm:w-auto min-h-10 bg-[#0d1117] border border-white/10 rounded px-2 py-1.5 text-base sm:text-sm text-white"
           >
             <option value="">Select league...</option>
             {leagues.map((l) => (
@@ -144,7 +144,7 @@ function WaiversShell() {
           <select
             value={selectedTeam}
             onChange={(e) => setSelectedTeam(e.target.value)}
-            className="bg-[#0d1117] border border-white/10 rounded px-2 py-1.5 text-sm text-white"
+            className="w-full sm:w-auto min-h-10 bg-[#0d1117] border border-white/10 rounded px-2 py-1.5 text-base sm:text-sm text-white"
           >
             <option value="">Select team...</option>
             {teams.map((t) => (
@@ -159,14 +159,14 @@ function WaiversShell() {
         )}
       </div>
 
-      <nav className="px-6 border-b border-gray-800 flex gap-1">
+      <nav className="px-4 sm:px-6 border-b border-gray-800 flex gap-1 overflow-x-auto">
         {TABS.map(({ key, label }) => {
           const active = tab === key
           return (
             <button
               key={key}
               onClick={() => setTab(key)}
-              className={`px-3 py-2 text-sm font-medium border-b-2 transition-colors ${
+              className={`shrink-0 whitespace-nowrap min-h-11 px-3 py-2 text-sm font-medium border-b-2 transition-colors ${
                 active
                   ? 'border-blue-500 text-white'
                   : 'border-transparent text-gray-400 hover:text-gray-200'

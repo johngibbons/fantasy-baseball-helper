@@ -128,7 +128,7 @@ export default function HotTab({ selectedLeague, selectedTeam, credentialsOk }: 
           <select
             value={windowDays}
             onChange={(e) => setWindowDays(parseInt(e.target.value, 10))}
-            className="ml-2 bg-gray-900 border border-gray-700 rounded px-2 py-1"
+            className="ml-2 min-h-10 sm:min-h-0 bg-gray-900 border border-gray-700 rounded px-2 py-1 text-base sm:text-sm"
           >
             <option value={7}>7 days</option>
             <option value={14}>14 days</option>
@@ -140,7 +140,7 @@ export default function HotTab({ selectedLeague, selectedTeam, credentialsOk }: 
           <select
             value={scope}
             onChange={(e) => setScope(e.target.value as any)}
-            className="ml-2 bg-gray-900 border border-gray-700 rounded px-2 py-1"
+            className="ml-2 min-h-10 sm:min-h-0 bg-gray-900 border border-gray-700 rounded px-2 py-1 text-base sm:text-sm"
           >
             <option value="FA">Free Agents</option>
             <option value="rostered">Rostered</option>
@@ -152,7 +152,7 @@ export default function HotTab({ selectedLeague, selectedTeam, credentialsOk }: 
           <select
             value={posFilter}
             onChange={(e) => setPosFilter(e.target.value)}
-            className="ml-2 bg-gray-900 border border-gray-700 rounded px-2 py-1"
+            className="ml-2 min-h-10 sm:min-h-0 bg-gray-900 border border-gray-700 rounded px-2 py-1 text-base sm:text-sm"
           >
             {POSITIONS.map((p) => <option key={p} value={p}>{p}</option>)}
           </select>
@@ -170,9 +170,9 @@ export default function HotTab({ selectedLeague, selectedTeam, credentialsOk }: 
           <table className="min-w-full text-sm">
             <thead className="text-gray-400 border-b border-gray-800">
               <tr>
-                <SortableTh col="rank" label="#" sortCol={sortCol} sortDir={sortDir} onSort={onSort} className="p-2" />
+                <SortableTh col="rank" label="#" sortCol={sortCol} sortDir={sortDir} onSort={onSort} className="hidden sm:table-cell p-2" />
                 <SortableTh col="add" label="Add" sortCol={sortCol} sortDir={sortDir} onSort={onSort} className="p-2" />
-                <SortableTh col="drop" label="Drop" sortCol={sortCol} sortDir={sortDir} onSort={onSort} className="p-2" />
+                <SortableTh col="drop" label="Drop" sortCol={sortCol} sortDir={sortDir} onSort={onSort} className="hidden sm:table-cell p-2" />
                 <SortableTh col="wins" label="Wins+" sortCol={sortCol} sortDir={sortDir} onSort={onSort} align="right" className="p-2" />
                 <th className="text-left p-2">Window</th>
                 <SortableTh col="badges" label="Badges" sortCol={sortCol} sortDir={sortDir} onSort={onSort} className="p-2" />
@@ -182,12 +182,13 @@ export default function HotTab({ selectedLeague, selectedTeam, credentialsOk }: 
             <tbody>
               {sortedRecs.map((r) => (
                 <tr key={r.rank} className="border-b border-gray-900 hover:bg-gray-900/50">
-                  <td className="p-2 text-gray-500">{r.rank}</td>
-                  <td className="p-2">
+                  <td className="hidden sm:table-cell p-2 text-gray-500">{r.rank}</td>
+                  <td className="p-2 min-w-[9rem] sm:min-w-0">
                     <div className="font-medium">{r.add_player.name}</div>
                     <div className="text-xs text-gray-500">{r.add_player.position}</div>
+                    {r.drop_player && <div className="sm:hidden text-xs text-gray-400">Drop <span className="text-gray-300">{r.drop_player.name}</span></div>}
                   </td>
-                  <td className="p-2 text-gray-400">
+                  <td className="hidden sm:table-cell p-2 text-gray-400">
                     {r.drop_player ? r.drop_player.name : '—'}
                   </td>
                   <td className="p-2 text-right text-emerald-400">
@@ -201,10 +202,10 @@ export default function HotTab({ selectedLeague, selectedTeam, credentialsOk }: 
                         : ''}
                   </td>
                   <td className="p-2">
-                    <div className="flex flex-wrap gap-1">
+                    <div className="flex flex-wrap gap-1 min-w-[9rem]">
                       {Object.entries(r.sustainability_badges).map(([metric, color]) => (
                         <InfoTip key={metric} content={tipForSustain(metric, color as SustainColor)}>
-                          <span className={`px-1.5 py-0.5 rounded text-xs ${badgeColor[color]}`}>
+                          <span className={`whitespace-nowrap px-1.5 py-0.5 rounded text-xs ${badgeColor[color]}`}>
                             {metric.replace('_', ' ')}
                           </span>
                         </InfoTip>

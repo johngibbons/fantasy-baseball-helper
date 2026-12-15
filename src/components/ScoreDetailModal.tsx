@@ -83,9 +83,9 @@ function FormulaRow({ label, formula, value, highlight }: {
   label: string; formula: string; value: number; highlight?: boolean
 }) {
   return (
-    <div className={`flex items-center gap-2 py-0.5 text-[11px] ${highlight ? 'bg-purple-950/20 -mx-2 px-2 rounded' : ''}`}>
+    <div className={`flex items-center gap-2 py-0.5 text-xs ${highlight ? 'bg-purple-950/20 -mx-2 px-2 rounded' : ''}`}>
       <span className="text-gray-500 w-24 shrink-0">{label}</span>
-      <span className="text-gray-400 flex-1 font-mono text-[10px]">{formula}</span>
+      <span className="text-gray-400 flex-1 font-mono text-xs">{formula}</span>
       <span className={`font-bold tabular-nums w-14 text-right shrink-0 ${
         value > 0 ? 'text-emerald-400' : value < 0 ? 'text-red-400' : 'text-gray-500'
       }`}>
@@ -104,7 +104,7 @@ function StrategyBadge({ strategy }: { strategy: CategoryAnalysis['strategy'] })
   }
   const labels = { target: 'TARGET', lock: 'LOCK', punt: 'PUNT', neutral: 'NEUTRAL' }
   return (
-    <span className={`px-1 py-0.5 rounded text-[8px] font-bold border leading-none ${styles[strategy]}`}>
+    <span className={`px-1 py-0.5 rounded text-xs font-bold border leading-none ${styles[strategy]}`}>
       {labels[strategy]}
     </span>
   )
@@ -214,7 +214,7 @@ export function ScoreDetailModal({ data, onClose }: {
               {d.positions.map(pos => (
                 <span
                   key={pos}
-                  className={`inline-flex items-center justify-center px-2 h-5 rounded text-[10px] font-bold text-white ${posColor[pos] || 'bg-gray-600'}`}
+                  className={`inline-flex items-center justify-center px-2 h-5 rounded text-xs font-bold text-white ${posColor[pos] || 'bg-gray-600'}`}
                 >
                   {pos}
                 </span>
@@ -222,12 +222,12 @@ export function ScoreDetailModal({ data, onClose }: {
               <span className="text-lg font-bold text-white truncate">{d.fullName}</span>
               {d.badge === 'NOW' && (
                 <InfoTip content={TIMING_COPY.NOW}>
-                  <span className="px-1.5 py-0.5 rounded text-[9px] font-bold bg-red-900/60 text-red-300 border border-red-700/50 leading-none">NOW</span>
+                  <span className="px-1.5 py-0.5 rounded text-xs font-bold bg-red-900/60 text-red-300 border border-red-700/50 leading-none">NOW</span>
                 </InfoTip>
               )}
               {d.badge === 'WAIT' && (
                 <InfoTip content={TIMING_COPY.WAIT}>
-                  <span className="px-1.5 py-0.5 rounded text-[9px] font-bold bg-gray-800 text-gray-500 border border-gray-700/50 leading-none">WAIT</span>
+                  <span className="px-1.5 py-0.5 rounded text-xs font-bold bg-gray-800 text-gray-500 border border-gray-700/50 leading-none">WAIT</span>
                 </InfoTip>
               )}
             </div>
@@ -245,7 +245,7 @@ export function ScoreDetailModal({ data, onClose }: {
           </div>
           <div className="flex flex-col items-end gap-1">
             <div className="text-3xl font-black tabular-nums text-purple-400">{fmt(d.finalScore, 1)}</div>
-            <div className="text-[10px] text-gray-500 font-semibold uppercase tracking-wider">Score</div>
+            <div className="text-xs text-gray-500 font-semibold uppercase tracking-wider">Score</div>
           </div>
           <button
             onClick={onClose}
@@ -264,7 +264,7 @@ export function ScoreDetailModal({ data, onClose }: {
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 {/* MCW path */}
                 <div className="bg-gray-800/40 rounded-lg p-3">
-                  <div className="text-[10px] font-bold text-purple-400 uppercase tracking-wider mb-1.5">
+                  <div className="text-xs font-bold text-purple-400 uppercase tracking-wider mb-1.5">
                     MCW Path <span className="text-gray-500 normal-case">({confidencePct}% weight)</span>
                   </div>
                   <FormulaRow
@@ -304,7 +304,7 @@ export function ScoreDetailModal({ data, onClose }: {
 
                 {/* BPA path */}
                 <div className="bg-gray-800/40 rounded-lg p-3">
-                  <div className="text-[10px] font-bold text-emerald-400 uppercase tracking-wider mb-1.5">
+                  <div className="text-xs font-bold text-emerald-400 uppercase tracking-wider mb-1.5">
                     BPA Path <span className="text-gray-500 normal-case">({100 - confidencePct}% weight)</span>
                   </div>
                   <FormulaRow
@@ -332,7 +332,7 @@ export function ScoreDetailModal({ data, onClose }: {
             ) : (
               /* BPA-only mode (no MCW data) */
               <div className="bg-gray-800/40 rounded-lg p-3 max-w-sm">
-                <div className="text-[10px] font-bold text-emerald-400 uppercase tracking-wider mb-1.5">
+                <div className="text-xs font-bold text-emerald-400 uppercase tracking-wider mb-1.5">
                   BPA Formula
                 </div>
                 <FormulaRow
@@ -359,7 +359,7 @@ export function ScoreDetailModal({ data, onClose }: {
             {/* Confidence blend */}
             {d.hasMCW && d.confidence > 0 && (
               <div className="mt-3 space-y-1.5">
-                <div className="flex items-center gap-2 text-[11px]">
+                <div className="flex items-center gap-2 text-xs">
                   <span className="text-gray-500">Blended:</span>
                   <span className="text-purple-400 font-bold tabular-nums">{fmt(d.highConfidenceTotal)}</span>
                   <span className="text-gray-600">x {confidencePct}%</span>
@@ -374,7 +374,7 @@ export function ScoreDetailModal({ data, onClose }: {
                   <div className="bg-purple-500/60 h-full" style={{ width: `${confidencePct}%` }} />
                   <div className="bg-emerald-500/60 h-full" style={{ width: `${100 - confidencePct}%` }} />
                 </div>
-                <div className="flex justify-between text-[9px] text-gray-500">
+                <div className="flex justify-between text-xs text-gray-500">
                   <span>MCW {confidencePct}%</span>
                   <span>BPA {100 - confidencePct}%</span>
                 </div>
@@ -383,11 +383,11 @@ export function ScoreDetailModal({ data, onClose }: {
 
             {/* Bench penalty */}
             {d.benchPenalty < 1.0 && (
-              <div className="mt-2 flex items-center gap-2 text-[11px] bg-red-950/20 border border-red-900/30 rounded-lg px-3 py-1.5">
+              <div className="mt-2 flex items-center gap-2 text-xs bg-red-950/20 border border-red-900/30 rounded-lg px-3 py-1.5">
                 <span className="text-red-400 font-bold">Bench Penalty</span>
                 <span className="text-gray-400">x {fmt(d.benchPenalty)}</span>
                 {d.benchPenaltyReason && (
-                  <span className="text-gray-500 text-[10px]">({d.benchPenaltyReason})</span>
+                  <span className="text-gray-500 text-xs">({d.benchPenaltyReason})</span>
                 )}
                 <span className="ml-auto text-white font-bold tabular-nums">{fmt(d.blendedScore)} x {fmt(d.benchPenalty)} = {fmt(d.finalScore, 1)}</span>
               </div>
@@ -395,10 +395,10 @@ export function ScoreDetailModal({ data, onClose }: {
 
             {/* Availability discount */}
             {d.availDiscount < 1.0 && (
-              <div className="mt-2 flex items-center gap-2 text-[11px] bg-yellow-950/20 border border-yellow-900/30 rounded-lg px-3 py-1.5">
+              <div className="mt-2 flex items-center gap-2 text-xs bg-yellow-950/20 border border-yellow-900/30 rounded-lg px-3 py-1.5">
                 <span className="text-yellow-400 font-bold">Avail Discount</span>
                 <span className="text-gray-400">x {fmt(d.availDiscount)}</span>
-                <span className="text-gray-500 text-[10px]">(AVL% {d.availability != null ? pct(d.availability) : '?'} — can wait)</span>
+                <span className="text-gray-500 text-xs">(AVL% {d.availability != null ? pct(d.availability) : '?'} — can wait)</span>
               </div>
             )}
           </section>
@@ -408,7 +408,7 @@ export function ScoreDetailModal({ data, onClose }: {
             <section>
               <h3 className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-2">Category Impact</h3>
               <div className="overflow-x-auto">
-                <table className="w-full text-[11px]">
+                <table className="w-full text-xs">
                   <thead>
                     <tr className="border-b border-gray-800">
                       <th className="px-2 py-1.5 text-left text-gray-500 font-semibold">Cat</th>
@@ -473,7 +473,7 @@ export function ScoreDetailModal({ data, onClose }: {
               <div className="bg-gray-800/40 rounded-lg p-3">
                 <div className="flex items-center justify-between mb-2">
                   <InfoTip content="Sum of raw SGP z-scores. Shown in the Value column.">
-                    <span className="text-[10px] text-gray-500 font-bold uppercase tracking-wider">Raw Value (SGP)</span>
+                    <span className="text-xs text-gray-500 font-bold uppercase tracking-wider">Raw Value (SGP)</span>
                   </InfoTip>
                   <span className={`text-sm font-bold tabular-nums ${d.rawValue >= 0 ? 'text-emerald-400' : 'text-red-400'}`}>
                     {d.rawValue > 0 ? '+' : ''}{fmt(d.rawValue)}
@@ -481,23 +481,23 @@ export function ScoreDetailModal({ data, onClose }: {
                 </div>
                 <div className="flex items-center justify-between mb-2">
                   <InfoTip content="Z-scores re-standardized by remaining pool. Used by the Score formula.">
-                    <span className="text-[10px] text-gray-500 font-bold uppercase tracking-wider">Normalized Value</span>
+                    <span className="text-xs text-gray-500 font-bold uppercase tracking-wider">Normalized Value</span>
                   </InfoTip>
                   <span className={`text-sm font-bold tabular-nums ${d.normalizedValue >= 0 ? 'text-emerald-400' : 'text-red-400'}`}>
                     {d.normalizedValue > 0 ? '+' : ''}{fmt(d.normalizedValue)}
                   </span>
                 </div>
                 <div className="flex items-center justify-between mb-2">
-                  <span className="text-[10px] text-gray-500 font-bold uppercase tracking-wider">Surplus Value</span>
+                  <span className="text-xs text-gray-500 font-bold uppercase tracking-wider">Surplus Value</span>
                   <span className={`text-sm font-bold tabular-nums ${d.surplusValue >= 0 ? 'text-emerald-400' : 'text-red-400'}`}>
                     {d.surplusValue > 0 ? '+' : ''}{fmt(d.surplusValue)}
                   </span>
                 </div>
                 {/* Replacement levels for eligible positions */}
                 <div className="border-t border-gray-700 pt-1.5 mt-1.5 space-y-0.5">
-                  <div className="text-[9px] text-gray-500 font-semibold">Replacement levels:</div>
+                  <div className="text-xs text-gray-500 font-semibold">Replacement levels:</div>
                   {positionsForReplacement.map(pos => (
-                    <div key={pos} className="flex items-center justify-between text-[10px]">
+                    <div key={pos} className="flex items-center justify-between text-xs">
                       <span className="text-gray-400">{pos}</span>
                       <span className="text-gray-500 tabular-nums">
                         {d.replacementLevels[pos] != null ? fmt(d.replacementLevels[pos]) : '--'}
@@ -506,7 +506,7 @@ export function ScoreDetailModal({ data, onClose }: {
                   ))}
                 </div>
                 {Math.abs(d.rawValue - d.normalizedValue) > 0.5 && (
-                  <div className="border-t border-gray-700 pt-1.5 mt-1.5 text-[9px] text-gray-500 leading-snug">
+                  <div className="border-t border-gray-700 pt-1.5 mt-1.5 text-xs text-gray-500 leading-snug">
                     Value column shows raw SGP ({fmt(d.rawValue)}). Score uses
                     normalized value ({fmt(d.normalizedValue)}) which re-standardizes
                     per category by the remaining pool, weighting scarce categories higher.
@@ -516,7 +516,7 @@ export function ScoreDetailModal({ data, onClose }: {
 
               {/* Standardized Z-score bars */}
               <div className="bg-gray-800/40 rounded-lg p-3">
-                <div className="text-[10px] text-gray-500 font-bold uppercase tracking-wider mb-1.5">
+                <div className="text-xs text-gray-500 font-bold uppercase tracking-wider mb-1.5">
                   Standardized Z-Scores
                 </div>
                 <div className="space-y-0.5">
@@ -524,9 +524,9 @@ export function ScoreDetailModal({ data, onClose }: {
                     const stdZ = d.standardizedZScores[cat.key] ?? 0
                     return (
                       <div key={cat.key} className="flex items-center gap-1.5">
-                        <span className="w-8 text-[10px] font-bold text-gray-400 text-right shrink-0">{cat.label}</span>
+                        <span className="w-8 text-xs font-bold text-gray-400 text-right shrink-0">{cat.label}</span>
                         <div className="flex-1"><ZScoreBar value={stdZ} /></div>
-                        <span className={`w-10 text-[10px] font-bold tabular-nums text-right shrink-0 ${
+                        <span className={`w-10 text-xs font-bold tabular-nums text-right shrink-0 ${
                           stdZ > 0 ? 'text-emerald-400' : stdZ < 0 ? 'text-red-400' : 'text-gray-600'
                         }`}>
                           {stdZ > 0 ? '+' : ''}{fmt(stdZ, 1)}
@@ -546,17 +546,17 @@ export function ScoreDetailModal({ data, onClose }: {
               <div className="bg-gray-800/40 rounded-lg p-3">
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-3 text-center">
                   <div>
-                    <div className="text-[10px] text-gray-500 font-semibold">ESPN ADP</div>
+                    <div className="text-xs text-gray-500 font-semibold">ESPN ADP</div>
                     <div className="text-lg font-bold text-white tabular-nums">{Math.round(d.espnAdp)}</div>
                   </div>
                   <div>
-                    <div className="text-[10px] text-gray-500 font-semibold">Picks Until Mine</div>
+                    <div className="text-xs text-gray-500 font-semibold">Picks Until Mine</div>
                     <div className="text-lg font-bold text-white tabular-nums">
                       {d.picksUntilMine >= 999 ? '--' : d.picksUntilMine}
                     </div>
                   </div>
                   <div>
-                    <div className="text-[10px] text-gray-500 font-semibold">P(Available)</div>
+                    <div className="text-xs text-gray-500 font-semibold">P(Available)</div>
                     <div className={`text-lg font-bold tabular-nums ${
                       d.availability == null ? 'text-gray-600' :
                       d.availability >= 0.8 ? 'text-emerald-400' :
@@ -567,7 +567,7 @@ export function ScoreDetailModal({ data, onClose }: {
                     </div>
                   </div>
                   <div>
-                    <div className="text-[10px] text-gray-500 font-semibold">Urgency</div>
+                    <div className="text-xs text-gray-500 font-semibold">Urgency</div>
                     <div className={`text-lg font-bold tabular-nums ${
                       d.urgency >= 10 ? 'text-red-400' : d.urgency >= 5 ? 'text-yellow-400' : 'text-gray-400'
                     }`}>
@@ -576,7 +576,7 @@ export function ScoreDetailModal({ data, onClose }: {
                   </div>
                 </div>
                 {/* Urgency formula walkthrough */}
-                <div className="mt-2 pt-2 border-t border-gray-700 text-[10px] text-gray-500 font-mono">
+                <div className="mt-2 pt-2 border-t border-gray-700 text-xs text-gray-500 font-mono">
                   urgency = max(0, min(15, {d.picksUntilMine >= 999 ? '?' : d.picksUntilMine} - ({Math.round(d.espnAdp)} - currentPick)))
                   = <span className="text-white font-bold">{fmt(d.urgency, 1)}</span>
                 </div>
@@ -590,12 +590,12 @@ export function ScoreDetailModal({ data, onClose }: {
             <div className="bg-gray-800/40 rounded-lg p-3">
               {d.filledSlots.length > 0 ? (
                 <div>
-                  <div className="text-[11px] text-emerald-400 font-semibold mb-1">Fills starting roster slot</div>
+                  <div className="text-xs text-emerald-400 font-semibold mb-1">Fills starting roster slot</div>
                   <div className="flex flex-wrap gap-1.5">
                     {d.filledSlots.map(slot => (
                       <span
                         key={slot}
-                        className={`inline-flex items-center px-2 py-1 rounded text-[10px] font-bold text-white ${posColor[slot] || 'bg-gray-600'}`}
+                        className={`inline-flex items-center px-2 py-1 rounded text-xs font-bold text-white ${posColor[slot] || 'bg-gray-600'}`}
                       >
                         {slot}
                       </span>
@@ -604,14 +604,14 @@ export function ScoreDetailModal({ data, onClose }: {
                 </div>
               ) : (
                 <div>
-                  <div className="text-[11px] text-yellow-400 font-semibold mb-1">Bench only</div>
+                  <div className="text-xs text-yellow-400 font-semibold mb-1">Bench only</div>
                   {d.benchPenalty < 1.0 && (
-                    <div className="text-[10px] text-gray-500">
+                    <div className="text-xs text-gray-500">
                       Score penalized by x{fmt(d.benchPenalty)} ({d.benchPenaltyReason})
                     </div>
                   )}
                   {d.draftProgress <= 0.15 && (
-                    <div className="text-[10px] text-gray-500">No bench penalty applied (early draft)</div>
+                    <div className="text-xs text-gray-500">No bench penalty applied (early draft)</div>
                   )}
                 </div>
               )}

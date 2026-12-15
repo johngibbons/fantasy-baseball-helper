@@ -127,11 +127,11 @@ export default function PlayerDetailPage() {
             {r && (
               <div className="text-right">
                 <div className="text-4xl font-black text-white tabular-nums">#{r.overall_rank}</div>
-                <div className="text-[11px] text-gray-500 font-semibold uppercase tracking-wider">Overall</div>
+                <div className="text-xs text-gray-500 font-semibold uppercase tracking-wider">Overall</div>
                 <div className={`text-2xl font-bold mt-1 tabular-nums ${r.total_zscore > 0 ? 'text-emerald-400' : 'text-red-400'}`}>
                   {r.total_zscore > 0 ? '+' : ''}{r.total_zscore.toFixed(2)}
                 </div>
-                <div className="text-[11px] text-gray-500 font-semibold uppercase tracking-wider">Z-Score</div>
+                <div className="text-xs text-gray-500 font-semibold uppercase tracking-wider">Z-Score</div>
               </div>
             )}
           </div>
@@ -181,7 +181,7 @@ export default function PlayerDetailPage() {
               {isTwoWay ? (
                 <div className="space-y-4">
                   <div>
-                    <div className="text-[10px] font-semibold text-gray-500 uppercase tracking-wider mb-2">Hitting</div>
+                    <div className="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2">Hitting</div>
                     <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                       <StatBox label="PA" value={player.projection.proj_pa} />
                       <StatBox label="R" value={player.projection.proj_runs} highlight />
@@ -194,7 +194,7 @@ export default function PlayerDetailPage() {
                     </div>
                   </div>
                   <div className="border-t border-gray-800 pt-4">
-                    <div className="text-[10px] font-semibold text-gray-500 uppercase tracking-wider mb-2">Pitching</div>
+                    <div className="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2">Pitching</div>
                     <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                       <StatBox label="IP" value={player.projection.proj_ip} decimal />
                       <StatBox label="K" value={player.projection.proj_pitcher_strikeouts} highlight />
@@ -249,7 +249,7 @@ export default function PlayerDetailPage() {
                   </div>
                   {(statcast.data.xwoba != null && statcast.data.woba != null) && (
                     <div className="bg-gray-800 rounded-lg p-4">
-                      <div className="text-[10px] font-bold text-gray-500 uppercase tracking-wider mb-2">xwOBA vs wOBA (Luck Adjusted)</div>
+                      <div className="text-xs font-bold text-gray-500 uppercase tracking-wider mb-2">xwOBA vs wOBA (Luck Adjusted)</div>
                       <div className="flex items-center gap-4">
                         <div className="flex-1">
                           <div className="flex justify-between text-xs mb-1">
@@ -291,13 +291,13 @@ export default function PlayerDetailPage() {
                   </div>
                   {(statcast.data.xera != null) && (
                     <div className="bg-gray-800 rounded-lg p-4">
-                      <div className="text-[10px] font-bold text-gray-500 uppercase tracking-wider mb-2">xERA (Expected ERA)</div>
+                      <div className="text-xs font-bold text-gray-500 uppercase tracking-wider mb-2">xERA (Expected ERA)</div>
                       <div className="flex items-center gap-6">
                         <div>
                           <div className={`text-3xl font-black tabular-nums ${statcast.data.xera < 3.50 ? 'text-emerald-400' : statcast.data.xera < 4.50 ? 'text-amber-400' : 'text-red-400'}`}>
                             {statcast.data.xera.toFixed(2)}
                           </div>
-                          <div className="text-[10px] text-gray-500 font-semibold uppercase">xERA</div>
+                          <div className="text-xs text-gray-500 font-semibold uppercase">xERA</div>
                         </div>
                         <div className="text-xs text-gray-400">
                           {statcast.data.xera < 3.00 ? 'Elite' : statcast.data.xera < 3.50 ? 'Excellent' : statcast.data.xera < 4.00 ? 'Above Average' : statcast.data.xera < 4.50 ? 'Average' : 'Below Average'}
@@ -325,7 +325,7 @@ export default function PlayerDetailPage() {
                   <thead>
                     <tr className="border-b border-gray-800">
                       {['Year','G','PA','R','H','2B','HR','TB','RBI','SB','BB','AVG','OBP','OPS'].map(h => (
-                        <th key={h} className="px-3 py-2 text-[11px] font-semibold text-gray-500 uppercase tracking-wider text-right first:text-left">{h}</th>
+                        <th key={h} className="px-3 py-2 text-xs font-semibold text-gray-500 uppercase tracking-wider text-right first:text-left">{h}</th>
                       ))}
                     </tr>
                   </thead>
@@ -363,7 +363,7 @@ export default function PlayerDetailPage() {
                   <thead>
                     <tr className="border-b border-gray-800">
                       {['Year','G','GS','IP','W','L','K','QS','ERA','WHIP','SV','HLD','SVHD'].map(h => (
-                        <th key={h} className="px-3 py-2 text-[11px] font-semibold text-gray-500 uppercase tracking-wider text-right first:text-left">{h}</th>
+                        <th key={h} className="px-3 py-2 text-xs font-semibold text-gray-500 uppercase tracking-wider text-right first:text-left">{h}</th>
                       ))}
                     </tr>
                   </thead>
@@ -399,7 +399,7 @@ export default function PlayerDetailPage() {
 function StatBox({ label, value, decimal, highlight }: { label: string; value: number; decimal?: boolean; highlight?: boolean }) {
   return (
     <div className={`rounded-lg p-3 ${highlight ? 'bg-gray-800 border border-gray-700' : 'bg-gray-800/50'}`}>
-      <div className="text-[10px] font-bold text-gray-500 uppercase tracking-wider">{label}</div>
+      <div className="text-xs font-bold text-gray-500 uppercase tracking-wider">{label}</div>
       <div className={`text-xl font-bold mt-0.5 tabular-nums ${highlight ? 'text-white' : 'text-gray-300'}`}>
         {decimal ? (value ?? 0).toFixed(value < 10 ? 3 : 1) : Math.round(value ?? 0)}
       </div>
@@ -433,7 +433,7 @@ function StatcastMetric({ label, value, unit, decimal, thresholds, invertColor }
 
   return (
     <div className="bg-gray-800/50 rounded-lg p-3">
-      <div className="text-[10px] font-bold text-gray-500 uppercase tracking-wider">{label}</div>
+      <div className="text-xs font-bold text-gray-500 uppercase tracking-wider">{label}</div>
       <div className={`text-lg font-bold mt-0.5 tabular-nums ${colorClass}`}>
         {formatted}{unit && <span className="text-xs text-gray-500 ml-0.5">{unit}</span>}
       </div>

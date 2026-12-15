@@ -123,7 +123,7 @@ export default function StealthTab({ selectedLeague, selectedTeam, credentialsOk
           <select
             value={scope}
             onChange={(e) => setScope(e.target.value as any)}
-            className="ml-2 bg-gray-900 border border-gray-700 rounded px-2 py-1"
+            className="ml-2 min-h-10 sm:min-h-0 bg-gray-900 border border-gray-700 rounded px-2 py-1 text-base sm:text-sm"
           >
             <option value="FA">Free Agents</option>
             <option value="rostered">Rostered</option>
@@ -135,7 +135,7 @@ export default function StealthTab({ selectedLeague, selectedTeam, credentialsOk
           <select
             value={posFilter}
             onChange={(e) => setPosFilter(e.target.value)}
-            className="ml-2 bg-gray-900 border border-gray-700 rounded px-2 py-1"
+            className="ml-2 min-h-10 sm:min-h-0 bg-gray-900 border border-gray-700 rounded px-2 py-1 text-base sm:text-sm"
           >
             {POSITIONS.map((p) => <option key={p} value={p}>{p}</option>)}
           </select>
@@ -145,7 +145,7 @@ export default function StealthTab({ selectedLeague, selectedTeam, credentialsOk
           <select
             value={playerType}
             onChange={(e) => setPlayerType(e.target.value as any)}
-            className="ml-2 bg-gray-900 border border-gray-700 rounded px-2 py-1"
+            className="ml-2 min-h-10 sm:min-h-0 bg-gray-900 border border-gray-700 rounded px-2 py-1 text-base sm:text-sm"
           >
             <option value="">All</option>
             <option value="hitter">Hitters</option>
@@ -162,18 +162,18 @@ export default function StealthTab({ selectedLeague, selectedTeam, credentialsOk
           <table className="min-w-full text-sm">
             <thead className="text-gray-400 border-b border-gray-800">
               <tr>
-                <SortableTh col="rank" label="#" sortCol={sortCol} sortDir={sortDir} onSort={onSort} className="p-2" />
+                <SortableTh col="rank" label="#" sortCol={sortCol} sortDir={sortDir} onSort={onSort} className="hidden sm:table-cell p-2" />
                 <SortableTh col="player" label="Player" sortCol={sortCol} sortDir={sortDir} onSort={onSort} className="p-2" />
                 <SortableTh col="z" label="Z" sortCol={sortCol} sortDir={sortDir} onSort={onSort} align="right" className="p-2" />
                 <th className="text-left p-2">Headline</th>
                 <th className="text-left p-2">Metric Deltas</th>
-                <SortableTh col="baseline" label="Baseline" sortCol={sortCol} sortDir={sortDir} onSort={onSort} className="p-2" />
+                <SortableTh col="baseline" label="Baseline" sortCol={sortCol} sortDir={sortDir} onSort={onSort} className="hidden sm:table-cell p-2" />
               </tr>
             </thead>
             <tbody>
               {sortedRecs.map((r) => (
                 <tr key={r.rank} className="border-b border-gray-900 hover:bg-gray-900/50">
-                  <td className="p-2 text-gray-500">{r.rank}</td>
+                  <td className="hidden sm:table-cell p-2 text-gray-500">{r.rank}</td>
                   <td className="p-2">
                     <div className="font-medium">{r.player.name}</div>
                     <div className="text-xs text-gray-500">
@@ -183,14 +183,14 @@ export default function StealthTab({ selectedLeague, selectedTeam, credentialsOk
                   <td className="p-2 text-right text-emerald-300">
                     {r.skill_change_zscore.toFixed(2)}
                   </td>
-                  <td className="p-2 text-emerald-400">{r.headline_delta?.label}</td>
+                  <td className="p-2 text-emerald-400 whitespace-nowrap">{r.headline_delta?.label}</td>
                   <td className="p-2">
-                    <div className="flex flex-wrap gap-1">
+                    <div className="flex flex-wrap gap-1 min-w-[10rem]">
                       {Object.entries(r.metric_deltas).map(([k, m]) => {
                         const metricKey = k.replace('delta_', '')
                         return (
                           <InfoTip key={k} content={tipForDelta(metricKey, m.badge as DeltaColor)}>
-                            <span className={`px-1.5 py-0.5 rounded text-xs ${badgeColor[m.badge]}`}>
+                            <span className={`whitespace-nowrap px-1.5 py-0.5 rounded text-xs ${badgeColor[m.badge]}`}>
                               {metricKey}: {m.value > 0 ? '+' : ''}{m.value}
                             </span>
                           </InfoTip>
@@ -198,7 +198,7 @@ export default function StealthTab({ selectedLeague, selectedTeam, credentialsOk
                       })}
                     </div>
                   </td>
-                  <td className="p-2 text-xs text-gray-500">{r.baseline_source}</td>
+                  <td className="hidden sm:table-cell p-2 text-xs text-gray-500">{r.baseline_source}</td>
                 </tr>
               ))}
               {sortedRecs.length === 0 && (

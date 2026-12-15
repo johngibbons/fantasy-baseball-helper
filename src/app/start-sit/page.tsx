@@ -317,12 +317,10 @@ export default function StartSitPage() {
         {/* Config panel */}
         <div className="bg-[#161b22] border border-white/[0.06] rounded-lg p-4 mb-4">
           {settingsLoaded && !editing ? (
-            <div className="flex items-center justify-between gap-3 flex-wrap">
-              <div className="flex items-center gap-4 text-sm">
-                <span className="text-gray-500">League:</span>
-                <span className="text-white">{leagueName || selectedLeague}</span>
-                <span className="text-gray-500">Team:</span>
-                <span className="text-white">{teamName || `#${selectedTeam}`}</span>
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-sm">
+                <span><span className="text-gray-500">League:</span> <span className="text-white">{leagueName || selectedLeague}</span></span>
+                <span><span className="text-gray-500">Team:</span> <span className="text-white">{teamName || `#${selectedTeam}`}</span></span>
                 {credentialsOk === false && (
                   <span className="text-red-400 text-xs">
                     No credentials —{' '}
@@ -330,17 +328,17 @@ export default function StartSitPage() {
                   </span>
                 )}
               </div>
-              <div className="flex items-center gap-3">
+              <div className="flex flex-wrap items-center gap-3">
                 <button
                   onClick={() => setEditing(true)}
-                  className="px-3 py-1 text-xs text-gray-400 hover:text-white border border-white/10 rounded hover:border-white/20"
+                  className="min-h-10 px-3 text-sm text-gray-300 hover:text-white border border-white/15 rounded hover:border-white/25"
                 >
                   Edit
                 </button>
                 <button
                   onClick={handleFetch}
                   disabled={loading}
-                  className="px-4 py-1.5 bg-blue-600 text-white text-sm font-medium rounded hover:bg-blue-500 disabled:opacity-40 disabled:cursor-not-allowed"
+                  className="min-h-10 px-4 bg-blue-600 text-white text-sm font-medium rounded hover:bg-blue-500 disabled:opacity-40 disabled:cursor-not-allowed"
                 >
                   {loading ? 'Loading...' : 'Refresh'}
                 </button>
@@ -388,7 +386,7 @@ export default function StartSitPage() {
                 <button
                   onClick={handleSaveAndFetch}
                   disabled={loading || !selectedLeague || !selectedTeam}
-                  className="px-4 py-1.5 bg-blue-600 text-white text-sm font-medium rounded hover:bg-blue-500 disabled:opacity-40 disabled:cursor-not-allowed"
+                  className="min-h-10 px-4 bg-blue-600 text-white text-sm font-medium rounded hover:bg-blue-500 disabled:opacity-40 disabled:cursor-not-allowed"
                 >
                   {loading ? 'Loading...' : 'Save & Get Recommendations'}
                 </button>
@@ -624,20 +622,20 @@ export default function StartSitPage() {
                     const catData = results.matchup_summary.categories[cat]
                     if (!catData) return (
                       <div key={cat} className="flex-1 min-w-[4rem] max-w-[6rem] rounded-lg p-2 bg-white/5 text-center">
-                        <div className="text-[10px] text-gray-500 mb-1">{cat}</div>
+                        <div className="text-xs text-gray-500 mb-1">{cat}</div>
                         <div className="text-xs text-gray-600">—</div>
                       </div>
                     )
                     return (
                       <div key={cat} className={`flex-1 min-w-[4rem] max-w-[7rem] rounded-lg p-2 text-center ${statusBgColor(catData.status)}`}>
-                        <div className={`text-[10px] font-medium mb-1 ${catData.status === 'winning_big' || catData.status === 'losing_big' ? 'text-white/70' : 'text-gray-500'}`}>{cat}</div>
+                        <div className={`text-xs font-medium mb-1 ${catData.status === 'winning_big' || catData.status === 'losing_big' ? 'text-white/70' : 'text-gray-500'}`}>{cat}</div>
                         <div className={`text-sm font-bold font-mono ${catData.status === 'winning_big' ? 'text-white' : catData.status === 'losing_big' ? 'text-white' : catData.status === 'winning_close' ? 'text-emerald-300' : catData.status === 'losing_close' ? 'text-red-300' : 'text-gray-300'}`}>
                           {formatCatValue(cat, catData.yours)}
                         </div>
-                        <div className={`text-[10px] font-mono ${catData.status === 'winning_big' ? 'text-white/60' : catData.status === 'losing_big' ? 'text-white/60' : 'text-gray-500'}`}>
+                        <div className={`text-xs font-mono ${catData.status === 'winning_big' ? 'text-white/60' : catData.status === 'losing_big' ? 'text-white/60' : 'text-gray-500'}`}>
                           vs {formatCatValue(cat, catData.theirs)}
                         </div>
-                        <div className={`text-[9px] mt-0.5 font-medium ${catData.status === 'winning_big' || catData.status === 'losing_big' ? 'text-white/80' : statusTextColor(catData.status)}`}>
+                        <div className={`text-xs mt-0.5 font-medium ${catData.status === 'winning_big' || catData.status === 'losing_big' ? 'text-white/80' : statusTextColor(catData.status)}`}>
                           {statusLabel(catData.status)}
                         </div>
                       </div>
@@ -649,9 +647,9 @@ export default function StartSitPage() {
                     if (!catData) return null
                     return (
                       <div key={cat} className="flex-1 min-w-[4rem] max-w-[7rem] rounded-lg p-2 text-center bg-white/[0.03] border border-white/[0.04]">
-                        <div className="text-[10px] text-gray-600 mb-1">{cat} <span className="text-[8px]">(ctx)</span></div>
+                        <div className="text-xs text-gray-600 mb-1">{cat} <span className="text-xs">(ctx)</span></div>
                         <div className="text-sm font-bold font-mono text-gray-500">{formatCatValue(cat, catData.yours)}</div>
-                        <div className="text-[10px] font-mono text-gray-600">vs {formatCatValue(cat, catData.theirs)}</div>
+                        <div className="text-xs font-mono text-gray-600">vs {formatCatValue(cat, catData.theirs)}</div>
                       </div>
                     )
                   })}
