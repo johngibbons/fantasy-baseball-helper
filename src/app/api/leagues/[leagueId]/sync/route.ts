@@ -1,7 +1,7 @@
 // @ts-nocheck
 import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
-import { ESPNApi } from '@/lib/espn-api'
+import { ESPNApi, teamName } from '@/lib/espn-api'
 import { MLBStatsApi } from '@/lib/mlb-stats-api'
 
 export async function POST(
@@ -30,13 +30,34 @@ export async function POST(
       }, { status: 400 })
     }
 
-    if (!swid || !espn_s2) {
+    // Fall back to the ESPN login saved for this league in Settings.
+    const saved = (league.settings as any)?.credentials
+    const creds = {
+      swid: swid || saved?.swid,
+      espn_s2: espn_s2 || saved?.espn_s2,
+    }
+    if (!creds.swid || !creds.espn_s2) {
       return NextResponse.json({ 
         error: 'ESPN credentials (swid and espn_s2) are required for sync' 
       }, { status: 400 })
     }
 
-    const settings = { swid, espn_s2 }
+    const settings = creds
+
+    // Refresh team names, managers and records so the league page matches ESPN.
+    const espnTeams = await ESPNApi.getTeams(league.externalId, league.season, settings)
+    for (const t of espnTeams || []) {
+      await prisma.team.updateMany({
+        where: { leagueId: league.id, externalId: String(t.id) },
+        data: {
+          name: teamName(t),
+          ownerName: t.managers?.length ? t.managers.join(' & ') : undefined,
+          wins: t.record?.overall?.wins ?? 0,
+          losses: t.record?.overall?.losses ?? 0,
+          ties: t.record?.overall?.ties ?? 0,
+        },
+      })
+    }
 
     console.log(`🔄 HYBRID SYNC for league: ${league.id}`)
     console.log('📋 Strategy: ESPN rosters + MLB Stats API for accurate statistics')

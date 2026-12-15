@@ -1,9 +1,12 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { ESPNApi } from '@/lib/espn-api'
+import { ESPNApi, teamName } from '@/lib/espn-api'
 import { prisma } from '@/lib/prisma'
 
 function generateTeamName(espnTeam: any): string {
-  // Try multiple strategies to get a meaningful team name
+  // ESPN now sends the whole team name in `name`; teamName() reads it first.
+  if (espnTeam.name?.trim()) return teamName(espnTeam)
+
+  // Older responses: try multiple strategies to get a meaningful team name
   
   // Strategy 1: Use location + nickname
   const locationName = espnTeam.location?.trim()
@@ -38,6 +41,9 @@ function generateTeamName(espnTeam: any): string {
 }
 
 function generateOwnerName(espnTeam: any): string | null {
+  // getTeams() matches owner ids to league members' names.
+  if (espnTeam.managers?.length) return espnTeam.managers.join(' & ')
+
   // ESPN API sometimes returns owner IDs instead of names
   // Try to extract meaningful owner information
   
