@@ -68,12 +68,12 @@ export default function PlayerStats({ player }: PlayerStatsProps) {
 
   if (loading) {
     return (
-      <div className="bg-white rounded-lg shadow-lg p-6">
+      <div className="bg-surface rounded-lg border border-line p-6">
         <div className="animate-pulse">
-          <div className="h-6 bg-gray-200 rounded w-3/4 mb-4"></div>
+          <div className="h-6 bg-hover rounded-sm w-3/4 mb-4"></div>
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
             {[...Array(8)].map((_, i) => (
-              <div key={i} className="h-16 bg-gray-200 rounded"></div>
+              <div key={i} className="h-16 bg-hover rounded-sm"></div>
             ))}
           </div>
         </div>
@@ -83,12 +83,12 @@ export default function PlayerStats({ player }: PlayerStatsProps) {
 
   if (error) {
     return (
-      <div className="bg-white rounded-lg shadow-lg p-6">
+      <div className="bg-surface rounded-lg border border-line p-6">
         <div className="text-center">
-          <p className="text-red-600 mb-4">{error}</p>
+          <p className="text-negative mb-4">{error}</p>
           <button
             onClick={() => window.location.reload()}
-            className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
+            className="btn btn-primary"
           >
             Try Again
           </button>
@@ -99,8 +99,8 @@ export default function PlayerStats({ player }: PlayerStatsProps) {
 
   if (!stats) {
     return (
-      <div className="bg-white rounded-lg shadow-lg p-6">
-        <p className="text-center text-gray-600">No stats available for {player.fullName} in {season}</p>
+      <div className="bg-surface rounded-lg border border-line p-6">
+        <p className="text-center text-fg-subtle">No stats available for {player.fullName} in {season}</p>
       </div>
     )
   }
@@ -111,21 +111,21 @@ export default function PlayerStats({ player }: PlayerStatsProps) {
   }
 
   return (
-    <div className="bg-white rounded-lg shadow-lg p-6">
+    <div className="bg-surface rounded-lg border border-line p-6">
       <div className="flex justify-between items-start mb-6">
         <div>
-          <h2 className="text-2xl font-bold text-gray-900">{player.fullName}</h2>
-          <p className="text-gray-600">{player.primaryPosition?.name} • #{player.primaryNumber}</p>
+          <h2 className="section-title">{player.fullName}</h2>
+          <p className="text-fg-subtle">{player.primaryPosition?.name} • #{player.primaryNumber}</p>
         </div>
         <div className="flex items-center gap-2">
-          <label htmlFor="season" className="text-sm font-medium text-gray-700">
+          <label htmlFor="season" className="text-sm font-medium text-fg-subtle">
             Season:
           </label>
           <select
             id="season"
             value={season}
             onChange={(e) => setSeason(e.target.value)}
-            className="px-3 py-1 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+            className="px-3 py-1 border border-line-strong rounded-sm focus:outline-none focus:ring-2 focus:ring-accent-fg"
           >
             <option value="2024">2024</option>
             <option value="2023">2023</option>
@@ -135,84 +135,84 @@ export default function PlayerStats({ player }: PlayerStatsProps) {
       </div>
 
       <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-4">
-        <div className="bg-gray-50 p-4 rounded-lg text-center">
-          <p className="text-2xl font-bold text-gray-900">{formatStat(stats.gamesPlayed)}</p>
-          <p className="text-sm text-gray-600">Games</p>
+        <div className="bg-raised p-4 rounded-md text-center">
+          <p className="text-2xl font-bold text-fg">{formatStat(stats.gamesPlayed)}</p>
+          <p className="text-sm text-fg-subtle">Games</p>
         </div>
         
-        <div className="bg-gray-50 p-4 rounded-lg text-center">
-          <p className="text-2xl font-bold text-gray-900">{formatStat(stats.battingAverage, 3)}</p>
-          <p className="text-sm text-gray-600">AVG</p>
+        <div className="bg-raised p-4 rounded-md text-center">
+          <p className="text-2xl font-bold text-fg">{formatStat(stats.battingAverage, 3)}</p>
+          <p className="text-sm text-fg-subtle">AVG</p>
         </div>
         
-        <div className="bg-gray-50 p-4 rounded-lg text-center">
-          <p className="text-2xl font-bold text-gray-900">{formatStat(stats.homeRuns)}</p>
-          <p className="text-sm text-gray-600">HR</p>
+        <div className="bg-raised p-4 rounded-md text-center">
+          <p className="text-2xl font-bold text-fg">{formatStat(stats.homeRuns)}</p>
+          <p className="text-sm text-fg-subtle">HR</p>
         </div>
         
-        <div className="bg-gray-50 p-4 rounded-lg text-center">
-          <p className="text-2xl font-bold text-gray-900">{formatStat(stats.rbi)}</p>
-          <p className="text-sm text-gray-600">RBI</p>
+        <div className="bg-raised p-4 rounded-md text-center">
+          <p className="text-2xl font-bold text-fg">{formatStat(stats.rbi)}</p>
+          <p className="text-sm text-fg-subtle">RBI</p>
         </div>
         
-        <div className="bg-gray-50 p-4 rounded-lg text-center">
-          <p className="text-2xl font-bold text-gray-900">{formatStat(stats.runs)}</p>
-          <p className="text-sm text-gray-600">Runs</p>
+        <div className="bg-raised p-4 rounded-md text-center">
+          <p className="text-2xl font-bold text-fg">{formatStat(stats.runs)}</p>
+          <p className="text-sm text-fg-subtle">Runs</p>
         </div>
         
-        <div className="bg-gray-50 p-4 rounded-lg text-center">
-          <p className="text-2xl font-bold text-gray-900">{formatStat(stats.stolenBases)}</p>
-          <p className="text-sm text-gray-600">SB</p>
+        <div className="bg-raised p-4 rounded-md text-center">
+          <p className="text-2xl font-bold text-fg">{formatStat(stats.stolenBases)}</p>
+          <p className="text-sm text-fg-subtle">SB</p>
         </div>
         
-        <div className="bg-gray-50 p-4 rounded-lg text-center">
-          <p className="text-2xl font-bold text-gray-900">{formatStat(stats.onBasePercentage, 3)}</p>
-          <p className="text-sm text-gray-600">OBP</p>
+        <div className="bg-raised p-4 rounded-md text-center">
+          <p className="text-2xl font-bold text-fg">{formatStat(stats.onBasePercentage, 3)}</p>
+          <p className="text-sm text-fg-subtle">OBP</p>
         </div>
         
-        <div className="bg-gray-50 p-4 rounded-lg text-center">
-          <p className="text-2xl font-bold text-gray-900">{formatStat(stats.sluggingPercentage, 3)}</p>
-          <p className="text-sm text-gray-600">SLG</p>
+        <div className="bg-raised p-4 rounded-md text-center">
+          <p className="text-2xl font-bold text-fg">{formatStat(stats.sluggingPercentage, 3)}</p>
+          <p className="text-sm text-fg-subtle">SLG</p>
         </div>
         
-        <div className="bg-gray-50 p-4 rounded-lg text-center">
-          <p className="text-2xl font-bold text-gray-900">{formatStat(stats.onBasePlusSlugging, 3)}</p>
-          <p className="text-sm text-gray-600">OPS</p>
+        <div className="bg-raised p-4 rounded-md text-center">
+          <p className="text-2xl font-bold text-fg">{formatStat(stats.onBasePlusSlugging, 3)}</p>
+          <p className="text-sm text-fg-subtle">OPS</p>
         </div>
         
-        <div className="bg-gray-50 p-4 rounded-lg text-center">
-          <p className="text-2xl font-bold text-gray-900">{formatStat(stats.hits)}</p>
-          <p className="text-sm text-gray-600">Hits</p>
+        <div className="bg-raised p-4 rounded-md text-center">
+          <p className="text-2xl font-bold text-fg">{formatStat(stats.hits)}</p>
+          <p className="text-sm text-fg-subtle">Hits</p>
         </div>
         
-        <div className="bg-gray-50 p-4 rounded-lg text-center">
-          <p className="text-2xl font-bold text-gray-900">{formatStat(stats.doubles)}</p>
-          <p className="text-sm text-gray-600">2B</p>
+        <div className="bg-raised p-4 rounded-md text-center">
+          <p className="text-2xl font-bold text-fg">{formatStat(stats.doubles)}</p>
+          <p className="text-sm text-fg-subtle">2B</p>
         </div>
         
-        <div className="bg-gray-50 p-4 rounded-lg text-center">
-          <p className="text-2xl font-bold text-gray-900">{formatStat(stats.triples)}</p>
-          <p className="text-sm text-gray-600">3B</p>
+        <div className="bg-raised p-4 rounded-md text-center">
+          <p className="text-2xl font-bold text-fg">{formatStat(stats.triples)}</p>
+          <p className="text-sm text-fg-subtle">3B</p>
         </div>
       </div>
 
-      <div className="mt-6 pt-4 border-t border-gray-200">
-        <h3 className="text-lg font-semibold text-gray-800 mb-2">Additional Stats</h3>
+      <div className="mt-6 pt-4 border-t border-line">
+        <h3 className="section-title mb-2">Additional Stats</h3>
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-sm">
           <div>
-            <span className="text-gray-600">At Bats:</span>
+            <span className="text-fg-subtle">At Bats:</span>
             <span className="ml-2 font-medium">{formatStat(stats.atBats)}</span>
           </div>
           <div>
-            <span className="text-gray-600">Strikeouts:</span>
+            <span className="text-fg-subtle">Strikeouts:</span>
             <span className="ml-2 font-medium">{formatStat(stats.strikeOuts)}</span>
           </div>
           <div>
-            <span className="text-gray-600">Walks:</span>
+            <span className="text-fg-subtle">Walks:</span>
             <span className="ml-2 font-medium">{formatStat(stats.baseOnBalls)}</span>
           </div>
           <div>
-            <span className="text-gray-600">BABIP:</span>
+            <span className="text-fg-subtle">BABIP:</span>
             <span className="ml-2 font-medium">{formatStat(stats.babip, 3)}</span>
           </div>
         </div>

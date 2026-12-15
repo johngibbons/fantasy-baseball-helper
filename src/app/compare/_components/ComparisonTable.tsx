@@ -77,32 +77,32 @@ const rows: { label: string; fn: (p: PlayerCompare) => string }[] = [
 
 export default function ComparisonTable({ players }: { players: PlayerCompare[] }) {
   if (!players.length) {
-    return <div className="text-gray-500 text-sm">Add players above to compare.</div>
+    return <div className="text-fg-subtle text-sm">Add players above to compare.</div>
   }
 
   return (
     <div className="overflow-x-auto">
       <table className="w-full text-sm border-collapse">
         <thead>
-          <tr className="border-b border-gray-700">
-            <th className="text-left p-2 text-gray-400"></th>
+          <tr className="border-b border-line-strong">
+            <th className="text-left p-2 text-fg-muted"></th>
             {players.map((p) => (
               <th key={p.mlb_id} className="text-left p-2">
-                <div className="text-white font-medium flex items-center gap-1.5">
+                <div className="text-white font-medium flex items-center gap-2">
                   {p.name ?? `Player ${p.mlb_id}`}
                   <FormBadge level={p.form_level ?? null} />
                 </div>
-                <div className="text-xs text-gray-400">{p.team ?? ''} {p.position ?? ''}</div>
+                <div className="text-xs text-fg-muted">{p.team ?? ''} {p.position ?? ''}</div>
               </th>
             ))}
           </tr>
         </thead>
         <tbody>
           {rows.map(({ label, fn }) => (
-            <tr key={label} className="border-b border-gray-800">
-              <td className="p-2 text-gray-400">{label}</td>
+            <tr key={label} className="border-b border-line">
+              <td className="p-2 text-fg-muted">{label}</td>
               {players.map((p) => (
-                <td key={p.mlb_id} className="p-2 text-gray-200 font-mono">{fn(p)}</td>
+                <td key={p.mlb_id} className="p-2 text-fg font-mono">{fn(p)}</td>
               ))}
             </tr>
           ))}

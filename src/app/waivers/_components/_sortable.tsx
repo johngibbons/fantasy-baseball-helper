@@ -49,7 +49,7 @@ export function SortableTh({
       } ${className}`}
     >
       <span className={active ? 'text-white' : ''}>{label}</span>
-      {arrow && <span className="ml-1 text-gray-400">{arrow}</span>}
+      {arrow && <span className="ml-1 text-fg-muted">{arrow}</span>}
     </th>
   )
 }

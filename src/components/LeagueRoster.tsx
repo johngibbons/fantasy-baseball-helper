@@ -233,19 +233,19 @@ export default function LeagueRoster({ league, onBack }: LeagueRosterProps) {
 
   const getPositionColor = (position: string): string => {
     const colorMap: { [key: string]: string } = {
-      'C': 'bg-blue-100 text-blue-800',
-      '1B': 'bg-green-100 text-green-800',
-      '2B': 'bg-yellow-100 text-yellow-800',
-      '3B': 'bg-purple-100 text-purple-800',
-      'SS': 'bg-red-100 text-red-800',
-      'OF': 'bg-indigo-100 text-indigo-800',
-      'UTIL': 'bg-gray-100 text-gray-800',
-      'SP': 'bg-orange-100 text-orange-800',
-      'RP': 'bg-pink-100 text-pink-800',
-      'P': 'bg-teal-100 text-teal-800',
-      'BENCH': 'bg-gray-100 text-gray-600'
+      'C': 'bg-accent-soft text-accent-fg',
+      '1B': 'bg-positive-soft text-positive',
+      '2B': 'bg-warning-soft text-warning',
+      '3B': 'bg-raised text-purple-400',
+      'SS': 'bg-negative-soft text-negative',
+      'OF': 'bg-accent-soft text-accent-fg',
+      'UTIL': 'bg-raised text-fg',
+      'SP': 'bg-raised text-orange-400',
+      'RP': 'bg-raised text-pink-400',
+      'P': 'bg-raised text-teal-400',
+      'BENCH': 'bg-raised text-fg-subtle'
     }
-    return colorMap[position] || 'bg-gray-100 text-gray-800'
+    return colorMap[position] || 'bg-raised text-fg'
   }
 
   // Hybrid Data Source: ESPN rosters + MLB Stats API for accurate statistics
@@ -354,12 +354,12 @@ export default function LeagueRoster({ league, onBack }: LeagueRosterProps) {
 
   if (loading) {
     return (
-      <div className="bg-white rounded-lg shadow-lg p-6">
+      <div className="bg-surface rounded-lg border border-line p-6">
         <div className="animate-pulse">
-          <div className="h-6 bg-gray-200 rounded w-1/4 mb-4"></div>
+          <div className="h-6 bg-hover rounded-sm w-1/4 mb-4"></div>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
             {[...Array(6)].map((_, i) => (
-              <div key={i} className="h-24 bg-gray-200 rounded"></div>
+              <div key={i} className="h-24 bg-hover rounded-sm"></div>
             ))}
           </div>
         </div>
@@ -369,22 +369,22 @@ export default function LeagueRoster({ league, onBack }: LeagueRosterProps) {
 
   if (error) {
     return (
-      <div className="bg-white rounded-lg shadow-lg p-6">
+      <div className="bg-surface rounded-lg border border-line p-6">
         <div className="text-center">
-          <div className="text-red-600 mb-4">
+          <div className="text-negative mb-4">
             <h3 className="font-semibold mb-2">Error Loading League Data</h3>
             <p className="text-sm">{error}</p>
           </div>
           <div className="space-x-4">
             <button
               onClick={fetchTeams}
-              className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
+              className="btn btn-primary"
             >
               Try Again
             </button>
             <button
               onClick={() => window.location.reload()}
-              className="px-4 py-2 bg-gray-600 text-white rounded-lg hover:bg-gray-700"
+              className="px-4 py-2 bg-line-strong text-white rounded-md hover:bg-hover"
             >
               Refresh Page
             </button>
@@ -395,10 +395,10 @@ export default function LeagueRoster({ league, onBack }: LeagueRosterProps) {
   }
 
   return (
-    <div className="bg-white rounded-lg shadow-lg p-6">
+    <div className="bg-surface rounded-lg border border-line p-6">
       <div className="mb-6">
         <div className="flex items-center justify-between mb-2">
-          <h2 className="text-2xl font-bold text-gray-900">{league.name}</h2>
+          <h2 className="section-title">{league.name}</h2>
           <div className="flex gap-2">
             {league.platform === 'ESPN' && (
               <button
@@ -409,7 +409,7 @@ export default function LeagueRoster({ league, onBack }: LeagueRosterProps) {
                   console.log('Set showSyncModal to true')
                 }}
                 disabled={syncing}
-                className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed"
+                className="btn btn-primary"
               >
                 {syncing ? 'Syncing...' : 'Sync Rosters'}
               </button>
@@ -417,14 +417,14 @@ export default function LeagueRoster({ league, onBack }: LeagueRosterProps) {
             {onBack && (
               <button
                 onClick={onBack}
-                className="px-4 py-2 text-gray-600 hover:text-gray-900 border border-gray-300 rounded-lg hover:bg-gray-50"
+                className="px-4 py-2 text-fg-subtle hover:text-fg border border-line-strong rounded-md hover:bg-raised"
               >
                 ← Back to Leagues
               </button>
             )}
           </div>
         </div>
-        <div className="flex items-center gap-4 text-sm text-gray-600">
+        <div className="flex items-center gap-4 text-sm text-fg-subtle">
           <span className="flex items-center">
             <div className={`w-3 h-3 rounded-full mr-2 ${league.platform === 'ESPN' ? 'bg-red-500' : 'bg-purple-500'}`}></div>
             {league.platform}
@@ -437,33 +437,33 @@ export default function LeagueRoster({ league, onBack }: LeagueRosterProps) {
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Teams List */}
         <div>
-          <h3 className="text-lg font-semibold text-gray-800 mb-4">Teams</h3>
+          <h3 className="section-title mb-4">Teams</h3>
           <div className="space-y-2 max-h-96 overflow-y-auto">
             {teams.map((team) => (
               <button
                 key={team.id}
                 onClick={() => fetchRoster(team)}
-                className={`w-full p-4 text-left border rounded-lg transition-colors hover:bg-gray-50 ${
-                  selectedTeam?.id === team.id ? 'border-blue-500 bg-blue-50' : 'border-gray-200'
+                className={`w-full p-4 text-left border rounded-md transition-colors hover:bg-raised ${
+                  selectedTeam?.id === team.id ? 'border-blue-500 bg-accent-soft' : 'border-line'
                 }`}
               >
                 <div className="flex justify-between items-start">
                   <div>
-                    <h4 className="font-semibold text-gray-900">
+                    <h4 className="font-semibold text-fg">
                       {team.name && team.name.trim() && team.name !== 'Unknown Team' 
                         ? team.name 
                         : `Team ${team.id.slice(-3)}`}
                     </h4>
-                    <p className="text-sm text-gray-600">
+                    <p className="text-sm text-fg-subtle">
                       Manager: {cleanManagerName(team.ownerName) || 'Unknown Manager'}
                     </p>
                   </div>
                   <div className="text-right text-sm">
                     {team.wins !== null && team.losses !== null && (
-                      <p className="text-gray-700">{team.wins}-{team.losses}</p>
+                      <p className="text-fg-subtle">{team.wins}-{team.losses}</p>
                     )}
                     {team.pointsFor !== null && (
-                      <p className="text-gray-500">{team.pointsFor.toFixed(1)} pts</p>
+                      <p className="text-fg-subtle">{team.pointsFor.toFixed(1)} pts</p>
                     )}
                   </div>
                 </div>
@@ -476,24 +476,24 @@ export default function LeagueRoster({ league, onBack }: LeagueRosterProps) {
         <div>
           {selectedTeam ? (
             <>
-              <h3 className="text-lg font-semibold text-gray-800 mb-4">
+              <h3 className="section-title mb-4">
                 {selectedTeam.name} Roster
               </h3>
               {rosterLoading ? (
                 <div className="animate-pulse space-y-2">
                   {[...Array(8)].map((_, i) => (
-                    <div key={i} className="h-16 bg-gray-200 rounded"></div>
+                    <div key={i} className="h-16 bg-hover rounded-sm"></div>
                   ))}
                 </div>
               ) : (
                 <div className="space-y-2 max-h-96 overflow-y-auto">
                   {roster.length > 0 ? (
                     roster.map((player) => (
-                      <div key={`${player.id}-${player.position}`} className="border border-gray-200 rounded-lg p-3">
+                      <div key={`${player.id}-${player.position}`} className="border border-line rounded-md p-3">
                         <div className="flex justify-between items-start mb-2">
                           <div>
-                            <h4 className="font-semibold text-gray-900">{player.fullName}</h4>
-                            <p className="text-sm text-gray-600">
+                            <h4 className="font-semibold text-fg">{player.fullName}</h4>
+                            <p className="text-sm text-fg-subtle">
                               {player.primaryPosition} • {player.acquisitionType || 'Unknown'}
                             </p>
                           </div>
@@ -508,7 +508,7 @@ export default function LeagueRoster({ league, onBack }: LeagueRosterProps) {
                           const showPointValues = isPointsLeague()
                           
                           return (
-                            <div className={`grid gap-2 text-xs text-gray-600 ${
+                            <div className={`grid gap-2 text-xs text-fg-subtle ${
                               statsToShow.length <= 4 ? 'grid-cols-4' : 'grid-cols-5'
                             }`}>
                               {statsToShow.map((stat, index) => {
@@ -534,7 +534,7 @@ export default function LeagueRoster({ league, onBack }: LeagueRosterProps) {
                       </div>
                     ))
                   ) : (
-                    <p className="text-gray-500 text-center py-8">
+                    <p className="text-fg-subtle text-center py-8">
                       No roster data available for this team
                     </p>
                   )}
@@ -542,7 +542,7 @@ export default function LeagueRoster({ league, onBack }: LeagueRosterProps) {
               )}
             </>
           ) : (
-            <div className="text-center py-8 text-gray-500">
+            <div className="text-center py-8 text-fg-subtle">
               <p>Select a team to view their roster</p>
             </div>
           )}
@@ -580,16 +580,16 @@ export default function LeagueRoster({ league, onBack }: LeagueRosterProps) {
             }}
             onClick={(e) => e.stopPropagation()}
           >
-            <h3 className="text-lg font-semibold text-gray-900 mb-4">
+            <h3 className="section-title mb-4">
               Sync ESPN Roster Data
             </h3>
-            <p className="text-sm text-gray-600 mb-4">
+            <p className="text-sm text-fg-subtle mb-4">
               Enter your ESPN credentials to sync the latest roster data from your league.
             </p>
             
             <div className="space-y-4">
               <div>
-                <label htmlFor="swid" className="block text-sm font-medium text-gray-700 mb-1">
+                <label htmlFor="swid" className="block text-sm font-medium text-fg-subtle mb-1">
                   ESPN SWID
                 </label>
                 <input
@@ -597,13 +597,13 @@ export default function LeagueRoster({ league, onBack }: LeagueRosterProps) {
                   type="text"
                   value={syncCredentials.swid}
                   onChange={(e) => setSyncCredentials(prev => ({ ...prev, swid: e.target.value }))}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="w-full px-3 py-2 border border-line-strong rounded-md focus:outline-none focus:ring-2 focus:ring-accent-fg"
                   placeholder="Enter your SWID"
                 />
               </div>
               
               <div>
-                <label htmlFor="espn_s2" className="block text-sm font-medium text-gray-700 mb-1">
+                <label htmlFor="espn_s2" className="block text-sm font-medium text-fg-subtle mb-1">
                   ESPN S2
                 </label>
                 <input
@@ -611,7 +611,7 @@ export default function LeagueRoster({ league, onBack }: LeagueRosterProps) {
                   type="password"
                   value={syncCredentials.espn_s2}
                   onChange={(e) => setSyncCredentials(prev => ({ ...prev, espn_s2: e.target.value }))}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="w-full px-3 py-2 border border-line-strong rounded-md focus:outline-none focus:ring-2 focus:ring-accent-fg"
                   placeholder="Enter your ESPN S2 cookie"
                 />
               </div>
@@ -624,7 +624,7 @@ export default function LeagueRoster({ league, onBack }: LeagueRosterProps) {
                   setSyncCredentials({ swid: '', espn_s2: '' })
                 }}
                 disabled={syncing}
-                className="px-4 py-2 text-gray-600 hover:text-gray-900 border border-gray-300 rounded-lg hover:bg-gray-50 disabled:opacity-50"
+                className="px-4 py-2 text-fg-subtle hover:text-fg border border-line-strong rounded-md hover:bg-raised disabled:opacity-50"
               >
                 Cancel
               </button>
@@ -634,7 +634,7 @@ export default function LeagueRoster({ league, onBack }: LeagueRosterProps) {
                   syncRoster()
                 }}
                 disabled={syncing || !syncCredentials.swid || !syncCredentials.espn_s2}
-                className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed"
+                className="btn btn-primary"
               >
                 {syncing ? 'Syncing...' : 'Sync Rosters'}
               </button>

@@ -48,15 +48,15 @@ export default function ComparePage() {
 
   return (
     <div className="p-6">
-      <h1 className="text-xl text-white mb-4">Player Comparison</h1>
+      <h1 className="page-title mb-4">Player Comparison</h1>
       <div className="flex gap-2 mb-4 items-center flex-wrap">
         <PlayerPicker onAdd={add} />
         {selected.map((p) => (
-          <span key={p.id} className="bg-gray-800 px-2 py-1 rounded text-sm text-white flex items-center gap-1.5">
+          <span key={p.id} className="bg-raised px-2 py-1 rounded-sm text-sm text-white flex items-center gap-2">
             {p.fullName}
             <button
               onClick={() => remove(p.id)}
-              className="text-red-400 hover:text-red-300 font-bold"
+              className="text-negative hover:text-red-300 font-bold"
               aria-label={`Remove ${p.fullName}`}
             >
               ×
@@ -64,8 +64,8 @@ export default function ComparePage() {
           </span>
         ))}
       </div>
-      {loading && <div className="text-sm text-gray-400 mb-2">Loading...</div>}
-      {error && <div className="text-sm text-red-400 mb-2">{error}</div>}
+      {loading && <div className="text-sm text-fg-muted mb-2">Loading...</div>}
+      {error && <div className="text-sm text-negative mb-2">{error}</div>}
       <ComparisonTable players={stats} />
     </div>
   )

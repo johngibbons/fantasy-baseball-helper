@@ -93,9 +93,9 @@ function computeDeltaTotal(row: PerfRow, framing: 'volume' | 'rate', isPitcher: 
 
 function totalColorClass(z: number): string {
   const abs = Math.abs(z)
-  if (abs < 0.1) return 'text-gray-500'
-  if (z > 0) return abs > 3 ? 'text-emerald-300 font-semibold' : 'text-emerald-400'
-  return abs > 3 ? 'text-red-300 font-semibold' : 'text-red-400'
+  if (abs < 0.1) return 'text-fg-subtle'
+  if (z > 0) return abs > 3 ? 'text-emerald-300 font-semibold' : 'text-positive'
+  return abs > 3 ? 'text-red-300 font-semibold' : 'text-negative'
 }
 
 function fmtTotal(z: number): string {
@@ -125,7 +125,7 @@ const POSITIONS_PITCHER = ['All', 'SP', 'RP']
 const posColors: Record<string, string> = {
   C: 'text-blue-400', '1B': 'text-amber-400', '2B': 'text-orange-400', '3B': 'text-purple-400',
   SS: 'text-red-400', OF: 'text-emerald-400', LF: 'text-emerald-400', CF: 'text-teal-400',
-  RF: 'text-emerald-400', DH: 'text-gray-400', SP: 'text-sky-400', RP: 'text-pink-400',
+  RF: 'text-emerald-400', DH: 'text-fg-muted', SP: 'text-sky-400', RP: 'text-pink-400',
   P: 'text-teal-400',
 }
 
@@ -133,14 +133,14 @@ const STORAGE_KEY = 'matchup_league'
 const TEAM_KEY = 'matchup_team'
 
 function deltaColor(cat: string, delta: number | null): string {
-  if (delta === null || Number.isNaN(delta)) return 'text-gray-600'
+  if (delta === null || Number.isNaN(delta)) return 'text-fg-subtle'
   const isGood = INVERTED.has(cat) ? delta < 0 : delta > 0
   const mag = Math.abs(delta)
-  if (mag < 0.0005) return 'text-gray-500'
+  if (mag < 0.0005) return 'text-fg-subtle'
   if (isGood) {
-    return mag > 5 ? 'text-emerald-300 font-semibold' : 'text-emerald-400'
+    return mag > 5 ? 'text-emerald-300 font-semibold' : 'text-positive'
   }
-  return mag > 5 ? 'text-red-300 font-semibold' : 'text-red-400'
+  return mag > 5 ? 'text-red-300 font-semibold' : 'text-negative'
 }
 
 function fmtVol(cat: string, v: number | null): string {
@@ -261,13 +261,13 @@ function PerformanceTable({
 
   return (
     <div className="overflow-x-auto">
-      <table className="w-full text-xs">
-        <thead className="bg-[#0d1117] sticky top-0">
-          <tr className="text-gray-400 border-b border-white/10">
-            <th className="px-2 py-2 text-left font-medium w-8">#</th>
-            <th className="px-2 py-2 text-left font-medium">Player</th>
-            <th className="px-2 py-2 text-left font-medium w-12">Pos</th>
-            <th className="px-2 py-2 text-left font-medium w-12">Tm</th>
+      <table className="w-full text-sm sm:text-xs">
+        <thead className="bg-canvas sticky top-0">
+          <tr className="text-fg-muted border-b border-line-strong">
+            <th className="hidden sm:table-cell px-2 py-2 text-left font-medium w-8">#</th>
+            <th className="sticky left-0 z-10 bg-canvas sm:static px-2 py-2 text-left font-medium">Player</th>
+            <th className="hidden sm:table-cell px-2 py-2 text-left font-medium w-12">Pos</th>
+            <th className="hidden sm:table-cell px-2 py-2 text-left font-medium w-12">Tm</th>
             <th
               className="px-2 py-2 text-right font-medium cursor-pointer hover:text-white whitespace-nowrap"
               onClick={() => onSortChange('rank')}
@@ -299,7 +299,7 @@ function PerformanceTable({
         <tbody>
           {visible.length === 0 && (
             <tr>
-              <td colSpan={7 + cats.length} className="px-2 py-6 text-center text-gray-500">
+              <td colSpan={7 + cats.length} className="px-2 py-6 text-center text-fg-subtle">
                 No players match your filters.
               </td>
             </tr>
@@ -308,35 +308,40 @@ function PerformanceTable({
             const isMine = myTeamSet.has(row.mlb_id)
             const rowBg = highlightMyTeam && isMine
               ? 'bg-blue-500/10'
-              : i % 2 === 1 ? 'bg-[#0f172a]/40' : ''
+              : ''
             const pos = row.primary_position || '—'
-            const posClass = posColors[pos] || 'text-gray-400'
+            const posClass = posColors[pos] || 'text-fg-muted'
             const paAct = isPitcher ? row.actual_ip ?? 0 : row.actual_pa ?? 0
             const paExp = isPitcher ? (row.expected_ip_to_date ?? 0) : (row.expected_pa_to_date ?? 0)
             const totalZ = computeDeltaTotal(row, framing, isPitcher)
             const totalBreakdownStr = totalBreakdown(row, framing, isPitcher)
             return (
-              <tr key={row.mlb_id} className={`border-b border-white/[0.04] ${rowBg}`}>
-                <td className="px-2 py-1.5 text-gray-600">{i + 1}</td>
-                <td className="px-2 py-1.5">
-                  <Link href={`/player/${row.mlb_id}`} className="text-white hover:text-blue-400">
+              <tr key={row.mlb_id} className={`border-b border-line ${rowBg}`}>
+                <td className="hidden sm:table-cell px-2 py-2 text-fg-subtle">{i + 1}</td>
+                <td className="sticky left-0 z-10 bg-surface sm:bg-transparent sm:static px-2 py-2 sm:py-2 max-w-[9.5rem] sm:max-w-none">
+                  <Link href={`/player/${row.mlb_id}`} className="block sm:inline truncate text-white hover:text-accent-fg">
                     {row.name}
                   </Link>
                   {isMine && (
-                    <span className="ml-1.5 px-1 py-0.5 text-[10px] bg-blue-500/30 text-blue-200 rounded">
+                    <span className="hidden sm:inline ml-2 px-1 py-1 text-xs bg-blue-500/30 text-blue-200 rounded-sm">
                       mine
                     </span>
                   )}
+                  <span className="sm:hidden flex gap-2 text-xs text-fg-subtle">
+                    <span className={`${posClass} font-medium`}>{pos}</span>
+                    <span>{row.team || '—'}</span>
+                    {isMine && <span className="text-accent-fg">mine</span>}
+                  </span>
                 </td>
-                <td className={`px-2 py-1.5 ${posClass} font-medium`}>{pos}</td>
-                <td className="px-2 py-1.5 text-gray-500">{row.team || '—'}</td>
-                <td className="px-2 py-1.5 text-right text-gray-400">{row.overall_rank ?? '—'}</td>
-                <td className="px-2 py-1.5 text-right text-gray-400 whitespace-nowrap">
-                  <span className="text-gray-300">{Number(paAct).toFixed(isPitcher ? 1 : 0)}</span>
-                  <span className="text-gray-600"> / {Number(paExp).toFixed(isPitcher ? 1 : 0)}</span>
+                <td className={`hidden sm:table-cell px-2 py-2 ${posClass} font-medium`}>{pos}</td>
+                <td className="hidden sm:table-cell px-2 py-2 text-fg-subtle">{row.team || '—'}</td>
+                <td className="px-2 py-2 text-right text-fg-muted">{row.overall_rank ?? '—'}</td>
+                <td className="px-2 py-2 text-right text-fg-muted whitespace-nowrap">
+                  <span className="text-fg-muted">{Number(paAct).toFixed(isPitcher ? 1 : 0)}</span>
+                  <span className="text-fg-subtle"> / {Number(paExp).toFixed(isPitcher ? 1 : 0)}</span>
                 </td>
                 <td
-                  className={`px-2 py-1.5 text-right whitespace-nowrap ${totalColorClass(totalZ)}`}
+                  className={`px-2 py-2 text-right whitespace-nowrap ${totalColorClass(totalZ)}`}
                   title={totalBreakdownStr}
                 >
                   {fmtTotal(totalZ)}
@@ -349,13 +354,13 @@ function PerformanceTable({
                   return (
                     <td
                       key={cat}
-                      className="px-2 py-1.5 text-right whitespace-nowrap"
+                      className="px-2 py-2 text-right whitespace-nowrap"
                       title={`${CAT_LABEL[cat]}: actual ${actualLabel(cat, row)} vs expected ${expectedLabel(cat, row)}`}
                     >
                       {showVol && (
                         <div className={deltaColor(cat, dVol)}>{fmtVol(cat, dVol)}</div>
                       )}
-                      <div className={`${deltaColor(cat, dRate)} ${showVol ? 'text-[10px]' : ''}`}>
+                      <div className={`${deltaColor(cat, dRate)} ${showVol ? 'text-xs' : ''}`}>
                         {fmtRate(cat, dRate)}
                       </div>
                     </td>
@@ -367,7 +372,7 @@ function PerformanceTable({
         </tbody>
       </table>
       {sorted.length > showLimit && (
-        <div className="px-2 py-2 text-xs text-gray-500 text-center">
+        <div className="px-2 py-2 text-xs text-fg-subtle text-center">
           Showing {showLimit} of {sorted.length}. Use position filter or &ldquo;Show all&rdquo; to expand.
         </div>
       )}
@@ -557,22 +562,22 @@ export default function PerformancePage() {
   }
 
   return (
-    <main className="min-h-screen bg-[#0d1117] text-gray-300">
+    <main className="min-h-screen bg-canvas text-fg-muted">
       <div className="max-w-[110rem] mx-auto px-4 sm:px-6 py-6">
-        <div className="flex items-center justify-between mb-4">
-          <h1 className="text-xl font-bold text-white">Performance vs. Projection</h1>
+        <div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between mb-4">
+          <h1 className="page-title">Performance vs. Projection</h1>
           {data && (
-            <div className="text-xs text-gray-500">
+            <div className="text-xs text-fg-subtle">
               Season {data.season}: day {data.season_elapsed_days} of {data.season_total_days} ({elapsedPct}% elapsed)
             </div>
           )}
         </div>
 
         {/* Config panel */}
-        <div className="bg-[#161b22] border border-white/[0.06] rounded-lg p-4 mb-4">
+        <div className="bg-surface border border-line rounded-md p-4 mb-4">
           <div className="flex flex-wrap items-end gap-3">
-            <div>
-              <label className="block text-xs text-gray-500 mb-1">League</label>
+            <div className="w-full sm:w-auto">
+              <label className="block text-xs text-fg-subtle mb-1">League</label>
               <select
                 value={selectedLeague}
                 onChange={(e) => {
@@ -583,7 +588,7 @@ export default function PerformancePage() {
                   else localStorage.removeItem(STORAGE_KEY)
                   localStorage.removeItem(TEAM_KEY)
                 }}
-                className="bg-[#0d1117] border border-white/10 rounded px-2 py-1.5 text-sm text-white"
+                className="w-full sm:w-auto min-h-10 bg-canvas border border-line-strong rounded-sm px-2 py-2 text-base sm:text-sm text-white"
               >
                 <option value="">Select league...</option>
                 {leagues.map((l) => (
@@ -591,8 +596,8 @@ export default function PerformancePage() {
                 ))}
               </select>
             </div>
-            <div>
-              <label className="block text-xs text-gray-500 mb-1">My Team</label>
+            <div className="w-full sm:w-auto">
+              <label className="block text-xs text-fg-subtle mb-1">My Team</label>
               <select
                 value={selectedTeam}
                 onChange={(e) => {
@@ -601,7 +606,7 @@ export default function PerformancePage() {
                   if (id) localStorage.setItem(TEAM_KEY, id)
                   else localStorage.removeItem(TEAM_KEY)
                 }}
-                className="bg-[#0d1117] border border-white/10 rounded px-2 py-1.5 text-sm text-white"
+                className="w-full sm:w-auto min-h-10 bg-canvas border border-line-strong rounded-sm px-2 py-2 text-base sm:text-sm text-white"
                 disabled={!selectedLeague}
               >
                 <option value="">Select team...</option>
@@ -612,8 +617,8 @@ export default function PerformancePage() {
                 ))}
               </select>
             </div>
-            <div className="flex items-center gap-2 pb-1.5">
-              <label className="flex items-center gap-1.5 text-xs text-gray-300 cursor-pointer">
+            <div className="flex items-center gap-2 pb-2">
+              <label className="flex items-center gap-2 min-h-10 text-sm sm:text-xs text-fg-muted cursor-pointer">
                 <input
                   type="checkbox"
                   checked={myTeamOnly}
@@ -621,43 +626,43 @@ export default function PerformancePage() {
                   disabled={myTeamSet.size === 0}
                 />
                 My team only
-                {myTeamSet.size > 0 && <span className="text-gray-500">({myTeamSet.size})</span>}
+                {myTeamSet.size > 0 && <span className="text-fg-subtle">({myTeamSet.size})</span>}
               </label>
             </div>
-            <div className="flex items-center gap-1 pb-0.5">
-              <span className="text-xs text-gray-500 mr-1">Δ framing:</span>
+            <div className="flex items-center gap-1 pb-1">
+              <span className="text-xs text-fg-subtle mr-1">Δ framing:</span>
               <button
                 onClick={() => setFraming('volume')}
-                className={`px-2 py-1 text-xs rounded ${framing === 'volume' ? 'bg-blue-600 text-white' : 'bg-[#0d1117] border border-white/10 text-gray-400 hover:text-white'}`}
+                className={`min-h-10 sm:min-h-0 px-3 sm:px-2 py-1 text-sm sm:text-xs rounded-sm ${framing === 'volume' ? 'bg-accent-soft text-accent-fg' : 'bg-canvas border border-line-strong text-fg-muted hover:text-white'}`}
                 title="actual − (proj × season-elapsed)"
               >
                 Volume
               </button>
               <button
                 onClick={() => setFraming('rate')}
-                className={`px-2 py-1 text-xs rounded ${framing === 'rate' ? 'bg-blue-600 text-white' : 'bg-[#0d1117] border border-white/10 text-gray-400 hover:text-white'}`}
+                className={`min-h-10 sm:min-h-0 px-3 sm:px-2 py-1 text-sm sm:text-xs rounded-sm ${framing === 'rate' ? 'bg-accent-soft text-accent-fg' : 'bg-canvas border border-line-strong text-fg-muted hover:text-white'}`}
                 title="per-PA / per-IP rate of actual − projected"
               >
                 Rate
               </button>
             </div>
-            <div className="flex items-center gap-2 pb-0.5 ml-auto">
+            <div className="flex flex-wrap items-center gap-2 pb-1 sm:ml-auto">
               <button
                 onClick={() => setShowAll(!showAll)}
-                className="px-3 py-1.5 bg-[#0d1117] border border-white/10 text-gray-300 text-xs font-medium rounded hover:border-white/20 hover:text-white"
+                className="btn btn-secondary"
               >
                 {showAll ? 'Show top 50' : 'Show all'}
               </button>
               <button
                 onClick={handleRefreshActuals}
                 disabled={refreshing}
-                className="px-3 py-1.5 bg-[#0d1117] border border-white/10 text-gray-300 text-xs font-medium rounded hover:border-white/20 hover:text-white disabled:opacity-40"
+                className="btn btn-secondary"
                 title="Re-fetch season-to-date stats from MLB Stats API"
               >
                 {refreshing ? 'Refreshing...' : 'Refresh actuals'}
               </button>
               {refreshStatus && (
-                <span className={`text-[11px] ${refreshStatus.startsWith('Failed') ? 'text-red-400' : 'text-emerald-400'}`}>
+                <span className={`text-xs ${refreshStatus.startsWith('Failed') ? 'text-negative' : 'text-positive'}`}>
                   {refreshStatus}
                 </span>
               )}
@@ -666,13 +671,13 @@ export default function PerformancePage() {
         </div>
 
         {error && (
-          <div className="bg-red-900/30 border border-red-500/30 rounded-lg p-3 mb-4 text-sm text-red-400">
+          <div className="bg-red-900/30 border border-red-500/30 rounded-md p-3 mb-4 text-sm text-negative">
             {error}
           </div>
         )}
 
         {loading && !data && (
-          <div className="bg-[#161b22] border border-white/[0.06] rounded-lg p-6 text-center text-sm text-gray-400">
+          <div className="bg-surface border border-line rounded-md p-6 text-center text-sm text-fg-muted">
             Loading performance data...
           </div>
         )}
@@ -680,20 +685,20 @@ export default function PerformancePage() {
         {data && (
           <>
             {/* Hitters */}
-            <section className="bg-[#161b22] border border-white/[0.06] rounded-lg mb-4">
-              <div className="px-4 py-3 border-b border-white/[0.06] flex items-center gap-3 flex-wrap">
+            <section className="bg-surface border border-line rounded-md mb-4">
+              <div className="px-4 py-3 border-b border-line flex items-center gap-3 flex-wrap">
                 <h2 className="text-sm font-semibold text-white">
                   Hitters
-                  <span className="ml-2 text-xs text-gray-500 font-normal">
+                  <span className="ml-2 text-xs text-fg-subtle font-normal">
                     ({hitterRows.length} {myTeamOnly ? 'on my team' : 'ranked'})
                   </span>
                 </h2>
-                <div className="flex items-center gap-1 ml-auto">
+                <div className="flex flex-wrap items-center gap-1 sm:ml-auto">
                   {POSITIONS_HITTER.map((p) => (
                     <button
                       key={p}
                       onClick={() => setPosFilterH(p)}
-                      className={`px-2 py-0.5 text-xs rounded ${posFilterH === p ? 'bg-blue-600 text-white' : 'bg-[#0d1117] border border-white/10 text-gray-400 hover:text-white'}`}
+                      className={`min-h-9 sm:min-h-0 px-3 sm:px-2 py-1 text-sm sm:text-xs rounded-sm ${posFilterH === p ? 'bg-accent-soft text-accent-fg' : 'bg-canvas border border-line-strong text-fg-muted hover:text-white'}`}
                     >
                       {p}
                     </button>
@@ -716,20 +721,20 @@ export default function PerformancePage() {
             </section>
 
             {/* Pitchers */}
-            <section className="bg-[#161b22] border border-white/[0.06] rounded-lg">
-              <div className="px-4 py-3 border-b border-white/[0.06] flex items-center gap-3 flex-wrap">
+            <section className="bg-surface border border-line rounded-md">
+              <div className="px-4 py-3 border-b border-line flex items-center gap-3 flex-wrap">
                 <h2 className="text-sm font-semibold text-white">
                   Pitchers
-                  <span className="ml-2 text-xs text-gray-500 font-normal">
+                  <span className="ml-2 text-xs text-fg-subtle font-normal">
                     ({pitcherRows.length} {myTeamOnly ? 'on my team' : 'ranked'})
                   </span>
                 </h2>
-                <div className="flex items-center gap-1 ml-auto">
+                <div className="flex flex-wrap items-center gap-1 sm:ml-auto">
                   {POSITIONS_PITCHER.map((p) => (
                     <button
                       key={p}
                       onClick={() => setPosFilterP(p)}
-                      className={`px-2 py-0.5 text-xs rounded ${posFilterP === p ? 'bg-blue-600 text-white' : 'bg-[#0d1117] border border-white/10 text-gray-400 hover:text-white'}`}
+                      className={`min-h-9 sm:min-h-0 px-3 sm:px-2 py-1 text-sm sm:text-xs rounded-sm ${posFilterP === p ? 'bg-accent-soft text-accent-fg' : 'bg-canvas border border-line-strong text-fg-muted hover:text-white'}`}
                     >
                       {p}
                     </button>
@@ -751,9 +756,9 @@ export default function PerformancePage() {
               />
             </section>
 
-            <div className="mt-4 text-xs text-gray-500 leading-relaxed">
-              <strong className="text-gray-400">Volume Δ</strong> = actual − (full-season projection × {elapsedPct}% season elapsed). Captures injury/missed time + slumps.{' '}
-              <strong className="text-gray-400">Rate Δ</strong> = actual per-PA (hitters) / per-IP (pitchers, K/9) − projected. Captures pure quality.
+            <div className="mt-4 text-xs text-fg-subtle leading-relaxed">
+              <strong className="text-fg-muted">Volume Δ</strong> = actual − (full-season projection × {elapsedPct}% season elapsed). Captures injury/missed time + slumps.{' '}
+              <strong className="text-fg-muted">Rate Δ</strong> = actual per-PA (hitters) / per-IP (pitchers, K/9) − projected. Captures pure quality.
               For OBP / ERA / WHIP, only the rate Δ is shown (volume framing isn&apos;t meaningful for rate stats).
               Hover any number for actual vs. expected values.
             </div>

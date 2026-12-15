@@ -39,10 +39,10 @@ export const DELTA_COPY: Record<DeltaColor, string> = {
 }
 
 export const SCORE_COMPONENT_COPY = {
-  projection: '📊 Projection contribution — rest-of-season projection delta (ATC). Higher = projections favor the add.',
-  production: '🔥 Recent production — 30-day box-score z-score vs replacement. Higher = standout recent output.',
-  xwoba:      '🎯 Underlying skill — Statcast xwOBA vs projected wOBA. Higher = scouting metrics agree with the rec.',
-  luck:       '🍀 Regression risk — negative means the player is overperforming xwOBA and may cool off.',
+  projection: 'Projection contribution — rest-of-season projection delta (ATC). Higher = projections favor the add.',
+  production: 'Recent production — 30-day box-score z-score vs replacement. Higher = standout recent output.',
+  xwoba:      'Underlying skill — Statcast xwOBA vs projected wOBA. Higher = scouting metrics agree with the rec.',
+  luck:       'Regression risk — negative means the player is overperforming xwOBA and may cool off.',
 } as const
 
 export const TIMING_COPY = {

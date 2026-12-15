@@ -62,9 +62,9 @@ function formatCatValue(cat: string, val: number): string {
 }
 
 function statusColor(status: string): string {
-  if (status === 'winning') return '#34d399'
-  if (status === 'losing') return '#ef4444'
-  return '#fbbf24'
+  if (status === 'winning') return 'var(--color-positive)'
+  if (status === 'losing') return 'var(--color-negative)'
+  return 'var(--color-warning)'
 }
 
 function formatDate(dateStr: string): string {
@@ -173,7 +173,7 @@ export default function MatchupPage() {
     return (
       <div
         key={cat}
-        className="bg-[#1e293b] rounded-lg px-3 py-2.5 flex items-center gap-3"
+        className="bg-raised rounded-md px-3 py-3 flex items-center gap-3"
         style={{ borderLeft: `3px solid ${color}` }}
       >
         {/* Category name + win % */}
@@ -188,16 +188,16 @@ export default function MatchupPage() {
             <span className="text-purple-400 font-bold text-base">
               {formatCatValue(cat, data.my_projected_final)}
             </span>
-            <span className="text-gray-500 text-[10px] ml-1.5">
+            <span className="text-fg-subtle text-xs ml-2">
               now: {formatCatValue(cat, data.my_actual)}
             </span>
           </div>
-          <span className="text-gray-600 text-xs">vs</span>
+          <span className="text-fg-subtle text-xs">vs</span>
           <div className="text-left min-w-[80px]">
-            <span className="text-gray-400 font-semibold text-base">
+            <span className="text-fg-muted font-semibold text-base">
               {formatCatValue(cat, data.opponent_projected_final)}
             </span>
-            <span className="text-gray-500 text-[10px] ml-1.5">
+            <span className="text-fg-subtle text-xs ml-2">
               now: {formatCatValue(cat, data.opponent_actual)}
             </span>
           </div>
@@ -205,9 +205,9 @@ export default function MatchupPage() {
 
         {/* Win probability bar */}
         <div className="w-20">
-          <div className="bg-[#0f172a] rounded h-1.5 overflow-hidden">
+          <div className="bg-surface rounded-sm h-1.5 overflow-hidden">
             <div
-              className="h-full rounded"
+              className="h-full rounded-sm"
               style={{ width: `${probPct}%`, backgroundColor: color }}
             />
           </div>
@@ -221,7 +221,7 @@ export default function MatchupPage() {
     '2B': 'bg-orange-500/20 text-orange-400', '3B': 'bg-purple-500/20 text-purple-400',
     SS: 'bg-red-500/20 text-red-400', OF: 'bg-emerald-500/20 text-emerald-400',
     LF: 'bg-emerald-500/20 text-emerald-400', CF: 'bg-emerald-500/20 text-emerald-400',
-    RF: 'bg-emerald-500/20 text-emerald-400', DH: 'bg-gray-500/20 text-gray-400',
+    RF: 'bg-emerald-500/20 text-emerald-400', DH: 'bg-control/20 text-fg-muted',
     SP: 'bg-sky-500/20 text-sky-400', RP: 'bg-pink-500/20 text-pink-400',
   }
 
@@ -234,25 +234,25 @@ export default function MatchupPage() {
 
   if (!mounted) {
     return (
-      <main className="min-h-screen bg-[#0d1117] text-gray-300">
+      <main className="min-h-screen bg-canvas text-fg-muted">
         <div className="max-w-4xl mx-auto px-4 py-6">
-          <h1 className="text-xl font-bold text-white mb-4">Weekly Matchup Projections</h1>
+          <h1 className="page-title mb-4">Weekly Matchup Projections</h1>
         </div>
       </main>
     )
   }
 
   return (
-    <main className="min-h-screen bg-[#0d1117] text-gray-300">
+    <main className="min-h-screen bg-canvas text-fg-muted">
     <div className="max-w-4xl mx-auto px-4 py-6">
-      <h1 className="text-xl font-bold text-white mb-4">Weekly Matchup Projections</h1>
+      <h1 className="page-title mb-4">Weekly Matchup Projections</h1>
 
       {/* League/Team selector */}
       <div className="flex flex-wrap items-center gap-3 mb-6">
         <select
           value={selectedLeague}
           onChange={(e) => setSelectedLeague(e.target.value)}
-          className="bg-[#0d1117] border border-white/10 rounded px-2 py-1.5 text-sm text-white"
+          className="bg-canvas border border-line-strong rounded-sm px-2 py-2 text-sm text-white"
         >
           {leagues.map((l) => (
             <option key={l.id} value={l.id}>{l.name}</option>
@@ -261,7 +261,7 @@ export default function MatchupPage() {
         <select
           value={selectedTeam}
           onChange={(e) => setSelectedTeam(e.target.value)}
-          className="bg-[#0d1117] border border-white/10 rounded px-2 py-1.5 text-sm text-white"
+          className="bg-canvas border border-line-strong rounded-sm px-2 py-2 text-sm text-white"
         >
           {teams.map((t) => (
             <option key={t.externalId} value={t.externalId}>
@@ -272,14 +272,14 @@ export default function MatchupPage() {
         <button
           onClick={fetchProjections}
           disabled={loading || !selectedLeague || !selectedTeam}
-          className="bg-blue-600 hover:bg-blue-700 disabled:opacity-50 text-white px-4 py-1.5 rounded-md text-sm font-medium transition-colors"
+          className="btn btn-primary"
         >
           {loading ? 'Loading...' : 'Get Projections'}
         </button>
       </div>
 
       {error && (
-        <div className="bg-red-500/10 border border-red-500/30 rounded-lg p-3 mb-4 text-red-400 text-sm">
+        <div className="bg-red-500/10 border border-red-500/30 rounded-md p-3 mb-4 text-negative text-sm">
           {error}
         </div>
       )}
@@ -287,44 +287,44 @@ export default function MatchupPage() {
       {results && (
         <>
           {/* Matchup period info */}
-          <div className="text-right text-sm text-gray-400 mb-2">
+          <div className="text-right text-sm text-fg-muted mb-2">
             Week {results.matchup_period.week} · {formatDate(results.matchup_period.start_date)} – {formatDate(results.matchup_period.end_date)}
-            <span className="text-gray-500 ml-2">{results.matchup_period.days_remaining} days remaining</span>
+            <span className="text-fg-subtle ml-2">{results.matchup_period.days_remaining} days remaining</span>
           </div>
 
           {/* Projected score banner */}
-          <div className="bg-[#1e293b] rounded-xl p-4 mb-5 border border-gray-700/50 text-center">
+          <div className="bg-raised rounded-lg p-4 mb-6 border border-line-strong/50 text-center">
             <div className="flex items-center justify-center gap-4">
               <div>
                 <div className="text-purple-400 text-xs font-semibold">MY TEAM</div>
               </div>
-              <div className="text-3xl font-extrabold text-emerald-400">
+              <div className="text-2xl font-extrabold text-positive">
                 {results.projected_score.wins}
               </div>
-              <div className="text-gray-600">-</div>
-              <div className="text-3xl font-extrabold text-red-400">
+              <div className="text-fg-subtle">-</div>
+              <div className="text-2xl font-extrabold text-negative">
                 {results.projected_score.losses}
               </div>
               {results.projected_score.ties > 0 && (
                 <>
-                  <div className="text-gray-600">-</div>
-                  <div className="text-3xl font-extrabold text-yellow-400">
+                  <div className="text-fg-subtle">-</div>
+                  <div className="text-2xl font-extrabold text-warning">
                     {results.projected_score.ties}
                   </div>
                 </>
               )}
               <div>
-                <div className="text-red-400 text-xs font-semibold">OPPONENT</div>
-                <div className="text-gray-300 text-xs">{results.opponent_name}</div>
+                <div className="text-negative text-xs font-semibold">OPPONENT</div>
+                <div className="text-fg-muted text-xs">{results.opponent_name}</div>
               </div>
             </div>
-            <div className="text-gray-500 text-xs mt-2">
+            <div className="text-fg-subtle text-xs mt-2">
               Projected Final · Win probability: {Math.round(results.overall_win_probability * 100)}%
             </div>
           </div>
 
           {/* Category cards — Hitting */}
-          <div className="text-xs text-gray-400 font-semibold uppercase tracking-wider mb-1.5">Hitting</div>
+          <div className="text-xs text-fg-muted font-semibold uppercase tracking-wider mb-2">Hitting</div>
           <div className="flex flex-col gap-1 mb-4">
             {HITTING_CATS.map((cat) =>
               results.categories[cat] && renderCategoryCard(cat, results.categories[cat])
@@ -332,7 +332,7 @@ export default function MatchupPage() {
           </div>
 
           {/* Category cards — Pitching */}
-          <div className="text-xs text-gray-400 font-semibold uppercase tracking-wider mb-1.5">Pitching</div>
+          <div className="text-xs text-fg-muted font-semibold uppercase tracking-wider mb-2">Pitching</div>
           <div className="flex flex-col gap-1 mb-6">
             {PITCHING_CATS.map((cat) =>
               results.categories[cat] && renderCategoryCard(cat, results.categories[cat])
@@ -340,12 +340,12 @@ export default function MatchupPage() {
           </div>
 
           {/* Roster projections — Hitters */}
-          <div className="text-xs text-gray-400 font-semibold uppercase tracking-wider mb-2">
+          <div className="text-xs text-fg-muted font-semibold uppercase tracking-wider mb-2">
             My Roster — Remaining Week Projections
           </div>
 
-          <div className="bg-[#1e293b] rounded-lg overflow-hidden text-xs mb-4">
-            <div className="flex px-3 py-2 bg-[#0f172a] text-gray-500 font-semibold border-b border-gray-700/50">
+          <div className="bg-raised rounded-md overflow-hidden text-xs mb-4">
+            <div className="flex px-3 py-2 bg-surface text-fg-subtle font-semibold border-b border-line-strong/50">
               <div className="w-[140px]">Player</div>
               <div className="w-[40px] text-center">Pos</div>
               <div className="w-[35px] text-center">Gm</div>
@@ -358,32 +358,32 @@ export default function MatchupPage() {
             {hitters.map((p, i) => (
               <div
                 key={p.mlb_id || i}
-                className={`flex px-3 py-1.5 ${!p.is_active ? 'opacity-40' : ''} ${i % 2 === 1 ? 'bg-[#0f172a]/40' : ''}`}
+                className={`flex px-3 py-2 ${!p.is_active ? 'opacity-40' : ''} ${i % 2 === 1 ? 'bg-surface/40' : ''}`}
               >
-                <div className="w-[140px] text-gray-200 font-medium truncate">
+                <div className="w-[140px] text-fg font-medium truncate">
                   {p.mlb_id ? (
-                    <Link href={`/players/${p.mlb_id}`} className="hover:text-blue-400">{p.name}</Link>
+                    <Link href={`/players/${p.mlb_id}`} className="hover:text-accent-fg">{p.name}</Link>
                   ) : p.name}
                   {p.injury_status && p.injury_status !== 'ACTIVE' && (
-                    <span className="ml-1 text-[8px] font-bold text-red-400">
+                    <span className="ml-1 text-xs font-bold text-negative">
                       {p.injury_status === 'DAY_TO_DAY' ? 'DTD' : 'IL'}
                     </span>
                   )}
                 </div>
                 <div className="w-[40px] text-center">
-                  <span className={`px-1 py-0.5 rounded text-[9px] ${posColors[p.position] || 'bg-gray-500/20 text-gray-400'}`}>
+                  <span className={`px-1 py-1 rounded-sm text-xs ${posColors[p.position] || 'bg-control/20 text-fg-muted'}`}>
                     {p.position}
                   </span>
                 </div>
-                <div className="w-[35px] text-center text-gray-400">
+                <div className="w-[35px] text-center text-fg-muted">
                   {p.is_active ? p.games_remaining : <span className="line-through">0</span>}
                 </div>
                 {['r', 'tb', 'rbi', 'sb'].map((stat) => (
-                  <div key={stat} className="w-[40px] text-center text-gray-200">
+                  <div key={stat} className="w-[40px] text-center text-fg">
                     {p.is_active ? (p.projected_stats[stat]?.toFixed(1) || '—') : '—'}
                   </div>
                 ))}
-                <div className="w-[45px] text-center text-gray-200">
+                <div className="w-[45px] text-center text-fg">
                   {p.is_active ? (p.projected_stats.obp?.toFixed(3) || '—') : '—'}
                 </div>
               </div>
@@ -391,8 +391,8 @@ export default function MatchupPage() {
           </div>
 
           {/* Roster projections — Pitchers */}
-          <div className="bg-[#1e293b] rounded-lg overflow-hidden text-xs mb-4">
-            <div className="flex px-3 py-2 bg-[#0f172a] text-gray-500 font-semibold border-b border-gray-700/50">
+          <div className="bg-raised rounded-md overflow-hidden text-xs mb-4">
+            <div className="flex px-3 py-2 bg-surface text-fg-subtle font-semibold border-b border-line-strong/50">
               <div className="w-[140px]">Pitcher</div>
               <div className="w-[40px] text-center">Pos</div>
               <div className="w-[35px] text-center">GS</div>
@@ -405,39 +405,39 @@ export default function MatchupPage() {
             {pitchers.map((p, i) => (
               <div
                 key={p.mlb_id || i}
-                className={`flex px-3 py-1.5 ${!p.is_active ? 'opacity-40' : ''} ${i % 2 === 1 ? 'bg-[#0f172a]/40' : ''}`}
+                className={`flex px-3 py-2 ${!p.is_active ? 'opacity-40' : ''} ${i % 2 === 1 ? 'bg-surface/40' : ''}`}
               >
-                <div className="w-[140px] text-gray-200 font-medium truncate">
+                <div className="w-[140px] text-fg font-medium truncate">
                   {p.mlb_id ? (
-                    <Link href={`/players/${p.mlb_id}`} className="hover:text-blue-400">{p.name}</Link>
+                    <Link href={`/players/${p.mlb_id}`} className="hover:text-accent-fg">{p.name}</Link>
                   ) : p.name}
                   {p.injury_status && p.injury_status !== 'ACTIVE' && (
-                    <span className="ml-1 text-[8px] font-bold text-red-400">
+                    <span className="ml-1 text-xs font-bold text-negative">
                       {p.injury_status === 'DAY_TO_DAY' ? 'DTD' : 'IL'}
                     </span>
                   )}
                 </div>
                 <div className="w-[40px] text-center">
-                  <span className={`px-1 py-0.5 rounded text-[9px] ${posColors[p.position] || 'bg-gray-500/20 text-gray-400'}`}>
+                  <span className={`px-1 py-1 rounded-sm text-xs ${posColors[p.position] || 'bg-control/20 text-fg-muted'}`}>
                     {p.position}
                   </span>
                 </div>
-                <div className="w-[35px] text-center text-gray-400">
+                <div className="w-[35px] text-center text-fg-muted">
                   {p.is_active ? p.games_remaining : <span className="line-through">0</span>}
                 </div>
-                <div className="w-[40px] text-center text-gray-200">
+                <div className="w-[40px] text-center text-fg">
                   {p.is_active ? (p.projected_stats.k?.toFixed(1) || '—') : '—'}
                 </div>
-                <div className="w-[35px] text-center text-gray-200">
+                <div className="w-[35px] text-center text-fg">
                   {p.is_active ? (p.projected_stats.qs?.toFixed(1) || '—') : '—'}
                 </div>
-                <div className="w-[40px] text-center text-gray-200">
+                <div className="w-[40px] text-center text-fg">
                   {p.is_active ? (p.projected_stats.era?.toFixed(2) || '—') : '—'}
                 </div>
-                <div className="w-[45px] text-center text-gray-200">
+                <div className="w-[45px] text-center text-fg">
                   {p.is_active ? (p.projected_stats.whip?.toFixed(2) || '—') : '—'}
                 </div>
-                <div className="w-[40px] text-center text-gray-200">
+                <div className="w-[40px] text-center text-fg">
                   {p.is_active ? (p.projected_stats.svhd?.toFixed(1) || '—') : '—'}
                 </div>
               </div>
@@ -445,15 +445,15 @@ export default function MatchupPage() {
           </div>
 
           {/* Footer note */}
-          <div className="bg-[#1e293b]/50 rounded-md px-3 py-2 text-gray-500 text-[11px]">
-            <span className="text-gray-400 font-semibold">Note:</span> Projections assume optimal daily lineup.
+          <div className="bg-raised/50 rounded-sm px-3 py-2 text-fg-subtle text-xs">
+            <span className="text-fg-muted font-semibold">Note:</span> Projections assume optimal daily lineup.
             SPs without a probable start this week are excluded. RoS projections from ATC DC.
           </div>
         </>
       )}
 
       {!results && !loading && !error && (
-        <div className="text-center text-gray-500 py-12 text-sm">
+        <div className="text-center text-fg-subtle py-12 text-sm">
           Select your league and team, then click <strong>Get Projections</strong> to see your weekly matchup forecast.
         </div>
       )}

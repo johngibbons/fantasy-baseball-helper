@@ -45,12 +45,12 @@ export default function PlayerSearch({ onPlayerSelect }: PlayerSearchProps) {
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
             placeholder="Search for a player (e.g., Mike Trout)"
-            className="flex-1 px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+            className="flex-1 min-w-0 px-4 py-2 text-base border border-line-strong rounded-md focus:outline-none focus:ring-2 focus:ring-accent-fg"
           />
           <button
             type="submit"
             disabled={loading}
-            className="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed"
+            className="btn btn-primary shrink-0"
           >
             {loading ? 'Searching...' : 'Search'}
           </button>
@@ -58,36 +58,36 @@ export default function PlayerSearch({ onPlayerSelect }: PlayerSearchProps) {
       </form>
 
       {error && (
-        <div className="mb-4 p-4 bg-red-50 border border-red-200 rounded-lg">
-          <p className="text-red-700">{error}</p>
+        <div className="mb-4 p-4 bg-negative-soft border border-negative/40 rounded-md">
+          <p className="text-negative">{error}</p>
         </div>
       )}
 
       {players.length > 0 && (
         <div className="space-y-2">
-          <h3 className="text-lg font-semibold text-gray-800">Search Results:</h3>
+          <h3 className="section-title">Search Results:</h3>
           <div className="grid gap-2">
             {players.map((player) => (
               <button
                 key={player.id}
                 onClick={() => onPlayerSelect(player)}
-                className="p-4 bg-white border border-gray-200 rounded-lg hover:bg-gray-50 text-left transition-colors"
+                className="p-4 bg-surface border border-line rounded-md hover:bg-raised text-left transition-colors"
               >
                 <div className="flex justify-between items-start">
                   <div>
-                    <h4 className="font-semibold text-gray-900">{player.fullName}</h4>
-                    <p className="text-sm text-gray-600">
+                    <h4 className="font-semibold text-fg">{player.fullName}</h4>
+                    <p className="text-sm text-fg-subtle">
                       {player.primaryPosition?.name} • #{player.primaryNumber}
                     </p>
-                    <p className="text-xs text-gray-500">
+                    <p className="text-xs text-fg-subtle">
                       {player.birthCity}, {player.birthStateProvince} • Age {player.currentAge}
                     </p>
                   </div>
                   <div className="text-right">
-                    <p className="text-sm font-medium text-gray-700">
+                    <p className="text-sm font-medium text-fg-subtle">
                       {player.batSide?.code}/{player.pitchHand?.code}
                     </p>
-                    <p className="text-xs text-gray-500">
+                    <p className="text-xs text-fg-subtle">
                       {player.height} • {player.weight} lbs
                     </p>
                   </div>

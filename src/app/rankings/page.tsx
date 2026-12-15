@@ -15,7 +15,7 @@ type SortKey = 'overall_rank' | 'total_zscore' | 'zscore_r' | 'zscore_tb' | 'zsc
 const posColors: Record<string, string> = {
   C: 'text-blue-400', '1B': 'text-amber-400', '2B': 'text-orange-400', '3B': 'text-purple-400',
   SS: 'text-red-400', OF: 'text-emerald-400', LF: 'text-emerald-400', CF: 'text-teal-400',
-  RF: 'text-emerald-400', DH: 'text-gray-400', SP: 'text-sky-400', RP: 'text-pink-400', P: 'text-sky-400',
+  RF: 'text-emerald-400', DH: 'text-fg-muted', SP: 'text-sky-400', RP: 'text-pink-400', P: 'text-sky-400',
   TWP: 'text-violet-400',
 }
 
@@ -23,10 +23,10 @@ function zBg(v: number | undefined | null): string {
   if (v == null) return ''
   if (v >= 3)  return 'bg-emerald-500/30 text-emerald-300'
   if (v >= 2)  return 'bg-emerald-500/20 text-emerald-300'
-  if (v >= 1)  return 'bg-emerald-500/10 text-emerald-400'
-  if (v >= 0)  return 'text-gray-400'
-  if (v >= -1) return 'text-red-400/80'
-  if (v >= -2) return 'bg-red-500/10 text-red-400'
+  if (v >= 1)  return 'bg-emerald-500/10 text-positive'
+  if (v >= 0)  return 'text-fg-muted'
+  if (v >= -1) return 'text-negative/80'
+  if (v >= -2) return 'bg-red-500/10 text-negative'
   return 'bg-red-500/20 text-red-300'
 }
 
@@ -109,27 +109,27 @@ export default function RankingsPage() {
   const showPitcherCats = typeFilter !== 'hitter'
 
   return (
-    <main className="min-h-screen bg-[#0a0e17]">
-      <div className="max-w-[90rem] mx-auto px-4 sm:px-6 py-5">
+    <main className="min-h-screen bg-canvas">
+      <div className="max-w-[90rem] mx-auto px-4 sm:px-6 py-6">
         {/* Header */}
         <div className="flex items-end justify-between mb-4">
           <div>
-            <h1 className="text-xl font-bold text-white">Player Rankings</h1>
-            <p className="text-xs text-gray-500 mt-0.5">{filtered.length} players &middot; {CURRENT_SEASON} projections</p>
+            <h1 className="page-title">Player Rankings</h1>
+            <p className="page-lede">{filtered.length.toLocaleString('en-US')} players &middot; {CURRENT_SEASON} projections</p>
           </div>
         </div>
 
         {/* Filter bar */}
         <div className="flex flex-wrap items-center gap-3 mb-3">
-          <div className="flex items-center bg-[#111827] rounded-lg p-0.5 gap-0.5">
+          <div className="flex items-center bg-surface rounded-md p-1 gap-1">
             {TYPES.map((t) => (
               <button
                 key={t}
                 onClick={() => { setTypeFilter(t); setPosFilter('All') }}
-                className={`px-3 py-1 rounded-md text-xs font-semibold transition-all ${
+                className={`min-h-9 px-3 rounded-sm text-sm font-semibold transition-all ${
                   typeFilter === t
-                    ? 'bg-blue-600 text-white shadow-sm'
-                    : 'text-gray-500 hover:text-gray-300'
+                    ? 'bg-accent-soft text-accent-fg'
+                    : 'text-fg-subtle hover:text-fg-muted'
                 }`}
               >
                 {t === 'All' ? 'All' : t === 'hitter' ? 'Hitters' : 'Pitchers'}
@@ -137,17 +137,17 @@ export default function RankingsPage() {
             ))}
           </div>
 
-          <div className="h-5 w-px bg-gray-800" />
+          <div className="hidden sm:block h-5 w-px bg-raised" />
 
-          <div className="flex items-center bg-[#111827] rounded-lg p-0.5 gap-0.5">
+          <div className="flex flex-wrap items-center bg-surface rounded-md p-1 gap-1">
             {POSITIONS.map((p) => (
               <button
                 key={p}
                 onClick={() => setPosFilter(p)}
-                className={`px-2 py-1 rounded-md text-xs font-semibold transition-all ${
+                className={`min-h-9 min-w-9 px-2 rounded-sm text-sm font-semibold transition-all ${
                   posFilter === p
-                    ? 'bg-blue-600 text-white shadow-sm'
-                    : 'text-gray-500 hover:text-gray-300'
+                    ? 'bg-accent-soft text-accent-fg'
+                    : 'text-fg-subtle hover:text-fg-muted'
                 }`}
               >
                 {p}
@@ -155,10 +155,10 @@ export default function RankingsPage() {
             ))}
           </div>
 
-          <div className="h-5 w-px bg-gray-800" />
+          <div className="hidden sm:block h-5 w-px bg-raised" />
 
-          <div className="relative">
-            <svg className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-gray-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <div className="relative w-full sm:w-auto">
+            <svg className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-fg-subtle" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
             </svg>
             <input
@@ -166,23 +166,23 @@ export default function RankingsPage() {
               value={searchText}
               onChange={(e) => setSearchText(e.target.value)}
               placeholder="Search..."
-              className="w-52 bg-[#111827] rounded-lg pl-8 pr-3 py-1.5 text-xs text-white placeholder-gray-600 border border-transparent focus:outline-none focus:border-blue-500/50 focus:ring-1 focus:ring-blue-500/30 transition-all"
+              className="w-full sm:w-52 min-h-10 bg-surface rounded-md pl-8 pr-3 text-base sm:text-sm text-white placeholder-fg-subtle border border-transparent focus:outline-none focus:border-blue-500/50 focus:ring-1 focus:ring-accent-fg/30 transition-all"
             />
           </div>
 
-          <div className="h-5 w-px bg-gray-800" />
+          <div className="hidden sm:block h-5 w-px bg-raised" />
 
           <button
             onClick={handleBatXToggle}
-            className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
+            className={`min-h-9 px-3 rounded-md text-sm font-semibold transition-all ${
               showBatX
-                ? 'bg-violet-600 text-white shadow-sm'
-                : 'bg-[#111827] text-gray-500 hover:text-gray-300'
+                ? 'bg-violet-600 text-white'
+                : 'bg-surface text-fg-subtle hover:text-fg-muted'
             }`}
           >
             {batXLoading ? (
-              <span className="flex items-center gap-1.5">
-                <span className="w-3 h-3 border-2 border-gray-500 border-t-violet-400 rounded-full animate-spin" />
+              <span className="flex items-center gap-2">
+                <span className="w-3 h-3 border-2 border-control border-t-violet-400 rounded-full animate-spin" />
                 BAT X
               </span>
             ) : 'BAT X'}
@@ -190,46 +190,70 @@ export default function RankingsPage() {
         </div>
 
         {loading ? (
-          <div className="flex items-center justify-center py-24">
-            <div className="w-5 h-5 border-2 border-gray-700 border-t-blue-500 rounded-full animate-spin" />
+          <div className="flex items-center justify-center py-16">
+            <div className="w-5 h-5 border-2 border-line-strong border-t-blue-500 rounded-full animate-spin" />
           </div>
         ) : error ? (
-          <div className="bg-red-950/50 border border-red-900/50 rounded-xl p-6 text-red-400 text-sm">{error}</div>
+          <div className="bg-red-950/50 border border-red-900/50 rounded-lg p-6 text-negative text-sm">{error}</div>
         ) : (
-          <div className="rounded-xl border border-gray-800/60 overflow-hidden bg-[#0d1117]">
-            <div className="overflow-x-auto">
+          <div className="rounded-lg border border-line/60 overflow-hidden bg-canvas">
+            {/* Phones: one row per player, linking to the player's page. */}
+            <ul className="sm:hidden divide-y divide-line">
+              {paginatedList.map((p) => {
+                const positions = getPositions(p)
+                return (
+                  <li key={p.mlb_id}>
+                    <Link href={`/player/${p.mlb_id}`} className="flex items-center gap-3 px-3 py-3 active:bg-raised">
+                      <span className="w-9 shrink-0 text-right text-sm text-fg-subtle font-mono tabular-nums">{p.overall_rank}</span>
+                      <span className="min-w-0 flex-1">
+                        <span className="block truncate text-base font-medium text-fg">{p.full_name}</span>
+                        <span className="flex flex-wrap gap-x-3 text-sm text-fg-muted">
+                          <span className={`font-bold ${posColors[positions[0]] || 'text-fg-muted'}`}>{positions.join(', ')}</span>
+                          <span>{p.team}</span>
+                          {p.espn_adp != null && <span>ADP {Math.round(p.espn_adp)}</span>}
+                        </span>
+                      </span>
+                      <span className={`shrink-0 min-w-[3.25rem] text-center px-2 py-1 rounded-sm text-sm font-bold tabular-nums ${zBg(p.total_zscore)}`}>
+                        {fmtZ(p.total_zscore)}
+                      </span>
+                    </Link>
+                  </li>
+                )
+              })}
+            </ul>
+            <div className="hidden sm:block overflow-x-auto">
               <table className="w-full border-collapse">
                 <thead>
-                  <tr className="bg-[#111827]/80 glass sticky top-0 z-10">
+                  <tr className="bg-surface/80 glass sticky top-0 z-10">
                     <Th label="#" field="overall_rank" sortKey={sortKey} sortAsc={sortAsc} onSort={handleSort} left className="w-12 pl-4" />
                     {showBatX && (
                       <Th label="BX#" field="batx_rank" sortKey={sortKey} sortAsc={sortAsc} onSort={handleSort} className="w-14" />
                     )}
-                    <th className="px-2 py-2 text-center text-[10px] font-semibold text-gray-500 uppercase tracking-wider w-14">ADP</th>
-                    <th className="px-2 py-2 text-center text-[10px] font-semibold text-gray-500 uppercase tracking-wider w-14">NFBC</th>
-                    <th className="px-3 py-2 text-left text-[10px] font-semibold text-gray-500 uppercase tracking-wider">Player</th>
-                    <th className="px-2 py-2 text-center text-[10px] font-semibold text-gray-500 uppercase tracking-wider w-12">Pos</th>
-                    <th className="px-3 py-2 text-left text-[10px] font-semibold text-gray-500 uppercase tracking-wider min-w-[140px]">Team</th>
+                    <th className="px-2 py-2 text-center text-xs font-semibold text-fg-subtle uppercase tracking-wider w-14">ADP</th>
+                    <th className="px-2 py-2 text-center text-xs font-semibold text-fg-subtle uppercase tracking-wider w-14">NFBC</th>
+                    <th className="px-3 py-2 text-left text-xs font-semibold text-fg-subtle uppercase tracking-wider">Player</th>
+                    <th className="px-2 py-2 text-center text-xs font-semibold text-fg-subtle uppercase tracking-wider w-12">Pos</th>
+                    <th className="px-3 py-2 text-left text-xs font-semibold text-fg-subtle uppercase tracking-wider min-w-[140px]">Team</th>
                     <Th label="Value" field="total_zscore" sortKey={sortKey} sortAsc={sortAsc} onSort={handleSort} className="w-16" />
                     {showBatX && (
                       <Th label="BX Val" field="batx_value" sortKey={sortKey} sortAsc={sortAsc} onSort={handleSort} className="w-16" />
                     )}
                     {showHitterCats && (
                       <>
-                        <th className="px-1 py-2 text-center text-[10px] font-semibold text-gray-600 uppercase tracking-wider" colSpan={5}>
-                          <span className="border-b border-gray-700/50 pb-0.5">Hitting</span>
+                        <th className="px-1 py-2 text-center text-xs font-semibold text-fg-subtle uppercase tracking-wider" colSpan={5}>
+                          <span className="border-b border-line-strong/50 pb-1">Hitting</span>
                         </th>
                       </>
                     )}
                     {showPitcherCats && (
                       <>
-                        <th className="px-1 py-2 text-center text-[10px] font-semibold text-gray-600 uppercase tracking-wider" colSpan={5}>
-                          <span className="border-b border-gray-700/50 pb-0.5">Pitching</span>
+                        <th className="px-1 py-2 text-center text-xs font-semibold text-fg-subtle uppercase tracking-wider" colSpan={5}>
+                          <span className="border-b border-line-strong/50 pb-1">Pitching</span>
                         </th>
                       </>
                     )}
                   </tr>
-                  <tr className="bg-[#111827]/50">
+                  <tr className="bg-surface/50">
                     <th className="h-0" />
                     {showBatX && <th className="h-0" />}
                     <th className="h-0" />
@@ -265,13 +289,13 @@ export default function RankingsPage() {
                     return (
                       <tr
                         key={p.mlb_id}
-                        className={`group border-b border-white/[0.03] transition-colors hover:bg-white/[0.03] ${
-                          idx % 2 === 1 ? 'bg-white/[0.015]' : ''
+                        className={`group border-b border-line transition-colors hover:bg-raised ${
+                          ''
                         }`}
                       >
                         {/* Rank */}
                         <td className="pl-4 pr-1 py-[7px]">
-                          <span className="text-[11px] text-gray-600 font-mono tabular-nums">{p.overall_rank}</span>
+                          <span className="text-xs text-fg-subtle font-mono tabular-nums">{p.overall_rank}</span>
                         </td>
 
                         {/* BAT X rank */}
@@ -280,14 +304,14 @@ export default function RankingsPage() {
                           const rankDiff = bx ? p.overall_rank - bx.rank : 0
                           const diffClass = Math.abs(rankDiff) >= 30
                             ? rankDiff > 0 ? 'bg-emerald-500/20 text-emerald-300' : 'bg-red-500/20 text-red-300'
-                            : 'text-gray-500'
+                            : 'text-fg-subtle'
                           return (
                             <td className="px-2 py-[7px] text-center">
                               {bx ? (
-                                <span className={`inline-block min-w-[2rem] px-1 py-[1px] rounded text-[11px] font-medium tabular-nums ${diffClass}`}>
+                                <span className={`inline-block min-w-[2rem] px-1 py-[1px] rounded-sm text-xs font-medium tabular-nums ${diffClass}`}>
                                   {bx.rank}
                                 </span>
-                              ) : <span className="text-[11px] text-gray-800">—</span>}
+                              ) : <span className="text-xs text-fg">—</span>}
                             </td>
                           )
                         })()}
@@ -296,30 +320,30 @@ export default function RankingsPage() {
                         <td className="px-2 py-[7px] text-center">
                           {p.espn_adp != null ? (
                             <div className="flex items-center justify-center gap-1">
-                              <span className="text-[11px] text-gray-500 tabular-nums">{Math.round(p.espn_adp)}</span>
+                              <span className="text-xs text-fg-subtle tabular-nums">{Math.round(p.espn_adp)}</span>
                               {p.adp_diff != null && Math.abs(p.adp_diff) > 5 && (
-                                <span className={`text-[9px] font-bold tabular-nums ${p.adp_diff < 0 ? 'text-emerald-400' : 'text-red-400'}`}>
+                                <span className={`text-xs font-bold tabular-nums ${p.adp_diff < 0 ? 'text-positive' : 'text-negative'}`}>
                                   {p.adp_diff > 0 ? '+' : ''}{Math.round(p.adp_diff)}
                                 </span>
                               )}
                             </div>
                           ) : (
-                            <span className="text-[11px] text-gray-800">—</span>
+                            <span className="text-xs text-fg">—</span>
                           )}
                         </td>
 
                         {/* NFBC ADP */}
                         <td className="px-2 py-[7px] text-center">
                           {p.fangraphs_adp != null ? (
-                            <span className="text-[11px] text-gray-500 tabular-nums">{Math.round(p.fangraphs_adp)}</span>
+                            <span className="text-xs text-fg-subtle tabular-nums">{Math.round(p.fangraphs_adp)}</span>
                           ) : (
-                            <span className="text-[11px] text-gray-800">—</span>
+                            <span className="text-xs text-fg">—</span>
                           )}
                         </td>
 
                         {/* Name */}
                         <td className="px-3 py-[7px]">
-                          <Link href={`/player/${p.mlb_id}`} className="text-[13px] font-medium text-gray-200 hover:text-white transition-colors group-hover:text-white">
+                          <Link href={`/player/${p.mlb_id}`} className="text-[13px] font-medium text-fg hover:text-white transition-colors group-hover:text-white">
                             {p.full_name}
                           </Link>
                         </td>
@@ -329,7 +353,7 @@ export default function RankingsPage() {
                           {(() => {
                             const positions = getPositions(p)
                             return (
-                              <span className={`text-[11px] font-bold ${posColors[positions[0]] || 'text-gray-500'}`}>
+                              <span className={`text-xs font-bold ${posColors[positions[0]] || 'text-fg-subtle'}`}>
                                 {positions.join(', ')}
                               </span>
                             )
@@ -338,12 +362,12 @@ export default function RankingsPage() {
 
                         {/* Team */}
                         <td className="px-3 py-[7px]">
-                          <span className="text-[12px] text-gray-500">{p.team}</span>
+                          <span className="text-[12px] text-fg-subtle">{p.team}</span>
                         </td>
 
                         {/* Total z-score */}
                         <td className="px-2 py-[7px] text-right">
-                          <span className={`inline-flex items-center justify-end min-w-[3rem] px-1.5 py-[1px] rounded text-[12px] font-bold tabular-nums ${zBg(p.total_zscore)}`}>
+                          <span className={`inline-flex items-center justify-end min-w-[3rem] px-2 py-[1px] rounded-sm text-[12px] font-bold tabular-nums ${zBg(p.total_zscore)}`}>
                             {fmtZ(p.total_zscore)}
                           </span>
                         </td>
@@ -354,10 +378,10 @@ export default function RankingsPage() {
                           return (
                             <td className="px-2 py-[7px] text-right">
                               {bx ? (
-                                <span className={`inline-block min-w-[3rem] px-1.5 py-[1px] rounded text-[12px] font-bold tabular-nums ${zBg(bx.value)}`}>
+                                <span className={`inline-block min-w-[3rem] px-2 py-[1px] rounded-sm text-[12px] font-bold tabular-nums ${zBg(bx.value)}`}>
                                   {fmtZ(bx.value)}
                                 </span>
-                              ) : <span className="text-[11px] text-gray-800">—</span>}
+                              ) : <span className="text-xs text-fg">—</span>}
                             </td>
                           )
                         })()}
@@ -373,7 +397,7 @@ export default function RankingsPage() {
                               <ZTd v={p.zscore_obp} />
                             </>
                           ) : (
-                            <td colSpan={5} className="text-center text-gray-800 text-[11px]">—</td>
+                            <td colSpan={5} className="text-center text-fg text-xs">—</td>
                           )
                         )}
                         {showPitcherCats && (
@@ -386,7 +410,7 @@ export default function RankingsPage() {
                               <ZTd v={p.zscore_svhd} />
                             </>
                           ) : (
-                            <td colSpan={5} className="text-center text-gray-800 text-[11px]">—</td>
+                            <td colSpan={5} className="text-center text-fg text-xs">—</td>
                           )
                         )}
                       </tr>
@@ -396,26 +420,26 @@ export default function RankingsPage() {
               </table>
             </div>
             {filtered.length === 0 && (
-              <div className="text-center py-16 text-gray-600 text-sm">No players found</div>
+              <div className="text-center py-16 text-fg-subtle text-sm">No players found</div>
             )}
             {totalPages > 1 && (
-              <div className="flex items-center justify-between px-3 py-2 border-t border-gray-800 text-sm">
+              <div className="flex items-center justify-between px-3 py-2 border-t border-line text-sm">
                 <button
                   onClick={() => setPage(p => Math.max(0, p - 1))}
                   disabled={page === 0}
-                  className="px-3 py-1 rounded text-xs font-semibold border border-gray-700 text-gray-400 hover:bg-gray-800 disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
+                  className="min-h-10 px-3 rounded-sm text-sm font-semibold border border-line-strong text-fg-muted hover:bg-raised disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
                 >
                   &larr; Prev
                 </button>
-                <span className="text-gray-400 text-xs tabular-nums">
+                <span className="text-fg-muted text-xs tabular-nums">
                   Page {page + 1} of {totalPages}
-                  <span className="text-gray-600 mx-1.5">&middot;</span>
-                  {filtered.length} players
+                  <span className="text-fg-subtle mx-2">&middot;</span>
+                  {filtered.length.toLocaleString('en-US')} players
                 </span>
                 <button
                   onClick={() => setPage(p => Math.min(totalPages - 1, p + 1))}
                   disabled={page >= totalPages - 1}
-                  className="px-3 py-1 rounded text-xs font-semibold border border-gray-700 text-gray-400 hover:bg-gray-800 disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
+                  className="min-h-10 px-3 rounded-sm text-sm font-semibold border border-line-strong text-fg-muted hover:bg-raised disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
                 >
                   Next &rarr;
                 </button>
@@ -435,22 +459,22 @@ function Th({ label, field, sortKey, sortAsc, onSort, left, sub, className = '' 
   const active = sortKey === field
   return (
     <th
-      className={`px-2 ${sub ? 'py-1' : 'py-2'} ${left ? 'text-left' : 'text-center'} text-[10px] font-semibold uppercase tracking-wider cursor-pointer select-none transition-colors whitespace-nowrap ${
-        active ? 'text-blue-400' : 'text-gray-500 hover:text-gray-300'
+      className={`px-2 ${sub ? 'py-1' : 'py-2'} ${left ? 'text-left' : 'text-center'} text-xs font-semibold uppercase tracking-wider cursor-pointer select-none transition-colors whitespace-nowrap ${
+        active ? 'text-accent-fg' : 'text-fg-subtle hover:text-fg-muted'
       } ${className}`}
       onClick={() => onSort(field)}
     >
       {label}
-      {active && <span className="ml-0.5 text-[8px]">{sortAsc ? '\u25B2' : '\u25BC'}</span>}
+      {active && <span className="ml-1 text-xs">{sortAsc ? '\u25B2' : '\u25BC'}</span>}
     </th>
   )
 }
 
 function ZTd({ v }: { v?: number }) {
-  if (v == null) return <td className="px-1 py-[7px] text-center text-gray-800 text-[11px]">—</td>
+  if (v == null) return <td className="px-1 py-[7px] text-center text-fg text-xs">—</td>
   return (
     <td className="px-1 py-[7px] text-center">
-      <span className={`inline-block min-w-[2.5rem] px-1 py-[1px] rounded text-[11px] font-medium tabular-nums ${zBg(v)}`}>
+      <span className={`inline-block min-w-[2.5rem] px-1 py-[1px] rounded-sm text-xs font-medium tabular-nums ${zBg(v)}`}>
         {fmtZ(v)}
       </span>
     </td>
