@@ -164,37 +164,39 @@ function KeeperTable({ keepers, teamName }: { keepers: LabKeeper[]; teamName?: s
           </li>
         ))}
       </ul>
-      <table className="hidden sm:table w-full text-sm">
-        <thead>
-          <tr className="text-xs text-fg-muted uppercase tracking-wider">
-            <th className={THL}>Player</th>
-            <th className={THR}>Cost</th>
-            <th className={THR}>Pick</th>
-            <th className={THR}>Value</th>
-            <th className={THR}>Surplus</th>
-            <th className={THR}>Future</th>
-            <th className={THR}>Total</th>
-          </tr>
-        </thead>
-        <tbody>
-          {keepers.map((k) => (
-            <tr key={k.mlb_id} className="border-t border-line">
-              <td className={`${TDL} text-white`}>
-                <span className="flex items-center gap-2">
-                  <PlayerPhoto player={{ name: k.name }} size="xs" />
-                  {k.name}
-                </span>
-              </td>
-              <td className={TDR}><CostCell cost={k.cost} nominal={k.nominal_cost} /></td>
-              <td className={`${TDR} text-fg-muted`}>#{k.pick_number}</td>
-              <td className={TDR}>{fmt(k.value)}</td>
-              <td className={`${TDR} ${signColor(k.surplus)}`}>{fmtSigned(k.surplus)}</td>
-              <td className={`${TDR} text-fg-muted`}>{fmtSigned(k.future)}</td>
-              <td className={`${TDR} font-semibold ${signColor(k.total)}`}>{fmtSigned(k.total)}</td>
+      <div className="hidden sm:block overflow-x-auto">
+        <table className="w-full text-sm">
+          <thead>
+            <tr className="text-xs text-fg-muted uppercase tracking-wider">
+              <th className={THL}>Player</th>
+              <th className={THR}>Cost</th>
+              <th className={THR}>Pick</th>
+              <th className={THR}>Value</th>
+              <th className={THR}>Surplus</th>
+              <th className={THR}>Future</th>
+              <th className={THR}>Total</th>
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {keepers.map((k) => (
+              <tr key={k.mlb_id} className="border-t border-line">
+                <td className={`${TDL} text-white`}>
+                  <span className="flex max-w-[11rem] items-center gap-2" title={k.name}>
+                    <PlayerPhoto player={{ name: k.name }} size="xs" />
+                    <span className="truncate">{k.name}</span>
+                  </span>
+                </td>
+                <td className={TDR}><CostCell cost={k.cost} nominal={k.nominal_cost} /></td>
+                <td className={`${TDR} text-fg-muted`}>#{k.pick_number}</td>
+                <td className={TDR}>{fmt(k.value)}</td>
+                <td className={`${TDR} ${signColor(k.surplus)}`}>{fmtSigned(k.surplus)}</td>
+                <td className={`${TDR} text-fg-muted`}>{fmtSigned(k.future)}</td>
+                <td className={`${TDR} font-semibold ${signColor(k.total)}`}>{fmtSigned(k.total)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </>
   )
 }
@@ -384,6 +386,10 @@ export default function KeeperLabPage() {
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [data, setData] = useState<LabResponse | null>(null)
+  // Trades that help both sides: searched for after the lab loads, as it takes a few seconds.
+  const [deals, setDeals] = useState<MutualTrade[] | null>(null)
+  const [dealsError, setDealsError] = useState<string | null>(null)
+  const dealsRun = useRef(0)
 
   const [partner, setPartner] = useState<number | null>(null)
   const [givePlayers, setGivePlayers] = useState<Set<number>>(new Set())
@@ -444,15 +450,35 @@ export default function KeeperLabPage() {
           teamId: selectedTeam,
           futureWeight: weight,
           inputs: fresh ? undefined : data?.inputs,
+          findMutual: false,
         }),
       })
       const body = await res.json()
       if (!res.ok) throw new Error(body.error || `Error ${res.status}`)
       setData(body)
+      findDeals(body.inputs, weight)
     } catch (err: any) {
       setError(err.message || 'Keeper lab failed')
     } finally {
       setLoading(false)
+    }
+  }
+
+  const findDeals = async (inputs: LabResponse['inputs'], weight: number) => {
+    const run = ++dealsRun.current
+    setDeals(null)
+    setDealsError(null)
+    try {
+      const res = await fetch('/api/keepers/lab', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ leagueId: selectedLeague, teamId: selectedTeam, futureWeight: weight, inputs }),
+      })
+      const body = await res.json()
+      if (!res.ok) throw new Error(body.error || `Error ${res.status}`)
+      if (run === dealsRun.current) setDeals(body.mutual_trades ?? [])
+    } catch (err: any) {
+      if (run === dealsRun.current) setDealsError(err.message || 'Trade search failed')
     }
   }
 
@@ -496,7 +522,14 @@ export default function KeeperLabPage() {
     return new Map((data?.teams ?? []).map((t) => [t.team_id, { name: t.name, manager: managers.get(t.team_id) ?? null }]))
   }, [data])
   const calculatorRef = useRef<HTMLElement>(null)
-  const deals = data?.mutual_trades ?? []
+  // Rivals' players their team can't fit in its keepers: they lose them anyway.
+  const extras = useMemo(() => (data?.teams ?? [])
+    .filter((t) => t.team_id !== data?.my_team)
+    .flatMap((t) => t.candidates
+      .filter((c) => !c.kept && (c.value_to_us ?? 0) > 0.05 && Math.abs(c.cost_to_team ?? 0) < 0.05)
+      .map((c) => ({ ...c, team_id: t.team_id })))
+    .sort((a, b) => (b.value_to_us ?? 0) - (a.value_to_us ?? 0))
+    .slice(0, 10), [data])
   const partnerTeam = rivals.find((t) => t.team_id === partner) ?? null
 
   const resetTrade = (next: number | null) => {
@@ -737,11 +770,17 @@ export default function KeeperLabPage() {
                 <h2 className="section-title mb-1">Trades that help both sides</h2>
                 <p className="text-sm leading-relaxed text-fg-muted mb-3">
                   Swaps where our keeper position and theirs both improve: one of their players for one of ours, or
-                  for our cheapest pick that still leaves them better off. Best first by the smaller of the two gains,
-                  since a trade is only as likely as it is good for the side that gains less. Tap one to open it in the
-                  trade calculator.
+                  for our cheapest pick that still leaves them better off. Players are valued by each team&apos;s
+                  category needs: a player is worth more to a team his categories would swing than to one already
+                  strong in them. Best first by the smaller
+                  of the two gains, since a trade is only as likely as it is good for the side that gains less. Tap one
+                  to open it in the trade calculator.
                 </p>
-                {deals.length === 0 ? (
+                {dealsError ? (
+                  <div className="text-sm text-negative">{dealsError}</div>
+                ) : deals === null ? (
+                  <div className="text-sm text-fg-muted" role="status">Looking for trades that help both sides…</div>
+                ) : deals.length === 0 ? (
                   <div className="text-sm text-fg-muted">No trade with a rival helps both sides right now.</div>
                 ) : (
                   <ul className="divide-y divide-line">
@@ -771,6 +810,40 @@ export default function KeeperLabPage() {
                       </li>
                     ))}
                   </ul>
+                )}
+                {extras.length > 0 && (
+                  <div className="mt-5">
+                    <h3 className="text-sm font-semibold text-fg mb-1">Players their team can&apos;t keep</h3>
+                    <p className="text-sm text-fg-muted mb-2">
+                      Worth keeping, but their team has better keepers: they lose them to the draft anyway, so any fair
+                      return is a win for them too.
+                    </p>
+                    <ul className="divide-y divide-line">
+                      {extras.map((c) => (
+                        <li key={c.mlb_id}>
+                          <button
+                            className="flex w-full items-center gap-3 py-2 text-left hover:bg-raised -mx-2 px-2 rounded-sm"
+                            onClick={() => {
+                              resetTrade(c.team_id)
+                              setGetPlayers(new Set([c.mlb_id]))
+                              calculatorRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+                            }}
+                            title="Open in the trade calculator"
+                          >
+                            <PlayerPhoto player={{ name: c.name, position: c.position }} size="sm" />
+                            <span className="min-w-0 flex-1">
+                              <span className="text-white">{c.name}</span>
+                              <span className="ml-2 text-sm text-fg-muted">{c.position ?? ''}</span>
+                              <TeamLabel id={c.team_id} info={teamInfo} fallback={teamNames.get(c.team_id)} className="block text-sm" />
+                            </span>
+                            <span className="shrink-0 text-sm text-fg-muted">
+                              <Stat label="Us"><span className="font-mono font-semibold text-positive">{fmtSigned(c.value_to_us)}</span></Stat>
+                            </span>
+                          </button>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
                 )}
               </section>
             </div>
@@ -855,7 +928,7 @@ export default function KeeperLabPage() {
                 valued at the league&apos;s average for the round; ours at what our board would take, which is higher,
                 so our keepers&apos; surplus reads smaller than theirs for the same player.
               </p>
-              <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+              <div className="grid grid-cols-1 md:grid-cols-2 2xl:grid-cols-3 gap-4">
                 {rivals.map((team) => (
                   <div key={team.team_id} className={panel}>
                     <div className="flex items-start justify-between gap-3 mb-2">

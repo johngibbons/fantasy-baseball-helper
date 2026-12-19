@@ -15,6 +15,7 @@ from pydantic import BaseModel, Field
 from backend.analysis.zscores import resolve_valuation_source
 from backend.database import get_connection
 from backend.keepers.history import prior_statuses
+from backend.keepers.needs import CATEGORIES
 from backend.keepers.lab import (
     BoardEntry,
     KeeperLab,
@@ -66,6 +67,8 @@ class KeeperLabRequest(BaseModel):
     trades: list[LabTrade] = []
     # Search for trades that help both sides: skip it when only evaluating `trades`.
     find_mutual: bool = True
+    # Value players by each team's category needs, not by board value alone.
+    team_needs: bool = True
 
 
 def load_board(season: int) -> list[BoardEntry]:
@@ -74,7 +77,9 @@ def load_board(season: int) -> list[BoardEntry]:
     try:
         rows = conn.execute(
             """SELECT r.mlb_id, p.full_name, p.primary_position, r.player_type,
-                      r.total_zscore, r.espn_adp, r.fangraphs_adp
+                      r.total_zscore, r.espn_adp, r.fangraphs_adp,
+                      r.zscore_r, r.zscore_tb, r.zscore_rbi, r.zscore_sb, r.zscore_obp,
+                      r.zscore_k, r.zscore_qs, r.zscore_era, r.zscore_whip, r.zscore_svhd
                FROM rankings r JOIN players p ON p.mlb_id = r.mlb_id
                WHERE r.season = ? AND r.total_zscore IS NOT NULL""",
             (season,),
@@ -85,9 +90,10 @@ def load_board(season: int) -> list[BoardEntry]:
     for row in rows:
         row = dict(row)
         adp = row["espn_adp"] if row["espn_adp"] is not None else row["fangraphs_adp"]
+        cats = tuple(float(row[f"zscore_{c}"] or 0.0) for c in CATEGORIES)
         board.append(BoardEntry(row["mlb_id"], row["full_name"], float(row["total_zscore"]),
                                 float(adp) if adp is not None else None,
-                                row["primary_position"], row["player_type"]))
+                                row["primary_position"], row["player_type"], cats))
     return board
 
 
@@ -123,6 +129,7 @@ def keeper_lab(body: KeeperLabRequest):
         statuses=statuses,
         pick_trades=[PickTrade(t.original_team, t.round, t.to_team) for t in body.pick_trades],
         future_weight=body.future_weight,
+        team_needs=body.team_needs,
     )
     try:
         lab = KeeperLab(league)
