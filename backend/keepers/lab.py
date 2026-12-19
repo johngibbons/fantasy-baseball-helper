@@ -18,7 +18,9 @@ rivals on the league curve (the average pick in each round).
 
 Team needs (backend/keepers/needs.py) adjust each team's position for how its
 keepers fit together: a player is worth more to a team in contention in his
-categories than to one already well ahead in them. Without that, every player is worth the same
+categories than to one already well ahead in them. They don't decide which
+players a team keeps (that's board value: anyone worth more than his pick is
+kept), only what the team is worth with them, which is what trades compare. Without that, every player is worth the same
 to every team, and nearly every trade only moves value from one side to the other.
 
 Not modelled: a drafted player's own keeper option for later seasons (it is the
@@ -60,10 +62,6 @@ from backend.keepers.value import (
 # (teams rarely have more than eight players worth keeping) and keeps the
 # search to a few hundred sets.
 SEARCH_WIDTH = 12
-
-# Team needs move a keeper set's value by a few units at most: sets further
-# than this below the best on board value alone aren't worth weighing for fit.
-NEEDS_MARGIN = 3.0
 
 
 # ── Inputs ──
@@ -229,31 +227,21 @@ class Valuer:
         result = self.evaluate([candidate], picks)
         return result.keepers[0] if result else None
 
-    def best_set(self, candidates: list[Candidate], picks: TeamPicks,
-                 extra=None) -> KeeperSet:
-        """The keeper set (up to four) with the highest total value, plus
-        `extra(set)` when given (the team-needs adjustment).
-
-        `extra` is costly and moves a set's value by a few units at most, so it
-        is only worked out for sets within NEEDS_MARGIN of the best plain total.
-        """
+    def best_set(self, candidates: list[Candidate], picks: TeamPicks) -> KeeperSet:
+        """The keeper set (up to four) with the highest total value."""
         pk = self.picks_key(picks)
         alone = [(c, self.evaluate([c], picks, pk)) for c in candidates]
         alone = [(c, ks.keepers[0] if ks else None) for c, ks in alone]
         worth = sorted(((c, k) for c, k in alone if k is not None and k.total > 0),
                        key=lambda ck: -ck[1].total)[:SEARCH_WIDTH]
         pool = [c for c, _ in worth]
-        sets = [KeeperSet([])]
+        best = KeeperSet([])
         for size in range(1, min(MAX_KEEPERS, len(pool)) + 1):
             for combo in combinations(pool, size):
                 result = self.evaluate(list(combo), picks, pk)
-                if result is not None:
-                    sets.append(result)
-        plain = max(sets, key=lambda ks: ks.total)
-        if extra is None:
-            return plain
-        close = [ks for ks in sets if ks.total >= plain.total - NEEDS_MARGIN]
-        return max(close, key=lambda ks: ks.total + extra(ks))
+                if result is not None and result.total > best.total:
+                    best = result
+        return best
 
     def picks_value(self, picks: TeamPicks, used: set[tuple[int, int]],
                     num_regular: int) -> float:
@@ -414,17 +402,10 @@ class KeeperLab:
     def position(self, team: int, roster_ids: list[int], picks: TeamPicks) -> TeamPosition:
         valuer = self.valuer(team)
         cands = self.candidates(team, [RosterPlayer("", i) for i in roster_ids])
-        extra = None
-        if self.needs:
-            curve = self.valuers["league"].curve
-            all_picks = self.valuers["league"].picks_value(picks, set(), self.num_regular)
-
-            def extra(ks: KeeperSet) -> float:
-                profile = team_needs.even(all_picks - sum(curve.pick(k.pick_number) for k in ks.keepers))
-                for k in ks.keepers:
-                    profile = team_needs.add(profile, self.cats(k.mlb_id))
-                return self.needs.adjustment(profile)
-        keepers = valuer.best_set(cands, picks, extra)
+        # Keepers are chosen on board value: a player worth more than his pick
+        # is always kept, since the draft can fill whatever categories he
+        # doesn't. Team needs then adjust what the resulting team is worth.
+        keepers = valuer.best_set(cands, picks)
         used = keepers.used_picks
         value = sum(k.value + k.future for k in keepers.keepers) + \
             valuer.picks_value(picks, used, self.num_regular) + self.needs_adjustment(keepers, picks)
