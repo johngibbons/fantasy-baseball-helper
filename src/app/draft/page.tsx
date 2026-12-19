@@ -48,6 +48,7 @@ import {
 } from '@/lib/draft-categories'
 import { CategoryBar } from '@/components/CategoryBar'
 import { ScoreDetailModal, type ScoreDetailData } from '@/components/ScoreDetailModal'
+import { PlayerPhoto } from '@/components/PlayerPhoto'
 
 // ── Position filter buttons ──
 const POSITIONS = ['All', 'C', '1B', '2B', '3B', 'SS', 'OF', 'SP', 'RP']
@@ -2230,7 +2231,8 @@ export default function DraftBoardPage() {
                             </td>
                           )}
                           <td className="px-2 lg:px-3 py-2">
-                            <Link href={`/player/${p.mlb_id}`} className="font-medium text-white hover:text-accent-fg transition-colors text-sm">
+                            <Link href={`/player/${p.mlb_id}`} className="inline-flex items-center gap-2 font-medium text-white hover:text-accent-fg transition-colors text-sm">
+                              <PlayerPhoto player={{ name: p.full_name, team: p.team, position: p.player_type === 'pitcher' ? 'P' : 'H' }} size="sm" />
                               {p.full_name}
                             </Link>
                             {(() => {

@@ -4,6 +4,7 @@
 import { useState, useEffect, useCallback } from 'react'
 import Link from 'next/link'
 import { ArrowLeft, RefreshCw } from 'lucide-react'
+import { PlayerPhoto } from '@/components/PlayerPhoto'
 
 interface ScoringItem {
   statId: number
@@ -497,8 +498,9 @@ export default function LeagueRoster({ league, onBack }: LeagueRosterProps) {
                   {roster.length > 0 ? (
                     roster.map((player) => (
                       <div key={`${player.id}-${player.position}`} className="border border-line rounded-md p-3">
-                        <div className="flex justify-between items-start mb-2">
-                          <div>
+                        <div className="flex justify-between items-start gap-3 mb-2">
+                          <PlayerPhoto player={{ name: player.fullName, position: player.primaryPosition }} />
+                          <div className="min-w-0 flex-1">
                             <h4 className="font-semibold text-fg">{player.fullName}</h4>
                             <p className="text-sm text-fg-subtle">
                               {player.primaryPosition} • {player.acquisitionType || 'Unknown'}

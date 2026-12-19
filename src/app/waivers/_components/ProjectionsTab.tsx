@@ -8,6 +8,7 @@ import { SCORE_COMPONENT_COPY } from '@/lib/waiver-symbol-copy'
 import { AlertTriangle } from 'lucide-react'
 import { SortableTh, compareValues, type SortDir } from './_sortable'
 import { CURRENT_SEASON } from '@/lib/season'
+import { PlayerPhoto } from '@/components/PlayerPhoto'
 
 interface Props {
   selectedLeague: string
@@ -558,6 +559,7 @@ export default function ProjectionsTab({ selectedLeague, selectedTeam, credentia
                   <tr key={rec.rank} className="border-b border-line hover:bg-raised">
                     <td className="hidden sm:table-cell px-3 py-2 text-fg-subtle font-mono">{rec.rank}</td>
                     <td className="px-3 py-2 min-w-[13rem] sm:min-w-0">
+                      <PlayerPhoto player={{ name: rec.add_player.name, position: rec.add_player.position }} size="sm" className="mr-2 align-middle" />
                       <Link href={`/player/${rec.add_player.id}`} className="text-white font-medium hover:underline hover:text-accent-fg">{rec.add_player.name}</Link>
                       <span className={`ml-2 text-xs ${posColors[primaryPos(rec.add_player.position)] || 'text-fg-muted'}`}>
                         {rec.add_player.position}

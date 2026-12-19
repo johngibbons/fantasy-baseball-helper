@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 import { MLBPlayer } from '@/lib/mlb-api'
+import { PlayerPhoto } from '@/components/PlayerPhoto'
 
 interface PlayerSearchProps {
   onPlayerSelect: (player: MLBPlayer) => void
@@ -73,8 +74,9 @@ export default function PlayerSearch({ onPlayerSelect }: PlayerSearchProps) {
                 onClick={() => onPlayerSelect(player)}
                 className="p-4 bg-surface border border-line rounded-md hover:bg-raised text-left transition-colors"
               >
-                <div className="flex justify-between items-start">
-                  <div>
+                <div className="flex justify-between items-start gap-3">
+                  <PlayerPhoto player={{ name: player.fullName, position: player.primaryPosition?.abbreviation }} size="lg" />
+                  <div className="min-w-0 flex-1">
                     <h4 className="font-semibold text-fg">{player.fullName}</h4>
                     <p className="text-sm text-fg-subtle">
                       {player.primaryPosition?.name} • #{player.primaryNumber}

@@ -5,6 +5,7 @@ import { useParams } from 'next/navigation'
 import Link from 'next/link'
 import { getPlayerDetail, getPlayerStatcast, PlayerDetail, StatcastData } from '@/lib/valuations-api'
 import { CURRENT_SEASON } from '@/lib/season'
+import { PlayerPhoto } from '@/components/PlayerPhoto'
 
 const posColor: Record<string, string> = {
   C: 'bg-blue-500', '1B': 'bg-amber-500', '2B': 'bg-orange-500', '3B': 'bg-purple-500',
@@ -104,8 +105,10 @@ export default function PlayerDetailPage() {
 
         {/* Player header */}
         <div className="bg-surface rounded-lg border border-line p-6 mb-6">
-          <div className="flex items-start justify-between">
-            <div>
+          <div className="flex items-start justify-between gap-4">
+            <div className="flex min-w-0 items-center gap-4">
+            <PlayerPhoto player={{ name: player.full_name, team: player.team, position: isHitter ? 'H' : 'P' }} size="xl" />
+            <div className="min-w-0">
               <div className="flex items-center gap-3 mb-1">
                 <h1 className="text-2xl font-bold text-white">{player.full_name}</h1>
                 <span className={`inline-flex items-center justify-center px-3 h-6 rounded-sm text-xs font-bold text-white ${posColor[displayPosition] || 'bg-line-strong'}`}>
@@ -123,6 +126,7 @@ export default function PlayerDetailPage() {
                   <span className="text-fg-subtle"> &middot; {isHitter ? 'Bats' : 'Throws'}: {isHitter ? player.bats : player.throws}</span>
                 ) : null}
               </p>
+            </div>
             </div>
             {r && (
               <div className="text-right">

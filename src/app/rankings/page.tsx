@@ -5,6 +5,7 @@ import Link from 'next/link'
 import { getRankings, RankedPlayer, getBatXComparison, BatXComparison } from '@/lib/valuations-api'
 import { getPositions } from '@/lib/roster-optimizer'
 import { CURRENT_SEASON } from '@/lib/season'
+import { PlayerPhoto } from '@/components/PlayerPhoto'
 
 const PAGE_SIZE = 100
 const POSITIONS = ['All', 'C', '1B', '2B', '3B', 'SS', 'OF', 'DH', 'SP', 'RP']
@@ -205,6 +206,7 @@ export default function RankingsPage() {
                   <li key={p.mlb_id}>
                     <Link href={`/player/${p.mlb_id}`} className="flex items-center gap-3 px-3 py-3 active:bg-raised">
                       <span className="w-9 shrink-0 text-right text-sm text-fg-subtle font-mono tabular-nums">{p.overall_rank}</span>
+                      <PlayerPhoto player={{ name: p.full_name, team: p.team, position: p.player_type === 'pitcher' ? 'P' : 'H' }} />
                       <span className="min-w-0 flex-1">
                         <span className="block truncate text-base font-medium text-fg">{p.full_name}</span>
                         <span className="flex flex-wrap gap-x-3 text-sm text-fg-muted">
@@ -343,7 +345,8 @@ export default function RankingsPage() {
 
                         {/* Name */}
                         <td className="px-3 py-[7px]">
-                          <Link href={`/player/${p.mlb_id}`} className="text-[13px] font-medium text-fg hover:text-white transition-colors group-hover:text-white">
+                          <Link href={`/player/${p.mlb_id}`} className="flex items-center gap-2 text-[13px] font-medium text-fg hover:text-white transition-colors group-hover:text-white">
+                            <PlayerPhoto player={{ name: p.full_name, team: p.team, position: p.player_type === 'pitcher' ? 'P' : 'H' }} size="sm" />
                             {p.full_name}
                           </Link>
                         </td>
