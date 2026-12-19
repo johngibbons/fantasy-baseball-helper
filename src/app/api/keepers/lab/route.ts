@@ -50,7 +50,7 @@ async function fetchDraftBoard(teamIds: number[]) {
 export async function POST(request: NextRequest) {
   try {
     const body = await request.json()
-    const { leagueId, teamId, futureWeight = 1, trades = [] } = body
+    const { leagueId, teamId, futureWeight = 1, trades = [], findMutual = true } = body
     if (!leagueId || !teamId) {
       return NextResponse.json({ error: 'Missing required fields: leagueId, teamId' }, { status: 400 })
     }
@@ -99,6 +99,7 @@ export async function POST(request: NextRequest) {
         pick_trades: inputs.pick_trades,
         future_weight: futureWeight,
         trades,
+        find_mutual: findMutual,
       }),
     })
     const data = await res.json()

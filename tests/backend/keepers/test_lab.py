@@ -146,3 +146,31 @@ def test_players_off_the_board_are_reported_unmatched():
     league.rosters[ME] = league.rosters[ME] + [RosterPlayer("Retired Guy")]
     result = KeeperLab(league).report()
     assert "Retired Guy" in result.teams[ME].unmatched
+
+
+def test_suggested_trades_help_both_sides_best_first(report):
+    lab, result = report
+    deals = result.mutual_trades
+    assert deals, "the rival's surplus of keepers should make some deal work for both"
+    for deal in deals:
+        assert deal.team == RIVAL
+        assert deal.gain_us > 0.05 and deal.gain_them > 0.05
+        # The search's numbers are what the trade calculator would say.
+        check = lab.evaluate_trade(TradeProposal(ME, deal.team, deal.give_players, deal.get_players,
+                                                 deal.give_picks))
+        assert check.delta_a == pytest.approx(deal.gain_us)
+        assert check.delta_b == pytest.approx(deal.gain_them)
+    scores = [d.score for d in deals]
+    assert scores == sorted(scores, reverse=True)
+    assert len({d.get_players for d in deals}) == len(deals)   # one deal per player
+
+
+def test_no_suggested_trades_when_asked_not_to_search():
+    assert KeeperLab(_league()).report(find_mutual=False).mutual_trades == []
+
+
+def test_no_suggested_trades_when_no_rival_has_a_player_we_want():
+    league = _league()
+    league.rosters[RIVAL] = [RosterPlayer("Player 390", 390)]
+    league.statuses[390] = PriorStatus(drafted_round=1)
+    assert KeeperLab(league).report().mutual_trades == []

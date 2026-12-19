@@ -16,18 +16,24 @@ player's keeper record from last season. Everything is valued in board units
 We are valued on our own pick curve (what our board would draft at our picks);
 rivals on the league curve (the average pick in each round).
 
+Team needs (backend/keepers/needs.py) adjust each team's position for how its
+keepers fit together: a player is worth more to a team in contention in his
+categories than to one already well ahead in them. Without that, every player is worth the same
+to every team, and nearly every trade only moves value from one side to the other.
+
 Not modelled: a drafted player's own keeper option for later seasons (it is the
-same whichever side of a trade the pick lands on, to first order), and roster
-fit beyond board value.
+same whichever side of a trade the pick lands on, to first order).
 """
 
 from __future__ import annotations
 
 import difflib
+import time
 from dataclasses import dataclass, field
 from functools import lru_cache
 from itertools import combinations
 
+from backend.keepers import needs as team_needs
 from backend.keepers.history import name_key
 from backend.keepers.rules import (
     KeeperAssignmentError,
@@ -55,6 +61,10 @@ from backend.keepers.value import (
 # search to a few hundred sets.
 SEARCH_WIDTH = 12
 
+# Team needs move a keeper set's value by a few units at most: sets further
+# than this below the best on board value alone aren't worth weighing for fit.
+NEEDS_MARGIN = 3.0
+
 
 # ── Inputs ──
 
@@ -66,6 +76,8 @@ class BoardEntry:
     adp: float | None = None
     position: str | None = None
     player_type: str | None = None
+    # Projected z-score in each category (needs.CATEGORIES), for team needs.
+    cats: tuple[float, ...] | None = None
 
 
 @dataclass(frozen=True)
@@ -97,6 +109,7 @@ class LeagueInput:
     pick_trades: list[PickTrade] = field(default_factory=list)
     future_weight: float = 1.0
     sims: int = 200
+    team_needs: bool = True
 
 
 # ── Name resolution ──
@@ -178,6 +191,9 @@ class Valuer:
         self.curve = curve
         self.weight = future_weight
         self._future = lru_cache(maxsize=None)(self._future_uncached)
+        # Keeper sets already priced, by players and the picks they draw on:
+        # a trade search prices the same sets over and over.
+        self._sets: dict[tuple, KeeperSet | None] = {}
 
     def _future_uncached(self, value: float, cost: int, seasons_left: int) -> float:
         return future_value(value, cost, seasons_left, self.curve, self.weight)
@@ -190,31 +206,54 @@ class Valuer:
                           (cost.pick.original_team, cost.pick.round),
                           candidate.value, surplus, future)
 
-    def evaluate(self, candidates: list[Candidate], picks: TeamPicks) -> KeeperSet | None:
+    @staticmethod
+    def picks_key(picks: TeamPicks) -> tuple:
+        return (tuple((p.original_team, p.round, p.overall) for p in picks.picks),
+                tuple((p.original_team, p.round) for p in picks.lost), picks.supplemental)
+
+    def evaluate(self, candidates: list[Candidate], picks: TeamPicks,
+                 picks_key: tuple | None = None) -> KeeperSet | None:
         """The set's values with picks assigned; None if the rules refuse it."""
+        key = (tuple(candidates), picks_key if picks_key is not None else self.picks_key(picks))
+        if key in self._sets:
+            return self._sets[key]
         try:
             costs = assign_keeper_picks([(c, c.status) for c in candidates], picks)
+            result = KeeperSet([self.kept(c.key, c) for c in costs])
         except KeeperAssignmentError:
-            return None
-        return KeeperSet([self.kept(c.key, c) for c in costs])
+            result = None
+        self._sets[key] = result
+        return result
 
     def standalone(self, candidate: Candidate, picks: TeamPicks) -> KeptPlayer | None:
         result = self.evaluate([candidate], picks)
         return result.keepers[0] if result else None
 
-    def best_set(self, candidates: list[Candidate], picks: TeamPicks) -> KeeperSet:
-        """The keeper set (up to four) with the highest total value."""
-        alone = [(c, self.standalone(c, picks)) for c in candidates]
+    def best_set(self, candidates: list[Candidate], picks: TeamPicks,
+                 extra=None) -> KeeperSet:
+        """The keeper set (up to four) with the highest total value, plus
+        `extra(set)` when given (the team-needs adjustment).
+
+        `extra` is costly and moves a set's value by a few units at most, so it
+        is only worked out for sets within NEEDS_MARGIN of the best plain total.
+        """
+        pk = self.picks_key(picks)
+        alone = [(c, self.evaluate([c], picks, pk)) for c in candidates]
+        alone = [(c, ks.keepers[0] if ks else None) for c, ks in alone]
         worth = sorted(((c, k) for c, k in alone if k is not None and k.total > 0),
                        key=lambda ck: -ck[1].total)[:SEARCH_WIDTH]
         pool = [c for c, _ in worth]
-        best = KeeperSet([])
+        sets = [KeeperSet([])]
         for size in range(1, min(MAX_KEEPERS, len(pool)) + 1):
             for combo in combinations(pool, size):
-                result = self.evaluate(list(combo), picks)
-                if result is not None and result.total > best.total:
-                    best = result
-        return best
+                result = self.evaluate(list(combo), picks, pk)
+                if result is not None:
+                    sets.append(result)
+        plain = max(sets, key=lambda ks: ks.total)
+        if extra is None:
+            return plain
+        close = [ks for ks in sets if ks.total >= plain.total - NEEDS_MARGIN]
+        return max(close, key=lambda ks: ks.total + extra(ks))
 
     def picks_value(self, picks: TeamPicks, used: set[tuple[int, int]],
                     num_regular: int) -> float:
@@ -276,10 +315,33 @@ class TradeResult:
 
 
 @dataclass
+class MutualTrade:
+    """A trade with a rival that leaves both teams' keeper positions better."""
+    team: int                                   # the rival
+    get_players: tuple[int, ...]                # from them
+    give_players: tuple[int, ...] = ()          # from us
+    give_picks: tuple[tuple[int, int], ...] = ()  # (original_team, round), from us
+    gain_us: float = 0.0
+    gain_them: float = 0.0
+
+    @property
+    def score(self) -> float:
+        """A deal is as good as it is for the side that gains less."""
+        return min(self.gain_us, self.gain_them)
+
+
+# A trade counts as helping a side only if it gains at least this much.
+MIN_MUTUAL_GAIN = 0.05
+# Our players tried for each of a rival's: those the estimate likes best.
+OFFERS_PER_TARGET = 3
+
+
+@dataclass
 class LabResult:
     curves: PickCurves
     teams: dict[int, TeamReport]
     trades: list[TradeResult]
+    mutual_trades: list[MutualTrade] = field(default_factory=list)
 
 
 class KeeperLab:
@@ -304,6 +366,16 @@ class KeeperLab:
             "ours": Valuer(self.curves.ours, league.future_weight),
             "league": Valuer(self.curves.league, league.future_weight),
         }
+        # Team needs are measured against the league's average team, as the
+        # teams stand on board value alone.
+        self.needs: team_needs.Needs | None = None
+        if league.team_needs:
+            profiles = []
+            for team in self.rosters:
+                valuer = self.valuer(team)
+                keepers = valuer.best_set(self.candidates(team), self.picks[team])
+                profiles.append(self.profile(keepers, self.picks[team]))
+            self.needs = team_needs.Needs.from_profiles(profiles)
 
     # helpers
 
@@ -324,13 +396,38 @@ class KeeperLab:
                 out.append(Candidate(player.mlb_id, status, self.board[player.mlb_id].value))
         return out
 
+    def cats(self, mlb_id: int) -> team_needs.Profile:
+        entry = self.board[mlb_id]
+        return entry.cats if entry.cats is not None else team_needs.even(entry.value)
+
+    def profile(self, keepers: KeeperSet, picks: TeamPicks) -> team_needs.Profile:
+        """A team's category profile: its keepers, plus its draft spread evenly."""
+        total = team_needs.even(self.valuers["league"].picks_value(picks, keepers.used_picks,
+                                                                     self.num_regular))
+        for k in keepers.keepers:
+            total = team_needs.add(total, self.cats(k.mlb_id))
+        return total
+
+    def needs_adjustment(self, keepers: KeeperSet, picks: TeamPicks) -> float:
+        return self.needs.adjustment(self.profile(keepers, picks)) if self.needs else 0.0
+
     def position(self, team: int, roster_ids: list[int], picks: TeamPicks) -> TeamPosition:
         valuer = self.valuer(team)
         cands = self.candidates(team, [RosterPlayer("", i) for i in roster_ids])
-        keepers = valuer.best_set(cands, picks)
+        extra = None
+        if self.needs:
+            curve = self.valuers["league"].curve
+            all_picks = self.valuers["league"].picks_value(picks, set(), self.num_regular)
+
+            def extra(ks: KeeperSet) -> float:
+                profile = team_needs.even(all_picks - sum(curve.pick(k.pick_number) for k in ks.keepers))
+                for k in ks.keepers:
+                    profile = team_needs.add(profile, self.cats(k.mlb_id))
+                return self.needs.adjustment(profile)
+        keepers = valuer.best_set(cands, picks, extra)
         used = keepers.used_picks
         value = sum(k.value + k.future for k in keepers.keepers) + \
-            valuer.picks_value(picks, used, self.num_regular)
+            valuer.picks_value(picks, used, self.num_regular) + self.needs_adjustment(keepers, picks)
         return TeamPosition(keepers, picks, used, value)
 
     def roster_ids(self, team: int) -> list[int]:
@@ -338,13 +435,97 @@ class KeeperLab:
 
     # the league view
 
-    def report(self, trades: list[TradeProposal] = ()) -> LabResult:
+    def report(self, trades: list[TradeProposal] = (), find_mutual: bool = True) -> LabResult:
         positions = {team: self.position(team, self.roster_ids(team), self.picks[team])
                      for team in self.rosters}
         teams = {}
         for team in self.rosters:
             teams[team] = self._team_report(team, positions)
-        return LabResult(self.curves, teams, [self.evaluate_trade(t, positions) for t in trades])
+        return LabResult(self.curves, teams, [self.evaluate_trade(t, positions) for t in trades],
+                         self.mutual_trades(positions, teams) if find_mutual else [])
+
+    def mutual_trades(self, positions: dict[int, TeamPosition], reports: dict[int, TeamReport],
+                      per_team: int = 3, limit: int = 15, budget_s: float = 5.0) -> list[MutualTrade]:
+        """Trades with rivals that leave both sides better off.
+
+        For each rival player we'd gain from, try each of our keeper-eligible
+        players the rival would gain from, and our cheapest pick that still
+        leaves the rival better off. Keep the best deal for each player, a
+        few per rival, best first by the smaller of the two gains: a trade is
+        only as likely as it is good for the side that gains less.
+        """
+        me = self.league.my_team
+        if me not in positions:
+            return []
+        deadline = time.monotonic() + budget_s
+        ours = self.candidates(me)
+        our_loss: dict[int, float] = {}   # what giving each of ours up costs us
+        # Latest first: the first pick that works for them is the cheapest for us.
+        our_picks = sorted((p for p in self.picks[me].picks if p.round <= 25), key=lambda p: -p.overall)
+        found: list[MutualTrade] = []
+        for team, report in reports.items():
+            if team == me:
+                continue
+            targets = [r for r in report.candidates if (r.value_to_us or 0) > MIN_MUTUAL_GAIN]
+            if not targets or time.monotonic() > deadline:
+                continue
+            # A swap helps both sides only if it adds value overall, which is
+            # roughly what each player is worth to the side getting him, less
+            # what he's worth to the side giving him up: pairs that can't add
+            # up to more than nothing aren't tried.
+            offers = []
+            for c in ours:
+                to_them = self._gain(team, positions[team], add=[c.mlb_id])
+                if to_them > MIN_MUTUAL_GAIN:
+                    if c.mlb_id not in our_loss:
+                        our_loss[c.mlb_id] = self._gain(me, positions[me], remove=[c.mlb_id])
+                    offers.append((c.mlb_id, to_them + our_loss[c.mlb_id]))
+            deals = []
+            for target in targets:
+                net = target.value_to_us + (target.cost_to_team or 0.0)
+                best: MutualTrade | None = None
+
+                def consider(proposal: TradeProposal) -> float:
+                    nonlocal best
+                    result = self.evaluate_trade(proposal, positions)
+                    deal = MutualTrade(team, proposal.b_players, proposal.a_players, proposal.a_picks,
+                                       result.delta_a, result.delta_b)
+                    if deal.gain_us > MIN_MUTUAL_GAIN and deal.gain_them > MIN_MUTUAL_GAIN and \
+                            (best is None or deal.score > best.score):
+                        best = deal
+                    return result.delta_b
+
+                # The likeliest swaps first, and only a few.
+                likely = sorted((o for o in offers if net + o[1] > 0), key=lambda o: -o[1])
+                for player, _ in likely[:OFFERS_PER_TARGET]:
+                    if time.monotonic() > deadline:
+                        break
+                    consider(TradeProposal(me, team, (player,), (target.mlb_id,)))
+                # A pick is worth about as much to us as to them, so only a
+                # player worth more to us than to them can go for one. Earlier
+                # picks are worth more to them, so search for the latest pick
+                # that still leaves them better off: the cheapest for us.
+                if net > 0 and our_picks and time.monotonic() <= deadline:
+                    def for_pick(i: int) -> TradeProposal:
+                        pick = our_picks[i]
+                        return TradeProposal(me, team, (), (target.mlb_id,),
+                                             ((pick.original_team, pick.round),))
+                    lo, hi = 0, len(our_picks) - 1   # our_picks run latest first
+                    if consider(for_pick(hi)) > MIN_MUTUAL_GAIN:
+                        while hi - lo > 1 and time.monotonic() <= deadline:
+                            mid = (lo + hi) // 2
+                            if consider(for_pick(mid)) > MIN_MUTUAL_GAIN:
+                                hi = mid
+                            else:
+                                lo = mid
+                        if hi != lo:
+                            consider(for_pick(lo))
+                if best:
+                    deals.append(best)
+            deals.sort(key=lambda d: -d.score)
+            found += deals[:per_team]
+        found.sort(key=lambda d: -d.score)
+        return found[:limit]
 
     def _team_report(self, team: int, positions: dict[int, TeamPosition]) -> TeamReport:
         me = self.league.my_team
