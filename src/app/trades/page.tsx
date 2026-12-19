@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useMemo, useRef } from 'react'
 import Link from 'next/link'
+import { PlayerPhoto } from '@/components/PlayerPhoto'
 
 interface League {
   id: string
@@ -337,6 +338,7 @@ export default function TradesPage() {
               <div className="text-xs text-negative/60 uppercase tracking-wider mb-1">I Send</div>
               {s.my_players_out.map((p) => (
                 <div key={p.mlb_id} className="flex flex-wrap items-center gap-x-2 sm:flex-nowrap">
+                  <PlayerPhoto player={{ name: p.name, position: p.position }} size="xs" />
                   <Link
                     href={`/player/${p.mlb_id}`}
                     className="text-sm text-white font-medium hover:underline hover:text-accent-fg truncate"
@@ -362,6 +364,7 @@ export default function TradesPage() {
               <div className="text-xs text-positive/60 uppercase tracking-wider mb-1">I Receive</div>
               {s.their_players_out.map((p) => (
                 <div key={p.mlb_id} className="flex flex-wrap items-center gap-x-2 sm:flex-nowrap">
+                  <PlayerPhoto player={{ name: p.name, position: p.position }} size="xs" />
                   <Link
                     href={`/player/${p.mlb_id}`}
                     className="text-sm text-white font-medium hover:underline hover:text-accent-fg truncate"
@@ -768,6 +771,7 @@ export default function TradesPage() {
                   byMyPlayer.map(({ mlbId, playerName, position, trades }) => (
                     <div key={mlbId}>
                       <div className="text-xs font-medium mb-2 px-1 flex items-center gap-2">
+                        <PlayerPhoto player={{ name: playerName, position }} size="sm" />
                         <Link href={`/player/${mlbId}`} className="text-white hover:underline hover:text-accent-fg">
                           {playerName}
                         </Link>

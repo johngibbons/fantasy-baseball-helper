@@ -3,6 +3,7 @@
 import { useState, useEffect, useMemo, useRef } from 'react'
 import Link from 'next/link'
 import { CURRENT_SEASON } from '@/lib/season'
+import { PlayerPhoto } from '@/components/PlayerPhoto'
 
 interface League {
   id: string
@@ -319,8 +320,9 @@ function PerformanceTable({
               <tr key={row.mlb_id} className={`border-b border-line ${rowBg}`}>
                 <td className="hidden sm:table-cell px-2 py-2 text-fg-subtle">{i + 1}</td>
                 <td className="sticky left-0 z-10 bg-surface sm:bg-transparent sm:static px-2 py-2 sm:py-2 max-w-[9.5rem] sm:max-w-none">
-                  <Link href={`/player/${row.mlb_id}`} className="block sm:inline truncate text-white hover:text-accent-fg">
-                    {row.name}
+                  <Link href={`/player/${row.mlb_id}`} className="flex sm:inline-flex min-w-0 items-center gap-2 align-middle text-white hover:text-accent-fg">
+                    <PlayerPhoto player={{ name: row.name, position: isPitcher ? 'P' : 'H' }} size="xs" />
+                    <span className="truncate">{row.name}</span>
                   </Link>
                   {isMine && (
                     <span className="hidden sm:inline ml-2 px-1 py-1 text-xs bg-blue-500/30 text-blue-200 rounded-sm">

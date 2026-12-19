@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useRef } from 'react'
 import Link from 'next/link'
+import { PlayerPhoto } from '@/components/PlayerPhoto'
 
 interface League {
   id: string
@@ -488,6 +489,7 @@ export default function StartSitPage() {
                   {previewResults.my_starts.map((s, i) => (
                     <div key={i} className="flex items-center gap-4 px-4 py-3 text-sm">
                       <span className="text-fg-subtle w-28 shrink-0 font-mono text-xs">{s.date}</span>
+                      <PlayerPhoto player={{ name: s.pitcher_name, position: 'P' }} size="sm" />
                       <span className="text-white font-medium flex-1">{s.pitcher_name}</span>
                       <span className="text-fg-muted">{s.opponent}</span>
                       {s.pitcherlist_raw && (
@@ -552,6 +554,7 @@ export default function StartSitPage() {
                           <div className="bg-surface border border-line rounded-md divide-y divide-line">
                             {group.pitchers!.map((s, i) => (
                               <div key={i} className="flex items-center gap-4 px-4 py-3 text-sm">
+                                <PlayerPhoto player={{ name: s.pitcher_name, position: 'P' }} size="sm" />
                                 <span className="text-white font-medium flex-1">{s.pitcher_name}</span>
                                 <span className="text-fg-muted">{s.opponent}</span>
                                 <span className={`text-xs rounded-sm px-2 py-1 shrink-0 ${
@@ -703,6 +706,7 @@ export default function StartSitPage() {
                       <div className="flex items-start justify-between gap-3 flex-wrap">
                         <div className="flex-1 min-w-0">
                           <div className="flex items-center gap-2 flex-wrap mb-1">
+                            <PlayerPhoto player={{ name: rec.pitcher_name, position: 'P' }} size="md" />
                             <span className="text-white font-semibold">{rec.pitcher_name}</span>
                             <span className="text-fg-subtle text-sm">{rec.matchup}</span>
                             {rec.pitcherlist_raw && (
@@ -733,6 +737,7 @@ export default function StartSitPage() {
                   {results.upcoming_starts.map((s, i) => (
                     <div key={i} className="flex items-center gap-4 px-4 py-3 text-sm">
                       <span className="text-fg-subtle w-24 shrink-0 font-mono text-xs">{s.date}</span>
+                      <PlayerPhoto player={{ name: s.pitcher_name, position: 'P' }} size="sm" />
                       <span className="text-white font-medium flex-1">{s.pitcher_name}</span>
                       <span className="text-fg-muted">{s.opponent}</span>
                       {s.pitcherlist_raw && (
@@ -773,6 +778,7 @@ export default function StartSitPage() {
                           <div className="bg-surface border border-line rounded-md divide-y divide-line">
                             {group.pitchers!.map((s, i) => (
                               <div key={i} className="flex items-center gap-4 px-4 py-3 text-sm">
+                                <PlayerPhoto player={{ name: s.pitcher_name, position: 'P' }} size="sm" />
                                 <span className="text-white font-medium flex-1">{s.pitcher_name}</span>
                                 <span className="text-fg-muted">{s.opponent}</span>
                                 <span className={`text-xs rounded-sm px-2 py-1 shrink-0 ${
@@ -804,7 +810,8 @@ export default function StartSitPage() {
                 <div className="bg-surface border border-line rounded-md p-3">
                   <div className="flex flex-wrap gap-2">
                     {results.off_day_pitchers.map((p, i) => (
-                      <span key={i} className="text-xs text-fg-subtle bg-raised rounded-sm px-2 py-1">
+                      <span key={i} className="inline-flex items-center gap-1.5 text-xs text-fg-subtle bg-raised rounded-sm px-2 py-1">
+                        <PlayerPhoto player={{ name: p.pitcher_name, position: 'P' }} size="xs" />
                         {p.pitcher_name}
                       </span>
                     ))}

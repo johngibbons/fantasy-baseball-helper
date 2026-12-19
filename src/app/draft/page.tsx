@@ -2396,6 +2396,7 @@ export default function DraftBoardPage() {
                             <span className={`inline-flex items-center justify-center w-8 h-5 rounded-sm text-xs font-bold text-white shrink-0 ${posColor[primary.position] || 'bg-line-strong'}`}>
                               {primary.position}
                             </span>
+                            <PlayerPhoto player={{ name: primary.fullName, position: primary.position }} size="sm" />
                             <span className="text-sm font-bold text-white truncate">{primary.fullName}</span>
                             <div className="flex items-center gap-1 ml-auto shrink-0">
                               {primary.badge === 'NOW' && (
@@ -2441,6 +2442,7 @@ export default function DraftBoardPage() {
                             <span className={`inline-flex items-center justify-center w-8 h-5 rounded-sm text-xs font-bold text-white shrink-0 ${posColor[ru.position] || 'bg-line-strong'}`}>
                               {ru.position}
                             </span>
+                            <PlayerPhoto player={{ name: ru.fullName, position: ru.position }} size="xs" />
                             <div className="flex-1 min-w-0">
                               <div className="text-xs text-white truncate">{ru.fullName}</div>
                               {ru.categoryGains.filter(g => g.winProbAfter - g.winProbBefore > 0.02).length > 0 && (
@@ -2487,6 +2489,7 @@ export default function DraftBoardPage() {
                             <span className={`inline-flex items-center justify-center w-8 h-5 rounded-sm text-xs font-bold text-white shrink-0 ${posColor[getPositions(player)[0]] || 'bg-line-strong'}`}>
                               {getPositions(player)[0]}
                             </span>
+                            <PlayerPhoto player={{ name: player.full_name, team: player.team, position: player.player_type === 'pitcher' ? 'P' : 'H' }} size="xs" />
                             <div className="flex-1 min-w-0">
                               <div className="text-xs text-white truncate">{player.full_name}</div>
                               <div className="text-xs text-fg-subtle">
@@ -2529,6 +2532,7 @@ export default function DraftBoardPage() {
                             <span className={`inline-flex items-center justify-center w-8 h-5 rounded-sm text-xs font-bold text-white shrink-0 ${posColor[pos] || 'bg-line-strong'}`}>
                               {pos}
                             </span>
+                            <PlayerPhoto player={{ name: player.full_name, team: player.team, position: player.player_type === 'pitcher' ? 'P' : 'H' }} size="xs" />
                             <div className="flex-1 min-w-0">
                               <div className="text-xs text-white truncate">{player.full_name}</div>
                             </div>
@@ -2567,6 +2571,7 @@ export default function DraftBoardPage() {
                             <span className={`inline-flex items-center justify-center w-8 h-5 rounded-sm text-xs font-bold text-white shrink-0 ${posColor[slot] || 'bg-line-strong'}`}>
                               {slot}
                             </span>
+                            <PlayerPhoto player={{ name: player.full_name, team: player.team, position: player.player_type === 'pitcher' ? 'P' : 'H' }} size="xs" />
                             <div className="flex-1 min-w-0">
                               <div className="text-xs text-white truncate">{player.full_name}</div>
                               <div className="text-xs text-fg-subtle">#{player.overall_rank}</div>
@@ -2589,6 +2594,7 @@ export default function DraftBoardPage() {
                           <span className={`inline-flex items-center justify-center w-8 h-5 rounded-sm text-xs font-bold text-white shrink-0 ${posColor[p.primary_position] || 'bg-line-strong'}`}>
                             {p.primary_position}
                           </span>
+                          <PlayerPhoto player={{ name: p.full_name, team: p.team, position: p.player_type === 'pitcher' ? 'P' : 'H' }} size="xs" />
                           <div className="flex-1 min-w-0">
                             <div className="text-xs text-white truncate">{p.full_name}</div>
                             <div className="text-xs text-fg-subtle">
@@ -2660,6 +2666,7 @@ export default function DraftBoardPage() {
                           </span>
                           {player ? (
                             <div className="flex-1 min-w-0 flex items-center justify-between gap-1">
+                              <PlayerPhoto player={{ name: player.full_name, team: player.team, position: player.player_type === 'pitcher' ? 'P' : 'H' }} size="xs" />
                               <span className="text-xs text-white truncate">{player.full_name}</span>
                               <span className="text-xs font-bold tabular-nums text-positive shrink-0">
                                 +{player.total_zscore.toFixed(1)}
@@ -2676,8 +2683,9 @@ export default function DraftBoardPage() {
                     <div className="pt-1 mt-1 border-t border-line">
                       <div className="text-xs text-yellow-500 font-semibold uppercase tracking-wider mb-1">Extra</div>
                       {rosterState.unassigned.map((p) => (
-                        <div key={p.mlb_id} className="flex items-center justify-between py-1 px-2">
-                          <span className="text-xs text-warning truncate">{p.full_name}</span>
+                        <div key={p.mlb_id} className="flex items-center justify-between gap-2 py-1 px-2">
+                          <PlayerPhoto player={{ name: p.full_name, team: p.team, position: p.player_type === 'pitcher' ? 'P' : 'H' }} size="xs" />
+                          <span className="min-w-0 flex-1 text-xs text-warning truncate">{p.full_name}</span>
                           <span className="text-xs tabular-nums text-fg-subtle">+{p.total_zscore.toFixed(1)}</span>
                         </div>
                       ))}
@@ -2823,6 +2831,7 @@ export default function DraftBoardPage() {
                                 >
                                   <span className="font-mono text-xs text-fg-subtle w-8 shrink-0 tabular-nums">{slot.round}.{String(slot.pickInRound).padStart(2, '0')}</span>
                                   <span className={`font-bold text-xs w-9 shrink-0 ${isMyTeam ? 'text-accent-fg' : 'text-amber-500'}`}>{getTeamAbbrev(slot.teamId)}</span>
+                                  <PlayerPhoto player={{ name: slot.keeper?.playerName ?? slot.player?.full_name ?? '?', team: slot.player?.team }} size="xs" />
                                   <span className="truncate flex-1">{slot.keeper?.playerName ?? slot.player?.full_name ?? '?'}</span>
                                   <span className="text-xs font-bold text-warning">KEEPER</span>
                                   <span className="text-xs font-bold text-fg-subtle">({pos})</span>
@@ -2842,6 +2851,7 @@ export default function DraftBoardPage() {
                                 >
                                   <span className="font-mono text-xs text-fg-subtle w-8 shrink-0 tabular-nums">{slot.round}.{String(slot.pickInRound).padStart(2, '0')}</span>
                                   <span className={`font-bold text-xs w-9 shrink-0 ${isMyTeam ? 'text-accent-fg' : 'text-fg-subtle'}`}>{getTeamAbbrev(slot.teamId)}</span>
+                                  <PlayerPhoto player={{ name: slot.player.full_name, team: slot.player.team, position: slot.player.player_type === 'pitcher' ? 'P' : 'H' }} size="xs" />
                                   <span className="truncate flex-1">{slot.player.full_name}</span>
                                   <span className="text-xs font-bold text-fg-subtle">({pos})</span>
                                   <span className={`text-xs font-bold tabular-nums shrink-0 ${value > 0 ? 'text-positive' : 'text-negative'}`}>

@@ -4,6 +4,7 @@ import { useState, useEffect, useMemo } from 'react'
 import InfoTip from '@/components/InfoTip'
 import { tipForDelta, type DeltaColor } from '@/lib/waiver-symbol-copy'
 import { SortableTh, compareValues, type SortDir } from './_sortable'
+import { PlayerPhoto } from '@/components/PlayerPhoto'
 
 interface Props {
   selectedLeague: string
@@ -175,9 +176,14 @@ export default function StealthTab({ selectedLeague, selectedTeam, credentialsOk
                 <tr key={r.rank} className="border-b border-line hover:bg-surface/50">
                   <td className="hidden sm:table-cell p-2 text-fg-subtle">{r.rank}</td>
                   <td className="p-2">
-                    <div className="font-medium">{r.player.name}</div>
-                    <div className="text-xs text-fg-subtle">
-                      {r.player.team} · {r.player.position} · {r.player.roster_status}
+                    <div className="flex items-start gap-2">
+                      <PlayerPhoto player={{ name: r.player.name, team: r.player.team, position: r.player.position }} />
+                      <div className="min-w-0">
+                        <div className="font-medium">{r.player.name}</div>
+                        <div className="text-xs text-fg-subtle">
+                          {r.player.team} · {r.player.position} · {r.player.roster_status}
+                        </div>
+                      </div>
                     </div>
                   </td>
                   <td className="p-2 text-right text-emerald-300">

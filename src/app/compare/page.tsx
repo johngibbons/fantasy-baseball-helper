@@ -3,6 +3,7 @@ import { useState } from 'react'
 import PlayerPicker, { PlayerResult } from './_components/PlayerPicker'
 import ComparisonTable, { PlayerCompare } from './_components/ComparisonTable'
 import { CURRENT_SEASON } from '@/lib/season'
+import { PlayerPhoto } from '@/components/PlayerPhoto'
 
 export default function ComparePage() {
   const [selected, setSelected] = useState<PlayerResult[]>([])
@@ -53,6 +54,7 @@ export default function ComparePage() {
         <PlayerPicker onAdd={add} />
         {selected.map((p) => (
           <span key={p.id} className="bg-raised px-2 py-1 rounded-sm text-sm text-white flex items-center gap-2">
+            <PlayerPhoto player={{ name: p.fullName, position: p.primaryPosition?.abbreviation }} size="xs" />
             {p.fullName}
             <button
               onClick={() => remove(p.id)}
