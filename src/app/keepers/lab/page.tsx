@@ -3,7 +3,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import Link from 'next/link'
 import {
-  tradeTargets,
   type LabCandidate,
   type LabKeeper,
   type LabPick,
@@ -11,6 +10,7 @@ import {
   type LabTeam,
   type LabTradeProposal,
   type LabTradeResult,
+  type MutualTrade,
 } from '@/lib/keeper-lab'
 import { PlayerPhoto } from '@/components/PlayerPhoto'
 
@@ -61,6 +61,33 @@ const pickKey = (p: { original_team: number; round: number }) => `${p.original_t
 
 /** Team names and their managers, by ESPN team id. */
 type TeamInfo = Map<number, { name: string; manager: string | null }>
+
+/** One side of a suggested trade: its players with photos, then any picks. */
+function DealSide({ label, players, picks = [], teamNames, me }: {
+  label: string
+  players: MutualTrade['get_players']
+  picks?: MutualTrade['give_picks']
+  teamNames?: Map<number, string>
+  me?: number
+}) {
+  return (
+    <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
+      <span className="w-16 shrink-0 text-fg-subtle">{label}</span>
+      {players.map((p) => (
+        <span key={p.mlb_id} className="flex items-center gap-2 text-white">
+          <PlayerPhoto player={{ name: p.name }} size="sm" />
+          {p.name}
+        </span>
+      ))}
+      {picks.map(([orig, round]) => (
+        <span key={`${orig}-${round}`} className="text-white">
+          Round {round} pick
+          {orig !== me && <span className="text-fg-muted"> (via {teamNames?.get(orig) ?? `Team ${orig}`})</span>}
+        </span>
+      ))}
+    </div>
+  )
+}
 
 function TeamLabel({ id, info, fallback, className = '' }: { id: number; info: TeamInfo; fallback?: string; className?: string }) {
   const team = info.get(id)
@@ -469,7 +496,7 @@ export default function KeeperLabPage() {
     return new Map((data?.teams ?? []).map((t) => [t.team_id, { name: t.name, manager: managers.get(t.team_id) ?? null }]))
   }, [data])
   const calculatorRef = useRef<HTMLElement>(null)
-  const targets = useMemo(() => (data ? tradeTargets(data).slice(0, 15) : []), [data])
+  const deals = data?.mutual_trades ?? []
   const partnerTeam = rivals.find((t) => t.team_id === partner) ?? null
 
   const resetTrade = (next: number | null) => {
@@ -510,6 +537,7 @@ export default function KeeperLabPage() {
           futureWeight,
           inputs: data.inputs,
           trades: [proposal],
+          findMutual: false,
         }),
       })
       const body = await res.json()
@@ -704,44 +732,41 @@ export default function KeeperLabPage() {
                 )}
               </section>
 
-              {/* Trade targets */}
+              {/* Trades that help both sides */}
               <section className={`xl:col-span-2 ${panel}`}>
-                <h2 className="section-title mb-1">Trade targets</h2>
+                <h2 className="section-title mb-1">Trades that help both sides</h2>
                 <p className="text-sm leading-relaxed text-fg-muted mb-3">
-                  Rivals&apos; players who would improve our keeper set. <em>Gain</em> is what our position gains with
-                  the player; <em>their loss</em> is what their position drops without them. A player their team
-                  won&apos;t keep costs them nothing. Tap one to try it in the trade calculator.
+                  Swaps where our keeper position and theirs both improve: one of their players for one of ours, or
+                  for our cheapest pick that still leaves them better off. Best first by the smaller of the two gains,
+                  since a trade is only as likely as it is good for the side that gains less. Tap one to open it in the
+                  trade calculator.
                 </p>
-                {targets.length === 0 ? (
-                  <div className="text-sm text-fg-muted">No rival player would beat our current keepers.</div>
+                {deals.length === 0 ? (
+                  <div className="text-sm text-fg-muted">No trade with a rival helps both sides right now.</div>
                 ) : (
                   <ul className="divide-y divide-line">
-                    {targets.map((t) => (
-                      <li key={t.mlb_id}>
+                    {deals.map((d) => (
+                      <li key={`${d.team}-${d.get_players.map((p) => p.mlb_id).join('-')}`}>
                         <button
                           className="w-full py-3 text-left hover:bg-raised -mx-2 px-2 rounded-sm"
                           onClick={() => {
-                            resetTrade(t.team_id)
-                            setGetPlayers(new Set([t.mlb_id]))
+                            resetTrade(d.team)
+                            setGetPlayers(new Set(d.get_players.map((p) => p.mlb_id)))
+                            setGivePlayers(new Set(d.give_players.map((p) => p.mlb_id)))
+                            setGivePicks(new Set(d.give_picks.map(([orig, round]) => pickKey({ original_team: orig, round }))))
                             calculatorRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
                           }}
                           title="Open in the trade calculator"
                         >
                           <div className="flex items-baseline justify-between gap-3">
-                            <span className="min-w-0">
-                              <span className="text-base text-white">{t.name}</span>
-                              <span className="ml-2 text-sm text-fg-muted">{t.position ?? ''}</span>
-                              {!t.kept && <span className="ml-2 px-2 py-1 rounded-sm text-xs text-sky-200 bg-sky-500/15">extra</span>}
-                            </span>
-                            <span className="shrink-0 font-mono font-semibold text-positive">{fmtSigned(t.value_to_us)}</span>
-                          </div>
-                          <div className="mt-1 flex items-end justify-between gap-3 text-sm">
-                            <TeamLabel id={t.team_id} info={teamInfo} fallback={t.team_name} className="text-sm" />
-                            <span className="flex shrink-0 gap-4 text-fg-muted">
-                              <Stat label="Cost"><CostCell cost={t.cost} nominal={t.nominal_cost} /></Stat>
-                              <Stat label="Their loss"><span className={`font-mono ${signColor(t.cost_to_team)}`}>{fmtSigned(t.cost_to_team)}</span></Stat>
+                            <TeamLabel id={d.team} info={teamInfo} fallback={teamNames.get(d.team)} className="text-sm" />
+                            <span className="flex shrink-0 gap-3 text-sm text-fg-muted">
+                              <Stat label="Us"><span className="font-mono font-semibold text-positive">{fmtSigned(d.gain_us)}</span></Stat>
+                              <Stat label="Them"><span className="font-mono font-semibold text-positive">{fmtSigned(d.gain_them)}</span></Stat>
                             </span>
                           </div>
+                          <DealSide label="We get" players={d.get_players} />
+                          <DealSide label="We give" players={d.give_players} picks={d.give_picks} teamNames={teamNames} me={myTeam?.team_id} />
                         </button>
                       </li>
                     ))}

@@ -103,31 +103,18 @@ export interface LabResponse {
   curves: { ours: LabCurve; league: LabCurve }
   teams: LabTeam[]
   trades: LabTradeResult[]
+  /** Trades with rivals that leave both sides' keeper positions better. */
+  mutual_trades?: MutualTrade[]
   inputs: LabInputs
 }
 
-/** A rival's player worth trading for, with what it means for both sides. */
-export interface TradeTarget extends LabCandidate {
-  team_id: number
-  team_name: string
-  /** Our gain if we held the player, less what the team loses (≥ our gain
-   * when the team would lose the player at the deadline anyway). */
-  net: number
-}
-
-export function tradeTargets(data: LabResponse): TradeTarget[] {
-  const targets: TradeTarget[] = []
-  for (const team of data.teams) {
-    if (team.team_id === data.my_team) continue
-    for (const c of team.candidates) {
-      if (c.value_to_us === null || c.value_to_us <= 0) continue
-      targets.push({
-        ...c,
-        team_id: team.team_id,
-        team_name: team.name,
-        net: c.value_to_us + (c.cost_to_team ?? 0),
-      })
-    }
-  }
-  return targets.sort((a, b) => b.net - a.net)
+export interface MutualTrade {
+  /** The rival. */
+  team: number
+  get_players: { mlb_id: number; name: string }[]
+  give_players: { mlb_id: number; name: string }[]
+  /** [original_team, round] */
+  give_picks: [number, number][]
+  gain_us: number
+  gain_them: number
 }

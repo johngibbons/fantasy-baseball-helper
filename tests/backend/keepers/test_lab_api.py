@@ -88,3 +88,13 @@ def test_a_season_without_a_record_is_a_400(client):
     response = client.post("/api/keepers/lab", json=_body(season=2031))
     assert response.status_code == 400
     assert "No draft record for 2030" in response.json()["detail"]
+
+
+def test_suggested_trades_are_returned_unless_skipped(client):
+    data = client.post("/api/keepers/lab", json=_body()).json()
+    assert isinstance(data["mutual_trades"], list)
+    for deal in data["mutual_trades"]:
+        assert deal["gain_us"] > 0 and deal["gain_them"] > 0
+        assert all({"mlb_id", "name"} <= set(p) for p in deal["get_players"])
+    skipped = client.post("/api/keepers/lab", json=_body(find_mutual=False)).json()
+    assert skipped["mutual_trades"] == []

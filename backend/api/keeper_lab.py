@@ -64,6 +64,8 @@ class KeeperLabRequest(BaseModel):
     pick_trades: list[LabPickTrade] = []
     future_weight: float = Field(1.0, ge=0.0, le=1.0)
     trades: list[LabTrade] = []
+    # Search for trades that help both sides: skip it when only evaluating `trades`.
+    find_mutual: bool = True
 
 
 def load_board(season: int) -> list[BoardEntry]:
@@ -127,7 +129,7 @@ def keeper_lab(body: KeeperLabRequest):
         proposals = [TradeProposal(t.team_a, t.team_b, tuple(t.a_players), tuple(t.b_players),
                                    tuple(map(tuple, t.a_picks)), tuple(map(tuple, t.b_picks)))
                      for t in body.trades]
-        result = lab.report(proposals)
+        result = lab.report(proposals, find_mutual=body.find_mutual)
     except ValueError as e:
         raise HTTPException(400, str(e))
 
@@ -180,4 +182,11 @@ def keeper_lab(body: KeeperLabRequest):
             "delta_a": _r(t.delta_a), "delta_b": _r(t.delta_b),
             "keepers_a": _keepers(t.keepers_a, names), "keepers_b": _keepers(t.keepers_b, names),
         } for t in result.trades],
+        "mutual_trades": [{
+            "team": m.team,
+            "get_players": [{"mlb_id": i, "name": names.get(i, str(i))} for i in m.get_players],
+            "give_players": [{"mlb_id": i, "name": names.get(i, str(i))} for i in m.give_players],
+            "give_picks": [list(p) for p in m.give_picks],
+            "gain_us": _r(m.gain_us), "gain_them": _r(m.gain_them),
+        } for m in result.mutual_trades],
     }

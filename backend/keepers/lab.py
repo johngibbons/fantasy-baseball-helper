@@ -24,6 +24,7 @@ fit beyond board value.
 from __future__ import annotations
 
 import difflib
+import time
 from dataclasses import dataclass, field
 from functools import lru_cache
 from itertools import combinations
@@ -276,10 +277,31 @@ class TradeResult:
 
 
 @dataclass
+class MutualTrade:
+    """A trade with a rival that leaves both teams' keeper positions better."""
+    team: int                                   # the rival
+    get_players: tuple[int, ...]                # from them
+    give_players: tuple[int, ...] = ()          # from us
+    give_picks: tuple[tuple[int, int], ...] = ()  # (original_team, round), from us
+    gain_us: float = 0.0
+    gain_them: float = 0.0
+
+    @property
+    def score(self) -> float:
+        """A deal is as good as it is for the side that gains less."""
+        return min(self.gain_us, self.gain_them)
+
+
+# A trade counts as helping a side only if it gains at least this much.
+MIN_MUTUAL_GAIN = 0.05
+
+
+@dataclass
 class LabResult:
     curves: PickCurves
     teams: dict[int, TeamReport]
     trades: list[TradeResult]
+    mutual_trades: list[MutualTrade] = field(default_factory=list)
 
 
 class KeeperLab:
@@ -338,13 +360,82 @@ class KeeperLab:
 
     # the league view
 
-    def report(self, trades: list[TradeProposal] = ()) -> LabResult:
+    def report(self, trades: list[TradeProposal] = (), find_mutual: bool = True) -> LabResult:
         positions = {team: self.position(team, self.roster_ids(team), self.picks[team])
                      for team in self.rosters}
         teams = {}
         for team in self.rosters:
             teams[team] = self._team_report(team, positions)
-        return LabResult(self.curves, teams, [self.evaluate_trade(t, positions) for t in trades])
+        return LabResult(self.curves, teams, [self.evaluate_trade(t, positions) for t in trades],
+                         self.mutual_trades(positions, teams) if find_mutual else [])
+
+    def mutual_trades(self, positions: dict[int, TeamPosition], reports: dict[int, TeamReport],
+                      per_team: int = 3, limit: int = 15, budget_s: float = 5.0) -> list[MutualTrade]:
+        """Trades with rivals that leave both sides better off.
+
+        For each rival player we'd gain from, try each of our keeper-eligible
+        players the rival would gain from, and our cheapest pick that still
+        leaves the rival better off. Keep the best deal for each player, a
+        few per rival, best first by the smaller of the two gains: a trade is
+        only as likely as it is good for the side that gains less.
+        """
+        me = self.league.my_team
+        if me not in positions:
+            return []
+        deadline = time.monotonic() + budget_s
+        ours = self.candidates(me)
+        # Latest first: the first pick that works for them is the cheapest for us.
+        our_picks = sorted((p for p in self.picks[me].picks if p.round <= 25), key=lambda p: -p.overall)
+        found: list[MutualTrade] = []
+        for team, report in reports.items():
+            if team == me:
+                continue
+            targets = [r for r in report.candidates if (r.value_to_us or 0) > MIN_MUTUAL_GAIN]
+            if not targets or time.monotonic() > deadline:
+                continue
+            # A swap helps both sides only if it adds value overall, which is
+            # roughly what each player is worth to the side getting him, less
+            # what he's worth to the side giving him up: pairs that can't add
+            # up to more than nothing aren't tried.
+            offers = []
+            for c in ours:
+                to_them = self._gain(team, positions[team], add=[c.mlb_id])
+                if to_them > MIN_MUTUAL_GAIN:
+                    offers.append((c.mlb_id, to_them + self._gain(me, positions[me], remove=[c.mlb_id])))
+            deals = []
+            for target in targets:
+                net = target.value_to_us + (target.cost_to_team or 0.0)
+                best: MutualTrade | None = None
+
+                def consider(proposal: TradeProposal) -> float:
+                    nonlocal best
+                    result = self.evaluate_trade(proposal, positions)
+                    deal = MutualTrade(team, proposal.b_players, proposal.a_players, proposal.a_picks,
+                                       result.delta_a, result.delta_b)
+                    if deal.gain_us > MIN_MUTUAL_GAIN and deal.gain_them > MIN_MUTUAL_GAIN and \
+                            (best is None or deal.score > best.score):
+                        best = deal
+                    return result.delta_b
+
+                for player, offer_net in offers:
+                    if time.monotonic() > deadline:
+                        break
+                    if net + offer_net > 0:
+                        consider(TradeProposal(me, team, (player,), (target.mlb_id,)))
+                # A pick is worth about as much to us as to them, so only a
+                # player worth more to us than to them can go for one.
+                for pick in (our_picks if net > 0 else []):
+                    if time.monotonic() > deadline:
+                        break
+                    if consider(TradeProposal(me, team, (), (target.mlb_id,),
+                                              ((pick.original_team, pick.round),))) > MIN_MUTUAL_GAIN:
+                        break
+                if best:
+                    deals.append(best)
+            deals.sort(key=lambda d: -d.score)
+            found += deals[:per_team]
+        found.sort(key=lambda d: -d.score)
+        return found[:limit]
 
     def _team_report(self, team: int, positions: dict[int, TeamPosition]) -> TeamReport:
         me = self.league.my_team
