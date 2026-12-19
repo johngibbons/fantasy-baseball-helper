@@ -5,6 +5,7 @@ import { type CategoryGain, type CategoryAnalysis } from '@/lib/draft-optimizer'
 import { type CatDef, HITTING_CATS, PITCHING_CATS, ALL_CATS, posColor } from '@/lib/draft-categories'
 import InfoTip from '@/components/InfoTip'
 import { TIMING_COPY } from '@/lib/waiver-symbol-copy'
+import { PlayerPhoto } from '@/components/PlayerPhoto'
 
 // ── Data shape for score detail modal ──
 
@@ -209,6 +210,7 @@ export function ScoreDetailModal({ data, onClose }: {
       >
         {/* ─── A) Header ─── */}
         <div className="px-6 py-4 border-b border-line flex items-start justify-between gap-3">
+          <PlayerPhoto player={{ name: d.fullName, team: d.team, position: d.playerType === 'pitcher' ? 'P' : 'H' }} size="lg" />
           <div className="flex-1 min-w-0">
             <div className="flex items-center gap-2 mb-2 flex-wrap">
               {d.positions.map(pos => (

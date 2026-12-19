@@ -1307,6 +1307,7 @@ export default function KeepersPage() {
                       <div key={k.resolved.mlb_id} className="flex items-center justify-between py-2 border-b border-line/50 last:border-0">
                         <div className="flex items-center gap-2">
                           <span className={`inline-block w-1.5 h-1.5 rounded-full ${posColor[k.resolved.primary_position] || 'bg-line-strong'}`} />
+                          <PlayerPhoto player={{ name: k.resolved.matched_name, team: k.resolved.team, position: k.resolved.player_type === 'pitcher' ? 'P' : 'H' }} size="xs" />
                           <span className="text-xs text-fg-muted">{k.resolved.matched_name}</span>
                         </div>
                         <div className="flex items-center gap-2">
@@ -1349,6 +1350,7 @@ export default function KeepersPage() {
                           <div key={k.resolved.mlb_id} className="flex items-center justify-between py-2 border-b border-line/50 last:border-0">
                             <div className="flex items-center gap-2">
                               <span className={`inline-block w-1.5 h-1.5 rounded-full ${posColor[k.resolved.primary_position] || 'bg-line-strong'}`} />
+                              <PlayerPhoto player={{ name: k.resolved.matched_name, team: k.resolved.team, position: k.resolved.player_type === 'pitcher' ? 'P' : 'H' }} size="xs" />
                               <span className="text-xs text-fg-muted">{k.resolved.matched_name}</span>
                             </div>
                             <div className="flex items-center gap-2">
@@ -1403,7 +1405,10 @@ export default function KeepersPage() {
                         const costSeasonAfter = futureCost(r.draft_round, r.keeper_season, 2)
                         return (
                           <div key={r.mlb_id} className="mb-3 last:mb-0">
-                            <div className="text-xs font-medium text-fg-muted mb-1">{r.matched_name}</div>
+                            <div className="mb-1 flex items-center gap-2 text-xs font-medium text-fg-muted">
+                              <PlayerPhoto player={{ name: r.matched_name, team: r.team, position: r.player_type === 'pitcher' ? 'P' : 'H' }} size="xs" />
+                              {r.matched_name}
+                            </div>
                             <div className="flex items-center gap-1 text-xs text-fg-subtle">
                               <span className="px-2 py-1 rounded-sm bg-emerald-500/15 text-positive font-mono">
                                 Rd {k.roundCost}
@@ -1523,6 +1528,7 @@ export default function KeepersPage() {
                             <span className={`inline-block px-2 py-1 rounded-sm text-xs font-bold text-white ${posColor[r.primary_position] || 'bg-line-strong'}`}>
                               {r.primary_position}
                             </span>
+                            <PlayerPhoto player={{ name: r.matched_name, team: r.team, position: r.player_type === 'pitcher' ? 'P' : 'H' }} size="xs" />
                             <Link
                               href={`/player/${r.mlb_id}`}
                               className="text-xs font-medium text-accent-fg hover:text-accent-fg transition-colors flex-1"
@@ -1592,6 +1598,7 @@ function LeagueKeepersSummaryPanel({
                   <div key={i} className="flex items-center justify-between pl-2 py-1">
                     <div className="flex items-center gap-2">
                       <span className={`inline-block w-1.5 h-1.5 rounded-full ${posColor[k.position] || 'bg-line-strong'}`} />
+                      <PlayerPhoto player={{ name: k.name, position: k.position }} size="xs" />
                       <span className="text-xs text-fg-muted">{k.name}</span>
                     </div>
                     <span className="text-xs text-fg-subtle font-mono">Rd {k.roundCost}</span>

@@ -31,6 +31,7 @@ import {
   computeDraftGrade, analyzeMyPicks, computeWaiverRecommendations,
   type PickAnalysis, type DraftGrade,
 } from '@/lib/draft-results-engine'
+import { PlayerPhoto } from '@/components/PlayerPhoto'
 
 // ── Types (matching draft page) ──
 interface DraftTeam { id: number; name: string }
@@ -451,7 +452,7 @@ export default function DraftResultsPage() {
                             {pos}
                           </span>
                         </td>
-                        <td className="px-2 py-1 text-white font-medium truncate max-w-[140px]">{a.player.full_name}</td>
+                        <td className="px-2 py-1 text-white font-medium max-w-[140px]"><span className="flex items-center gap-2"><PlayerPhoto player={{ name: a.player.full_name, team: a.player.team, position: a.player.player_type === 'pitcher' ? 'P' : 'H' }} size="xs" /><span className="truncate">{a.player.full_name}</span></span></td>
                         <td className="px-2 py-1 text-right text-fg-muted tabular-nums">#{a.player.overall_rank}</td>
                         <td className={`px-2 py-1 text-right font-bold tabular-nums ${a.player.total_zscore >= 0 ? 'text-positive' : 'text-negative'}`}>
                           {a.player.total_zscore > 0 ? '+' : ''}{a.player.total_zscore.toFixed(1)}
@@ -486,7 +487,7 @@ export default function DraftResultsPage() {
                             {pos}
                           </span>
                         </td>
-                        <td className="px-2 py-1 text-fg-muted font-medium truncate max-w-[140px]">{a.player.full_name}</td>
+                        <td className="px-2 py-1 text-fg-muted font-medium max-w-[140px]"><span className="flex items-center gap-2"><PlayerPhoto player={{ name: a.player.full_name, team: a.player.team, position: a.player.player_type === 'pitcher' ? 'P' : 'H' }} size="xs" /><span className="truncate">{a.player.full_name}</span></span></td>
                         <td className="px-2 py-1 text-right text-fg-subtle tabular-nums">#{a.player.overall_rank}</td>
                         <td className={`px-2 py-1 text-right font-bold tabular-nums ${a.player.total_zscore >= 0 ? 'text-positive' : 'text-negative'}`}>
                           {a.player.total_zscore > 0 ? '+' : ''}{a.player.total_zscore.toFixed(1)}
@@ -531,6 +532,7 @@ export default function DraftResultsPage() {
                     <span className={`px-1 py-1 rounded-sm text-xs font-bold text-white ${posColor[getPositions(pa.player)[0]] ?? 'bg-line-strong'}`}>
                       {getPositions(pa.player)[0]}
                     </span>
+                    <PlayerPhoto player={{ name: pa.player.full_name, team: pa.player.team, position: pa.player.player_type === 'pitcher' ? 'P' : 'H' }} size="xs" />
                     <span className="text-fg truncate">{pa.player.full_name}</span>
                     {pa.isKeeper && (
                       <span className="px-1 py-1 rounded-sm text-xs font-bold bg-amber-900/60 text-amber-400 border border-amber-700/50 leading-none">K</span>
@@ -547,6 +549,7 @@ export default function DraftResultsPage() {
                     <span className={`px-1 py-1 rounded-sm text-xs font-bold text-white ${posColor[getPositions(pa.player)[0]] ?? 'bg-line-strong'}`}>
                       {getPositions(pa.player)[0]}
                     </span>
+                    <PlayerPhoto player={{ name: pa.player.full_name, team: pa.player.team, position: pa.player.player_type === 'pitcher' ? 'P' : 'H' }} size="xs" />
                     <span className="text-fg truncate">{pa.player.full_name}</span>
                     {pa.isKeeper && (
                       <span className="px-1 py-1 rounded-sm text-xs font-bold bg-amber-900/60 text-amber-400 border border-amber-700/50 leading-none">K</span>
@@ -582,6 +585,7 @@ export default function DraftResultsPage() {
                         </td>
                         <td className="px-2 py-1 text-white font-medium truncate max-w-[160px]">
                           <span className="flex items-center gap-1">
+                            <PlayerPhoto player={{ name: pa.player.full_name, team: pa.player.team, position: pa.player.player_type === 'pitcher' ? 'P' : 'H' }} size="xs" className="mr-1" />
                             {pa.player.full_name}
                             {pa.isKeeper && (
                               <span className="px-1 py-1 rounded-sm text-xs font-bold bg-amber-900/60 text-amber-400 border border-amber-700/50 leading-none">K</span>
@@ -714,6 +718,7 @@ export default function DraftResultsPage() {
                       <span className={`px-1 py-1 rounded-sm text-xs font-bold text-white ${posColor[pos] ?? 'bg-line-strong'}`}>
                         {pos}
                       </span>
+                      <PlayerPhoto player={{ name: rec.player.full_name, team: rec.player.team, position: rec.player.player_type === 'pitcher' ? 'P' : 'H' }} size="xs" />
                       <span className="text-fg truncate flex-1">{rec.player.full_name}</span>
                       <span className="text-fg-subtle text-xs">#{rec.player.overall_rank}</span>
                       <span className={`text-xs font-bold tabular-nums ${rec.player.total_zscore >= 0 ? 'text-positive' : 'text-negative'}`}>
@@ -741,6 +746,7 @@ export default function DraftResultsPage() {
                               <span className={`px-1 py-1 rounded-sm text-xs font-bold text-white ${posColor[pos] ?? 'bg-line-strong'}`}>
                                 {pos}
                               </span>
+                              <PlayerPhoto player={{ name: rec.player.full_name, team: rec.player.team, position: rec.player.player_type === 'pitcher' ? 'P' : 'H' }} size="xs" />
                               <span className="text-fg truncate flex-1">{rec.player.full_name}</span>
                               <span className="text-fg-subtle text-xs truncate">{rec.reason}</span>
                             </div>
@@ -768,6 +774,7 @@ export default function DraftResultsPage() {
                         <span className={`px-1 py-1 rounded-sm text-xs font-bold text-white ${posColor[pos] ?? 'bg-line-strong'}`}>
                           {pos}
                         </span>
+                        <PlayerPhoto player={{ name: rec.player.full_name, team: rec.player.team, position: rec.player.player_type === 'pitcher' ? 'P' : 'H' }} size="xs" />
                         <span className="text-fg truncate flex-1">{rec.player.full_name}</span>
                         <span className="text-fg-subtle text-xs">#{rec.player.overall_rank}</span>
                       </div>

@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react'
 import { headshotUrl, initials, resolveEspnId, type HeadshotIndex, type PlayerLookup } from '@/lib/headshots'
 
-const SIZES = { sm: 24, md: 32, lg: 48, xl: 72 } as const
+const SIZES = { xs: 20, sm: 24, md: 32, lg: 48, xl: 72 } as const
 
 // One request per page load, shared by every photo on the page.
 let indexPromise: Promise<HeadshotIndex> | null = null
@@ -54,7 +54,7 @@ export function PlayerPhoto({
     const text = initials(player.name)
     return (
       <span aria-hidden className={`${box} text-xs font-semibold text-fg-muted`} style={style}>
-        {size === 'sm' ? text[0] : text}
+        {size === 'sm' || size === 'xs' ? text[0] : text}
       </span>
     )
   }

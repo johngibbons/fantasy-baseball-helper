@@ -3,6 +3,7 @@
 
 import { useState, useEffect, useRef } from 'react'
 import Link from 'next/link'
+import { PlayerPhoto } from '@/components/PlayerPhoto'
 
 interface League {
   id: string
@@ -360,10 +361,13 @@ export default function MatchupPage() {
                 key={p.mlb_id || i}
                 className={`flex px-3 py-2 ${!p.is_active ? 'opacity-40' : ''} ${i % 2 === 1 ? 'bg-surface/40' : ''}`}
               >
-                <div className="w-[140px] text-fg font-medium truncate">
-                  {p.mlb_id ? (
-                    <Link href={`/players/${p.mlb_id}`} className="hover:text-accent-fg">{p.name}</Link>
-                  ) : p.name}
+                <div className="w-[140px] flex items-center gap-2 text-fg font-medium">
+                  <PlayerPhoto player={{ name: p.name, position: p.position }} size="xs" />
+                  <span className="min-w-0 truncate">
+                    {p.mlb_id ? (
+                      <Link href={`/players/${p.mlb_id}`} className="hover:text-accent-fg">{p.name}</Link>
+                    ) : p.name}
+                  </span>
                   {p.injury_status && p.injury_status !== 'ACTIVE' && (
                     <span className="ml-1 text-xs font-bold text-negative">
                       {p.injury_status === 'DAY_TO_DAY' ? 'DTD' : 'IL'}
@@ -407,10 +411,13 @@ export default function MatchupPage() {
                 key={p.mlb_id || i}
                 className={`flex px-3 py-2 ${!p.is_active ? 'opacity-40' : ''} ${i % 2 === 1 ? 'bg-surface/40' : ''}`}
               >
-                <div className="w-[140px] text-fg font-medium truncate">
-                  {p.mlb_id ? (
-                    <Link href={`/players/${p.mlb_id}`} className="hover:text-accent-fg">{p.name}</Link>
-                  ) : p.name}
+                <div className="w-[140px] flex items-center gap-2 text-fg font-medium">
+                  <PlayerPhoto player={{ name: p.name, position: p.position }} size="xs" />
+                  <span className="min-w-0 truncate">
+                    {p.mlb_id ? (
+                      <Link href={`/players/${p.mlb_id}`} className="hover:text-accent-fg">{p.name}</Link>
+                    ) : p.name}
+                  </span>
                   {p.injury_status && p.injury_status !== 'ACTIVE' && (
                     <span className="ml-1 text-xs font-bold text-negative">
                       {p.injury_status === 'DAY_TO_DAY' ? 'DTD' : 'IL'}

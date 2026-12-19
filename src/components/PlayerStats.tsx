@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react'
 import { MLBPlayer } from '@/lib/mlb-api'
+import { PlayerPhoto } from '@/components/PlayerPhoto'
 
 interface PlayerStatsProps {
   player: MLBPlayer
@@ -113,9 +114,12 @@ export default function PlayerStats({ player }: PlayerStatsProps) {
   return (
     <div className="bg-surface rounded-lg border border-line p-6">
       <div className="flex justify-between items-start mb-6">
-        <div>
-          <h2 className="section-title">{player.fullName}</h2>
-          <p className="text-fg-subtle">{player.primaryPosition?.name} • #{player.primaryNumber}</p>
+        <div className="flex items-center gap-4">
+          <PlayerPhoto player={{ name: player.fullName, position: player.primaryPosition?.abbreviation }} size="lg" />
+          <div>
+            <h2 className="section-title">{player.fullName}</h2>
+            <p className="text-fg-subtle">{player.primaryPosition?.name} • #{player.primaryNumber}</p>
+          </div>
         </div>
         <div className="flex items-center gap-2">
           <label htmlFor="season" className="text-sm font-medium text-fg-subtle">

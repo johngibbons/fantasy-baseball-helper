@@ -3,6 +3,7 @@
 import { useMemo, useState } from 'react'
 import { ChevronDown, ChevronRight } from 'lucide-react'
 import { getKeeperHistory } from '@/lib/draft-history'
+import { PlayerPhoto } from '@/components/PlayerPhoto'
 
 /** Every player kept two or more seasons, with the round paid each year. */
 export default function KeeperHistoryPanel() {
@@ -38,7 +39,8 @@ export default function KeeperHistoryPanel() {
           const isActive = lastEntry.year >= latestKeeperYear
           return (
             <li key={h.playerName} className="py-3 first:pt-0">
-              <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
+              <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                <PlayerPhoto player={{ name: h.playerName }} size="sm" />
                 <span className="text-sm font-semibold text-fg">{h.playerName}</span>
                 {isActive && <span className="badge bg-positive-soft text-positive">Active</span>}
                 <span className="text-sm text-fg-subtle">{h.entries[0].manager}</span>

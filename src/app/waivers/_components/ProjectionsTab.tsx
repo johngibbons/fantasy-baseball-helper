@@ -426,6 +426,7 @@ export default function ProjectionsTab({ selectedLeague, selectedTeam, credentia
                         {p.position}
                       </span>
                       <div className="flex-1 min-w-0 flex items-center gap-2">
+                        <PlayerPhoto player={{ name: p.name, position: p.position }} size="xs" className={slot === 'IL' ? 'opacity-50 grayscale' : ''} />
                         {p.mlb_id ? (
                           <Link
                             href={`/player/${p.mlb_id}`}
@@ -604,6 +605,7 @@ export default function ProjectionsTab({ selectedLeague, selectedTeam, credentia
                     <td className="hidden sm:table-cell px-3 py-2">
                       {rec.drop_player?.name ? (
                         <>
+                          <PlayerPhoto player={{ name: rec.drop_player.name, position: rec.drop_player.position }} size="sm" className="mr-2 align-middle" />
                           <Link href={`/player/${rec.drop_player.id}`} className="text-fg-muted hover:underline hover:text-white">{rec.drop_player.name}</Link>
                           <span className={`ml-2 text-xs ${posColors[primaryPos(rec.drop_player.position)] || 'text-fg-muted'}`}>
                             {rec.drop_player.position}

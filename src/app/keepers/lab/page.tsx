@@ -12,6 +12,7 @@ import {
   type LabTradeProposal,
   type LabTradeResult,
 } from '@/lib/keeper-lab'
+import { PlayerPhoto } from '@/components/PlayerPhoto'
 
 interface League { id: string; name: string; season: string }
 interface Team { id: string; externalId: string; name: string; ownerName?: string }
@@ -119,8 +120,11 @@ function KeeperTable({ keepers, teamName }: { keepers: LabKeeper[]; teamName?: s
       <ul className="sm:hidden divide-y divide-line">
         {keepers.map((k) => (
           <li key={k.mlb_id} className="py-3">
-            <div className="flex items-baseline justify-between gap-3">
-              <span className="text-base text-white">{k.name}</span>
+            <div className="flex items-center justify-between gap-3">
+              <span className="flex min-w-0 items-center gap-2">
+                <PlayerPhoto player={{ name: k.name }} size="sm" />
+                <span className="text-base text-white">{k.name}</span>
+              </span>
               <span className={`font-mono font-semibold ${signColor(k.total)}`}>{fmtSigned(k.total)}</span>
             </div>
             <div className="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-sm text-fg-muted">
@@ -148,7 +152,12 @@ function KeeperTable({ keepers, teamName }: { keepers: LabKeeper[]; teamName?: s
         <tbody>
           {keepers.map((k) => (
             <tr key={k.mlb_id} className="border-t border-line">
-              <td className={`${TDL} text-white`}>{k.name}</td>
+              <td className={`${TDL} text-white`}>
+                <span className="flex items-center gap-2">
+                  <PlayerPhoto player={{ name: k.name }} size="xs" />
+                  {k.name}
+                </span>
+              </td>
               <td className={TDR}><CostCell cost={k.cost} nominal={k.nominal_cost} /></td>
               <td className={`${TDR} text-fg-muted`}>#{k.pick_number}</td>
               <td className={TDR}>{fmt(k.value)}</td>
@@ -173,11 +182,14 @@ function CandidateTable({ candidates }: { candidates: LabCandidate[] }) {
       <ul className="sm:hidden divide-y divide-line">
         {rows.map((c) => (
           <li key={c.mlb_id} className={`py-3 ${c.kept ? 'bg-emerald-500/[0.06] -mx-4 px-4' : ''}`}>
-            <div className="flex items-baseline justify-between gap-3">
-              <span className="min-w-0">
-                <span className={`text-base ${c.kept ? 'text-emerald-300' : 'text-white'}`}>{c.name}</span>
-                <span className="ml-2 text-sm text-fg-muted">{c.position ?? ''}</span>
-                {c.kept && <span className="ml-2 text-xs font-semibold text-emerald-300">KEEP</span>}
+            <div className="flex items-center justify-between gap-3">
+              <span className="flex min-w-0 items-center gap-2">
+                <PlayerPhoto player={{ name: c.name, position: c.position }} size="sm" />
+                <span className="min-w-0">
+                  <span className={`text-base ${c.kept ? 'text-emerald-300' : 'text-white'}`}>{c.name}</span>
+                  <span className="ml-2 text-sm text-fg-muted">{c.position ?? ''}</span>
+                  {c.kept && <span className="ml-2 text-xs font-semibold text-emerald-300">KEEP</span>}
+                </span>
               </span>
               <span className={`font-mono font-semibold ${signColor(c.total)}`}>{fmtSigned(c.total)}</span>
             </div>
@@ -209,6 +221,7 @@ function CandidateTable({ candidates }: { candidates: LabCandidate[] }) {
           {rows.map((c) => (
             <tr key={c.mlb_id} className={`border-t border-line ${c.kept ? 'bg-emerald-500/[0.06]' : ''}`}>
               <td className={TDL}>
+                <PlayerPhoto player={{ name: c.name, position: c.position }} size="xs" className="mr-2 align-middle" />
                 <span className={c.kept ? 'text-emerald-300' : 'text-white'}>{c.name}</span>
                 {c.kept && <span className="ml-2 text-xs font-semibold text-emerald-300">KEEP</span>}
               </td>
@@ -311,6 +324,7 @@ function PlayerChecklist({
       {candidates.map((c) => (
         <label key={c.mlb_id} className="flex min-h-11 items-center gap-3 px-3 py-2 text-sm cursor-pointer hover:bg-raised">
           <input type="checkbox" checked={selected.has(c.mlb_id)} onChange={() => onToggle(c.mlb_id)} className="size-4 shrink-0 accent-blue-500" />
+          <PlayerPhoto player={{ name: c.name, position: c.position }} size="xs" />
           <span className="min-w-0 truncate">
             <span className={c.kept ? 'text-emerald-300' : 'text-white'}>{c.name}</span>
             <span className="ml-2 text-fg-muted">{c.position ?? ''}</span>

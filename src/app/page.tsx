@@ -6,6 +6,7 @@ import { ArrowLeftRight, ArrowRight, ChevronRight, ClipboardList, Lock, RefreshC
 import { EmptyState, ErrorState, LoadingState, PageHeader, fmtInt } from '@/components/ui'
 import { getStatsSummary, StatsSummary } from '@/lib/valuations-api'
 import { CURRENT_SEASON, PREVIOUS_SEASON } from '@/lib/season'
+import { PlayerPhoto } from '@/components/PlayerPhoto'
 
 export default function Dashboard() {
   const [summary, setSummary] = useState<StatsSummary | null>(null)
@@ -97,6 +98,7 @@ uvicorn backend.api.main:app --reload`}
                       <span className="w-6 shrink-0 text-right text-sm font-medium text-fg-subtle tabular">
                         {player.overall_rank}
                       </span>
+                      <PlayerPhoto player={{ name: player.full_name, team: player.team, position: player.primary_position }} size="lg" />
                       <span className="min-w-0 flex-1">
                         <span className="block truncate text-base font-semibold text-fg">{player.full_name}</span>
                         <span className="text-sm text-fg-subtle">{player.primary_position} · {player.team}</span>

@@ -1,5 +1,6 @@
 'use client'
 import { useState, useEffect } from 'react'
+import { PlayerPhoto } from '@/components/PlayerPhoto'
 
 export interface PlayerResult {
   id: number
@@ -45,9 +46,10 @@ export default function PlayerPicker({
             <li
               key={p.id}
               onMouseDown={() => { onAdd(p); setQ(''); setResults([]); setOpen(false) }}
-              className="px-3 py-2 hover:bg-hover cursor-pointer text-sm"
+              className="flex items-center gap-2 px-3 py-2 hover:bg-hover cursor-pointer text-sm"
             >
-              <span className="text-white">{p.fullName}</span>{' '}
+              <PlayerPhoto player={{ name: p.fullName, position: p.primaryPosition?.abbreviation }} size="sm" />
+              <span className="text-white">{p.fullName}</span>
               <span className="text-xs text-fg-muted">
                 {p.primaryPosition?.abbreviation ?? p.primaryPosition?.name ?? ''}
               </span>
