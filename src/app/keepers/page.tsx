@@ -3,6 +3,7 @@
 import { useState, useEffect, useMemo, useCallback, useRef } from 'react'
 import { Download, Plus } from 'lucide-react'
 import KeeperHistoryPanel from './KeeperHistoryPanel'
+import { PlayerPhoto } from '@/components/PlayerPhoto'
 import { EmptyState } from '@/components/ui'
 import Link from 'next/link'
 import {
@@ -1237,6 +1238,7 @@ export default function KeepersPage() {
                               >
                                 <td className="py-2 px-3">
                                   <div className="flex items-center gap-2">
+                                    <PlayerPhoto player={{ name: r.matched_name, team: r.team, position: r.player_type === 'pitcher' ? 'P' : 'H' }} size="sm" />
                                     <Link
                                       href={`/player/${r.mlb_id}`}
                                       className="text-xs font-medium text-accent-fg hover:text-accent-fg transition-colors"
