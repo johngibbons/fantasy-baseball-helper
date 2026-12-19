@@ -70,3 +70,18 @@ def test_teams_long_in_different_categories_find_a_swap_that_helps_both():
 def test_without_needs_the_same_swap_helps_only_one_side():
     plain = KeeperLab(_league(False)).report().mutual_trades
     assert not [d for d in plain if d.give_players]
+
+
+def test_needs_never_cost_a_team_a_keeper_worth_more_than_his_pick():
+    """Four keepers all long in steals: the fit penalty is steep, but each is
+    worth more than his pick, so all four are kept (the draft fills the rest)."""
+    league = _league(True)
+    speed = tuple(8.0 if c == 3 else 0.0 for c in range(needs.N))
+    ours = [11, 13, 15, 17]
+    league.board = [BoardEntry(b.mlb_id, b.name, b.value, b.adp, b.position, b.player_type,
+                               speed if b.mlb_id in ours else b.cats) for b in league.board]
+    league.rosters[ME] = [RosterPlayer(f"Player {i}", i) for i in ours]
+    lab = KeeperLab(league)
+    position = lab.position(ME, lab.roster_ids(ME), lab.picks[ME])
+    assert position.keepers.ids == set(ours)
+    assert lab.needs_adjustment(position.keepers, lab.picks[ME]) < 0   # the penalty is real
